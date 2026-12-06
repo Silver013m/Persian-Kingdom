@@ -4,77 +4,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Persian Kingdom XXII</title>
+<title>Persian Kingdom XXIII</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101713;color:#f2e5c3;font-family:Tahoma,Arial;overflow:hidden}
-header{height:58px;background:linear-gradient(110deg,#17251d,#34432c);display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-bottom:1px solid #8d7442}
-header strong{font-size:17px;color:#e8c77e}
-#resources{display:flex;gap:10px;font-size:11px;flex-wrap:wrap;justify-content:center}
-.resource{background:#202d24;border:1px solid #75613b;padding:6px 8px;border-radius:7px}
-#toolbar{display:flex;gap:6px;padding:8px;background:#17221b;overflow-x:auto}
-button{background:#66502e;color:#fff0ce;border:1px solid #b39455;border-radius:7px;padding:9px 12px;font-family:inherit;font-size:12px;white-space:nowrap}
+body{margin:0;background:#111a16;color:#f2e5c3;font-family:Tahoma,Arial;overflow:hidden}
+header{height:58px;background:linear-gradient(110deg,#17251d,#3b432b);display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #a68a50}
+header strong{color:#f1d18a;font-size:16px}
+#resources{display:flex;gap:5px;font-size:10px;flex-wrap:wrap}
+.res{background:#26352a;border:1px solid #78643c;padding:6px;border-radius:6px}
+#toolbar{display:flex;gap:5px;padding:7px;background:#17231b;overflow-x:auto}
+button{background:#68502e;color:#fff0ce;border:1px solid #b39455;border-radius:7px;padding:9px 11px;font-family:inherit;font-size:11px;white-space:nowrap}
 button:active{background:#a17b3d}
-button:disabled{opacity:.5}
-#stage{position:relative;width:100%;height:calc(100dvh - 155px);min-height:300px;background:linear-gradient(#839a9b,#d0bd8b);overflow:hidden}
+#stage{height:calc(100dvh - 151px);min-height:300px;position:relative;background:#91a99e;overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #loading,#error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:#111b16;color:#f5d994;z-index:5;line-height:2}
 #error{display:none;color:#ffd0b9;white-space:pre-wrap}
-#panel{position:absolute;bottom:10px;right:10px;left:10px;background:#142018eF;border:1px solid #9b804b;border-radius:10px;padding:10px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;pointer-events:none}
-#panel button{pointer-events:auto}
-#info{line-height:1.9}
-#hint{position:absolute;top:10px;left:10px;background:#142018dc;padding:8px;border-radius:7px;font-size:10px;z-index:2}
-footer{text-align:center;padding:7px;color:#bca978;font-size:10px}
+#hint{position:absolute;top:8px;left:8px;background:#142018df;padding:8px;border-radius:7px;font-size:10px;z-index:2;pointer-events:none}
+#panel{position:absolute;bottom:9px;right:9px;left:9px;background:#142018ed;border:1px solid #9b804b;border-radius:10px;padding:9px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:11px;pointer-events:none}
+#panel button{pointer-events:auto;padding:8px}
+#info{line-height:1.9;max-width:42%}
+footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </style>
 </head>
 <body>
 <header>
 <strong>⚔ PERSIAN KINGDOM</strong>
 <div id="resources">
-<span class="resource">🪙 <b id="gold">1200</b></span>
-<span class="resource">🌾 <b id="food">900</b></span>
-<span class="resource">🪵 <b id="wood">500</b></span>
-<span class="resource">👥 <b id="people">1200</b></span>
+<span class="res">🪙 <b id="gold">1200</b></span>
+<span class="res">🌾 <b id="food">900</b></span>
+<span class="res">🪵 <b id="wood">500</b></span>
+<span class="res">👥 <b id="people">1200</b></span>
 </div>
 </header>
 
 <div id="toolbar">
 <button onclick="showScene('world')">🌍 جهان</button>
 <button onclick="showScene('city')">🏛 شهر</button>
-<button onclick="showScene('battle')">⚔ میدان جنگ</button>
-<button onclick="nextTurn()">⏳ پایان نوبت</button>
+<button onclick="showScene('battle')">⚔ نبرد</button>
+<button onclick="nextTurn()">⏳ نوبت بعد</button>
 <button onclick="saveGame()">💾 ذخیره</button>
 <button onclick="resetCamera()">🎥 دوربین</button>
+<button onclick="toggleLabels()">📍 نام مناطق</button>
 </div>
 
 <div id="stage">
-<div id="loading">در حال ساخت جهان سه‌بعدی...<br>لطفاً چند لحظه صبر کن</div>
+<div id="loading">در حال ساخت جهان سه‌بعدی پرجزئیات...<br>لطفاً چند لحظه صبر کن</div>
 <div id="error"></div>
-<div id="hint">حرکت دوربین: لمس و کشیدن<br>بزرگ‌نمایی: دو انگشت یا چرخ موس</div>
+<div id="hint">کشیدن انگشت: چرخش دوربین<br>دو انگشت: بزرگ‌نمایی<br>لمس منطقه: انتخاب قلمرو</div>
 <div id="panel">
-<div id="info">قلمرو پارس<br>یک منطقه را انتخاب کن</div>
+<div id="info">جهان باستان<br>یک منطقه را انتخاب کن</div>
 <div>
 <button onclick="claimSelected()">تصرف</button>
 <button onclick="recruit()">سربازگیری</button>
-<button onclick="build()">ساخت‌وساز</button>
+<button onclick="build()">ساخت</button>
 </div>
 </div>
 </div>
-<footer>Persian Kingdom XXII · 3D Historical Strategy</footer>
+<footer>Persian Kingdom XXIII · Ultra Detailed 3D World</footer>
 
 <script>
 (function(){
 "use strict";
-
-let THREE=null,renderer,scene,camera,worldGroup,cityGroup,battleGroup;
-let activeScene="world",selected=-1,tiles=[],raycaster,mouse;
-let target=null,drag=false,lastX=0,lastY=0;
-let yaw=0.7,pitch=0.85,distance=23;
-let animationId=0,engineReady=false;
+let THREE,renderer,scene,camera,worldGroup,cityGroup,battleGroup;
+let activeScene="world",selected=-1,tiles=[],raycaster,mouse,target;
+let yaw=.7,pitch=.88,distance=29,drag=false,lastX=0,lastY=0;
+let engineReady=false,labelsVisible=true,clock;
+let animationId=0;
 
 const state={
- gold:1200,food:900,wood:500,people:1200,
- army:350,turn:1,owned:[0,1,2],buildings:0
+gold:1200,food:900,wood:500,people:1200,
+army:350,turn:1,owned:[0,1,2],buildings:0
 };
 
 const regions=[
@@ -86,7 +85,6 @@ const regions=[
 "سند","پنجاب","آناتولی","شام","اورشلیم","مدیترانه","دریای خزر","خلیج فارس"
 ];
 
-const terrain=[];
 const owners=[
 "persia","persia","enemy","enemy","enemy","neutral","neutral","neutral",
 "neutral","enemy","neutral","enemy","enemy","enemy","neutral","enemy",
@@ -96,273 +94,340 @@ const owners=[
 "neutral","neutral","enemy","enemy","enemy","neutral","neutral","persia"
 ];
 
-function updateUI(){
-document.getElementById("gold").textContent=state.gold;
-document.getElementById("food").textContent=state.food;
-document.getElementById("wood").textContent=state.wood;
-document.getElementById("people").textContent=state.people;
+const terrain=[];
+const rnd=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const rand=(min,max,n)=>min+(max-min)*rnd(n);
+
+function ui(){
+["gold","food","wood","people"].forEach(k=>document.getElementById(k).textContent=state[k]);
 }
 
-function errorMessage(msg){
+function showError(message){
 document.getElementById("loading").style.display="none";
 const e=document.getElementById("error");
 e.style.display="flex";
-e.textContent="خطا در راه‌اندازی جهان سه‌بعدی:\n"+msg+"\n\nلطفاً اینترنت را بررسی و صفحه را دوباره بارگذاری کن.";
+e.textContent="خطا در ساخت جهان سه‌بعدی:\n"+message+"\n\nاتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.";
 }
 
 function loadLibrary(urls,index){
-if(index>=urls.length){
-errorMessage("کتابخانه Three.js بارگذاری نشد. اتصال اینترنت یا دسترسی به CDN را بررسی کن.");
-return;
-}
+if(index>=urls.length){showError("کتابخانه سه‌بعدی بارگذاری نشد. دسترسی به CDN را بررسی کن.");return}
 const s=document.createElement("script");
 s.src=urls[index];
-s.onload=function(){
+s.onload=()=>{
 if(window.THREE){
 THREE=window.THREE;
-try{startEngine()}catch(e){errorMessage(e.message||String(e))}
-}else{
-loadLibrary(urls,index+1);
-}
+try{startEngine()}catch(e){showError(e.message||String(e))}
+}else loadLibrary(urls,index+1);
 };
-s.onerror=function(){
-loadLibrary(urls,index+1);
-};
+s.onerror=()=>loadLibrary(urls,index+1);
 document.head.appendChild(s);
 }
 
-function mat(color,roughness=.9){
+function material(color,roughness=.92){
 return new THREE.MeshStandardMaterial({color,roughness});
 }
-
-function box(parent,x,y,z,sx,sy,sz,color){
-const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-parent.add(m);
-return m;
+function meshBox(parent,x,y,z,sx,sy,sz,color){
+const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material(color));
+o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
 }
-
 function cylinder(parent,x,y,z,rt,rb,h,color,segments=8){
-const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat(color));
-m.position.set(x,y,z);
-m.castShadow=true;
-parent.add(m);
-return m;
+const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material(color));
+o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
 }
-
+function cone(parent,x,y,z,r,h,color,segments=7){
+const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,segments),material(color));
+o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+}
 function sphere(parent,x,y,z,r,color){
-const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat(color));
-m.position.set(x,y,z);
-m.castShadow=true;
-parent.add(m);
-return m;
+const o=new THREE.Mesh(new THREE.SphereGeometry(r,9,7),material(color));
+o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
 }
-
-function ground(parent,x,z,sx,sz,color){
-const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.16,sz),mat(color));
-m.position.set(x,-.13,z);
-m.receiveShadow=true;
-parent.add(m);
-return m;
-}
-
-function tree(parent,x,z,scale=1){
-cylinder(parent,x,.5*scale,z,.09*scale,.14*scale,scale,"#59442a",6);
-const crown=new THREE.Mesh(new THREE.ConeGeometry(.55*scale,1.35*scale,7),mat("#315b36"));
-crown.position.set(x,1.25*scale,z);
-crown.castShadow=true;
-parent.add(crown);
-}
-
-function mountain(parent,x,z,scale=1){
-const m=new THREE.Mesh(new THREE.ConeGeometry(.95*scale,2.4*scale,6),mat("#777568"));
-m.position.set(x,1.1*scale,z);
-m.castShadow=true;
-parent.add(m);
-const snow=new THREE.Mesh(new THREE.ConeGeometry(.35*scale,.8*scale,6),mat("#d6d0bd"));
-snow.position.set(x,2.0*scale,z);
-parent.add(snow);
-}
-
-function clearGroup(g){
+function group(parent){const g=new THREE.Group();parent.add(g);return g}
+function clear(g){
 while(g.children.length){
 const o=g.children.pop();
-if(o.geometry)o.geometry.dispose();
-if(o.material){
-if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
-else o.material.dispose();
+o.traverse?.(v=>{
+if(v.geometry)v.geometry.dispose();
+if(v.material){
+if(Array.isArray(v.material))v.material.forEach(m=>m.dispose());
+else v.material.dispose();
+}
+});
+}
+}
+
+function addLights(){
+scene.add(new THREE.HemisphereLight(0xe4f0e2,0x55432c,2.0));
+const sun=new THREE.DirectionalLight(0xffe6bc,2.4);
+sun.position.set(-15,25,14);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-38;sun.shadow.camera.right=38;
+sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;
+scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9eb7d0,.45);
+fill.position.set(15,9,-15);scene.add(fill);
+}
+
+function addGround(){
+const g=new THREE.Mesh(new THREE.PlaneGeometry(80,65),material("#879477"));
+g.rotation.x=-Math.PI/2;g.position.y=-.3;g.receiveShadow=true;worldGroup.add(g);
+}
+
+function makeTree(parent,x,z,s=1,variant=0){
+const trunk=cylinder(parent,x,.25*s,z,.07*s,.11*s,.5*s,"#60452b",6);
+trunk.position.y=.25*s;
+if(variant%3===0){
+cone(parent,x,.72*s,z,.48*s,1.15*s,"#28533a",7);
+cone(parent,x,.48*s,z,.35*s,.85*s,"#376943",7);
+}else if(variant%3===1){
+sphere(parent,x,.72*s,z,.42*s,"#3d7044");
+sphere(parent,x-.2*s,.62*s,z+.12*s,.29*s,"#527c43");
+sphere(parent,x+.18*s,.65*s,z-.1*s,.3*s,"#315e3b");
+}else{
+cone(parent,x,.7*s,z,.4*s,1.1*s,"#456d37",8);
+}
+}
+
+function makeMountain(parent,x,z,s=1,seed=1){
+const base=cone(parent,x,.85*s,z,.85*s,1.9*s,"#77766b",7);
+base.rotation.y=rand(0,6,seed);
+const rock=cone(parent,x+.28*s,1.15*s,z-.18*s,.52*s,1.35*s,"#8c8879",6);
+rock.rotation.z=-.12;
+cone(parent,x+.28*s,1.9*s,z-.18*s,.22*s,.55*s,"#d4d0c3",6);
+}
+
+function makeHill(parent,x,z,s=1,color="#a58e61"){
+const h=new THREE.Mesh(new THREE.SphereGeometry(1,9,6),material(color));
+h.scale.set(.9*s,.22*s,.65*s);h.position.set(x,.04,z);
+h.castShadow=true;parent.add(h);
+}
+
+function makeFarm(parent,x,z,s=1){
+for(let i=0;i<5;i++){
+const row=meshBox(parent,x-.5*s+i*.23*s,.035,z,.045*s,.035,.9*s,"#9d8a4c");
+row.rotation.y=.08;
+}
+for(let i=0;i<4;i++){
+for(let j=0;j<3;j++){
+cylinder(parent,x-.38*s+i*.23*s,.13,z-.3*s+j*.2*s,.025,.025,.18*s,"#637a39",5);
 }
 }
 }
 
-function lights(){
-scene.add(new THREE.HemisphereLight(0xdce9e4,0x514735,2));
-const sun=new THREE.DirectionalLight(0xffe2af,2.1);
-sun.position.set(-9,17,10);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-25;
-sun.shadow.camera.right=25;
-sun.shadow.camera.top=25;
-sun.shadow.camera.bottom=-25;
-scene.add(sun);
+function makeRocks(parent,x,z,s=1){
+for(let i=0;i<5;i++){
+const r=sphere(parent,x+rand(-.5,.5,i+z*4)*s,.09,z+rand(-.5,.5,i+x*3)*s,.11*s,"#777365");
+r.scale.y=.6;
+}
+}
+
+function makeRoad(parent,points,color="#b9a17a",width=.11){
+const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.035,p[1])));
+const geo=new THREE.TubeGeometry(curve,Math.max(20,points.length*8),width,5,false);
+const road=new THREE.Mesh(geo,material(color));
+parent.add(road);
+}
+
+function makeRiver(parent){
+const pts=[
+[-10,-7],[-8,-5],[-7,-2],[-5,0],[-3,1],
+[-1,2],[1,1],[3,3],[5,4],[8,7],[11,8]
+];
+const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],.10,p[1])));
+const geo=new THREE.TubeGeometry(curve,140,.18,7,false);
+const water=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+color:"#478da0",roughness:.2,metalness:.1
+}));
+water.userData.water=true;parent.add(water);
+const bank=new THREE.Mesh(new THREE.TubeGeometry(curve,140,.27,7,false),material("#9b9169"));
+bank.position.y=-.035;parent.add(bank);
+}
+
+function makeCoast(parent){
+const lake=new THREE.Mesh(new THREE.CircleGeometry(2.1,40),new THREE.MeshStandardMaterial({
+color:"#427f94",roughness:.25,metalness:.1
+}));
+lake.rotation.x=-Math.PI/2;lake.position.set(8,-.08,-7);parent.add(lake);
+}
+
+function makeSettlement(parent,x,z,size=1,capital=false){
+const g=group(parent);
+meshBox(g,x,.17,z,1.05*size,.3,.95*size,"#88734e");
+for(let i=0;i<(capital?7:4);i++){
+const bx=x+rand(-.48,.48,i+x*3)*size;
+const bz=z+rand(-.42,.42,i+z*4)*size;
+const w=rand(.23,.42,i+9)*size;
+const h=rand(.35,.8,i+15)*size;
+meshBox(g,bx,.32+h/2,bz,w,h,w,"#c4ad7e");
+cone(g,bx,.32+h+.12*size,bz,w*.72,.3*size,"#8d4936",4);
+}
+if(capital){
+meshBox(g,x,.8*size,z,2.1*size,.55*size,1.8*size,"#d3bd91");
+for(let a=-1;a<=1;a+=2){
+for(let b=-1;b<=1;b+=2){
+cylinder(g,x+a*.68*size,1.55*size,z+b*.55*size,.11*size,.15*size,1.1*size,"#e0cba0",12);
+}
+}
+meshBox(g,x,2.16*size,z,2.2*size,.18*size,1.9*size,"#8d382d");
+}
+return g;
+}
+
+function makeWatchtower(parent,x,z){
+cylinder(parent,x,.48,z,.25,.34,.95,"#bca77e",8);
+cone(parent,x,1.15,z,.48,.55,"#843d2d",4);
+}
+
+function makeBorder(parent,x,z,color){
+const points=[
+[x-1.22,z-1.22],[x+1.22,z-1.22],
+[x+1.22,z+1.22],[x-1.22,z+1.22],[x-1.22,z-1.22]
+];
+const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.17,p[1])));
+const geo=new THREE.TubeGeometry(curve,48,.025,4,false);
+parent.add(new THREE.Mesh(geo,material(color)));
+}
+
+function makeLabel(parent,text,x,z){
+const canvas=document.createElement("canvas");
+canvas.width=512;canvas.height=128;
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="rgba(20,29,23,.78)";
+ctx.beginPath();ctx.roundRect(8,8,496,112,22);ctx.fill();
+ctx.font="bold 44px Tahoma";ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.fillStyle="#f5e1b4";ctx.fillText(text,256,64);
+const tex=new THREE.CanvasTexture(canvas);
+const m=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.53),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+m.position.set(x,.8,z);m.rotation.x=-Math.PI/2;m.userData.label=true;
+parent.add(m);
 }
 
 function makeWorld(){
-clearGroup(worldGroup);
-tiles=[];
+clear(worldGroup);tiles=[];
+addGround();
 
 const colors={
-plain:"#a99a69",desert:"#c2a16b",forest:"#607c4c",
-mountain:"#77796b",water:"#426f83"
+plain:"#b3a078",desert:"#c4a06c",forest:"#668052",
+mountain:"#77786d",wetland:"#81936c",coast:"#b5a77d"
 };
 
 for(let i=0;i<48;i++){
-const x=(i%8-3.5)*2.65;
-const z=(Math.floor(i/8)-2.5)*2.65;
+const col=i%8,row=Math.floor(i/8);
+const x=(col-3.5)*2.65,z=(row-2.5)*2.65;
 let type="plain";
 if([1,6,8,9,14,20,28,29,36,37].includes(i))type="mountain";
 if([4,7,15,22,30,39].includes(i))type="forest";
 if([18,19,24,25,26,40].includes(i))type="desert";
-if([45,46,47].includes(i))type="water";
+if([2,3,10,11,12,13,16,17,21,23,27,32,33,34,35,38,41,42,43,44].includes(i))type="plain";
+if([45,46,47].includes(i))type="coast";
 terrain[i]=type;
 
-const color=colors[type];
-const tile=new THREE.Mesh(
-new THREE.BoxGeometry(2.53,.22,2.53),
-mat(color)
-);
-tile.position.set(x,0,z);
-tile.receiveShadow=true;
-tile.castShadow=true;
-tile.userData.index=i;
-worldGroup.add(tile);
-tiles.push(tile);
+const tile=new THREE.Mesh(new THREE.BoxGeometry(2.6,.24,2.6),material(colors[type]));
+tile.position.set(x,0,z);tile.receiveShadow=true;tile.castShadow=true;
+tile.userData.index=i;worldGroup.add(tile);tiles.push(tile);
 
-const owner=state.owned.includes(i)?"persia":owners[i];
-if(owner==="persia"){
-const flag=cylinder(worldGroup,x,.65,z,.035,.035,1.15,"#d6b56c",6);
-const banner=box(worldGroup,x+.15,1.05,z,.48,.3,.06,"#9b3027");
-}
-if(type==="forest"){
-for(let t=0;t<3;t++)tree(worldGroup,x+(Math.random()-.5)*1.5,z+(Math.random()-.5)*1.5,.6+Math.random()*.3);
-}
+const own=state.owned.includes(i)?"persia":owners[i];
+const borderColor=own==="persia"?"#d5b35e":own==="enemy"?"#9c5145":"#a8a18a";
+makeBorder(worldGroup,x,z,borderColor);
+
+const detail=group(worldGroup);
 if(type==="mountain"){
-mountain(worldGroup,x-.25,z,.65);
-mountain(worldGroup,x+.45,z+.35,.45);
+for(let n=0;n<5;n++){
+makeMountain(detail,x+rand(-.85,.85,i*17+n),z+rand(-.85,.85,i*23+n),rand(.35,.85,i*31+n),i*9+n);
 }
-if(type==="desert"){
-for(let t=0;t<3;t++){
-const rock=sphere(worldGroup,x+(Math.random()-.5)*1.6,.12,z+(Math.random()-.5)*1.6,.12,"#8a714e");
-rock.scale.set(1,.5,1);
+for(let n=0;n<4;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+8),.7);
+}else if(type==="forest"){
+for(let n=0;n<15;n++){
+makeTree(detail,x+rand(-1.05,1.05,i*12+n),z+rand(-1.05,1.05,i*15+n),rand(.45,.85,i*20+n),n);
+}
+}else if(type==="desert"){
+for(let n=0;n<8;n++){
+makeHill(detail,x+rand(-1,1,i*5+n),z+rand(-1,1,i*7+n),rand(.5,1.2,i+n),"#b99b6d");
+}
+for(let n=0;n<5;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+4),.8);
+}else{
+for(let n=0;n<5;n++)makeHill(detail,x+rand(-1,1,i*6+n),z+rand(-1,1,i*8+n),rand(.4,1,i*9+n),n%2?"#a79a70":"#9d986b");
+if(i%3===0)makeFarm(detail,x,z,.8);
+if(i%4===0){
+makeTree(detail,x-.65,z+.5,.55,1);
+makeTree(detail,x+.65,z-.5,.5,2);
 }
 }
-if(i===0||i===1||i===17||i===33||i===35){
-makeSettlement(worldGroup,x,z);
+
+if([0,1,17,33,34,35,38].includes(i)){
+makeSettlement(worldGroup,x,z,i===35?1.5:1,i===35||i===0);
+}
+if([5,12,20,28,31,42].includes(i))makeWatchtower(worldGroup,x+.75,z+.7);
+if(i%7===0)makeLabel(worldGroup,regions[i],x,z-1.05);
+
+if(own==="persia"){
+const flag=cylinder(worldGroup,x,.78,z,.035,.035,1.2,"#d8bd79",6);
+meshBox(worldGroup,x+.18,1.18,z,.42,.26,.055,"#9c332b");
 }
 }
 makeRiver(worldGroup);
-}
-
-function makeRiver(parent){
-const curve=new THREE.CatmullRomCurve3([
-new THREE.Vector3(-9,.15,-6),
-new THREE.Vector3(-6,.15,-3),
-new THREE.Vector3(-3,.15,-2),
-new THREE.Vector3(0,.15,1),
-new THREE.Vector3(4,.15,2),
-new THREE.Vector3(8,.15,5)
-]);
-const points=curve.getPoints(70);
-const geo=new THREE.BufferGeometry().setFromPoints(points);
-const line=new THREE.Line(
-geo,new THREE.LineBasicMaterial({color:0x5d9eae,linewidth:4})
-);
-parent.add(line);
-}
-
-function makeSettlement(parent,x,z){
-const base=box(parent,x,.2,z,.85,.35,.85,"#8b7350");
-base.position.y=.23;
-box(parent,x,.7,z,.75,.7,.75,"#d0ad78");
-const roof=new THREE.Mesh(new THREE.ConeGeometry(.65,.55,4),mat("#8e4330"));
-roof.position.set(x,1.3,z);
-roof.rotation.y=Math.PI/4;
-parent.add(roof);
+makeCoast(worldGroup);
+makeRoad(worldGroup,[[-9,-5],[-6,-3],[-3,-2],[0,0],[3,2],[6,4],[9,6]]);
+makeRoad(worldGroup,[[-8,4],[-5,2],[-2,1],[1,-1],[4,-3],[7,-5]],"#a68b60",.075);
 }
 
 function makePalace(parent){
-const stone="#d0b98b",dark="#815f3c",roof="#8d382d";
-box(parent,0,.35,0,9,.7,7,stone);
-box(parent,0,.8,0,8.5,.25,6.5,dark);
-
-for(let x=-3.4;x<=3.5;x+=1.7){
-for(let z=-2.3;z<=2.4;z+=1.55){
-cylinder(parent,x,2,z,.19,.24,2.3,stone,12);
-cylinder(parent,x,3.15,z,.3,.3,.22,dark,12);
+const stone="#d4bf96",dark="#856747";
+meshBox(parent,0,.32,0,10,.65,8,stone);
+meshBox(parent,0,.72,0,9.3,.22,7.3,"#a38a62");
+for(let x=-3.6;x<=3.61;x+=1.8){
+for(let z=-2.6;z<=2.61;z+=1.7){
+cylinder(parent,x,1.9,z,.19,.25,2.1,stone,12);
+cylinder(parent,x,3.05,z,.31,.31,.2,dark,12);
 }
 }
-box(parent,0,4,0,8.5,.25,6.5,roof);
-
+meshBox(parent,0,3.35,0,9,.25,7,"#883d30");
 for(let side of [-1,1]){
-for(let x of [-3.5,3.5]){
-const bull=box(parent,x,2.1,side*3.2,.9,1.25,.8,"#c4b18a");
-bull.rotation.z=.12;
-sphere(parent,x,2.85,side*3.2,.25,"#b9a37c");
+for(let x of [-3.6,3.6]){
+meshBox(parent,x,1.75,side*3.55,.9,1.15,.75,"#c4ae85");
+sphere(parent,x,2.42,side*3.55,.24,"#bca47c");
 }
 }
 for(let x=-2.5;x<=2.5;x+=1.25){
-box(parent,x,1.3,3.45,.55,1.5,.2,"#765239");
+meshBox(parent,x,1.25,3.95,.55,1.5,.15,"#6f5034");
 }
 }
 
 function makeCity(){
-clearGroup(cityGroup);
-ground(cityGroup,0,0,22,22,"#9a906b");
-for(let x=-9;x<=9;x+=3){
-for(let z=-9;z<=9;z+=3){
-if(Math.random()>.42){
-const w=.9+Math.random()*.7;
-const h=.7+Math.random()*1.1;
-box(cityGroup,x,h/2,z,w,h,w,"#c6ad7c");
-const r=new THREE.Mesh(new THREE.ConeGeometry(w*.8,.55,4),mat("#8f4935"));
-r.position.set(x,h+.2,z);
-r.rotation.y=Math.PI/4;
-cityGroup.add(r);
+clear(cityGroup);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(26,26),material("#9b916e"));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.1;cityGroup.add(floor);
+for(let x=-10;x<=10;x+=2){
+for(let z=-10;z<=10;z+=2){
+if(rnd(x*20+z*9)>.45){
+makeSettlement(cityGroup,x+rand(-.3,.3,x+z),z+rand(-.3,.3,z-x),.7,false);
 }
 }
 }
 makePalace(cityGroup);
-for(let i=0;i<8;i++){
-cylinder(cityGroup,-8+i*2,.45,-9,.09,.09,.9,"#d3b979",6);
+for(let x=-11;x<=11;x+=2){
+cylinder(cityGroup,x,.45,-11,.1,.1,.9,"#d2b979",6);
 }
 }
 
 function makeSoldier(parent,x,z,color){
-const body=box(parent,x,1,z,.35,.65,.25,color);
-sphere(parent,x,1.48,z,.19,"#b58c63");
-cylinder(parent,x+.28,1.3,z,.035,.035,1.15,"#b9a06c",6);
-const shield=box(parent,x-.25,1.08,z+.13,.38,.48,.09,"#a77b42");
-shield.rotation.y=.15;
+meshBox(parent,x,1,z,.34,.65,.25,color);
+sphere(parent,x,1.47,z,.18,"#b58c63");
+cylinder(parent,x+.28,1.28,z,.035,.035,1.1,"#b9a06c",6);
+meshBox(parent,x-.24,1.05,z+.13,.37,.45,.08,"#a77b42");
 }
-
 function makeBattle(){
-clearGroup(battleGroup);
-ground(battleGroup,0,0,24,19,"#9a865c");
-for(let i=0;i<9;i++){
-mountain(battleGroup,-10+i*2.5,-8,.8);
-}
-for(let row=0;row<3;row++){
-for(let col=0;col<6;col++){
-makeSoldier(battleGroup,-6+col*1.1,-2+row*1.1,"#a63e2d");
-makeSoldier(battleGroup,-6+col*1.1,3+row*1.1,"#425c83");
-}
+clear(battleGroup);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(25,21),material("#9c895e"));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.12;battleGroup.add(floor);
+for(let i=0;i<10;i++)makeMountain(battleGroup,-11+i*2.4,-8,.65,i);
+for(let r=0;r<4;r++)for(let c=0;c<7;c++){
+makeSoldier(battleGroup,-7+c*1.1,-3+r*.9,"#9c3e2e");
+makeSoldier(battleGroup,-7+c*1.1,3+r*.9,"#3d5d83");
 }
 }
 
-function setCamera(){
+function cameraSet(){
 const cp=Math.cos(pitch);
 camera.position.set(
 target.x+distance*cp*Math.sin(yaw),
@@ -373,10 +438,9 @@ camera.lookAt(target);
 }
 
 function resetCamera(){
-yaw=.7;
-pitch=.85;
-distance=activeScene==="world"?23:18;
-if(target)setCamera();
+yaw=.7;pitch=.88;
+distance=activeScene==="world"?29:18;
+if(target)cameraSet();
 }
 
 function showScene(name){
@@ -386,12 +450,10 @@ worldGroup.visible=name==="world";
 cityGroup.visible=name==="city";
 battleGroup.visible=name==="battle";
 target.set(0,0,0);
-distance=name==="world"?23: name==="city"?17:19;
-yaw=.7;
-pitch=.85;
-setCamera();
-document.getElementById("info").innerHTML=
-name==="world"?"نقشه جهان · قلمروهای تاریخی": 
+distance=name==="world"?29:18;
+yaw=.7;pitch=.88;cameraSet();
+document.getElementById("info").textContent=
+name==="world"?"نقشه جهان تاریخی · مناطق قابل انتخاب":
 name==="city"?"پایتخت شاهنشاهی · معماری هخامنشی":
 "میدان نبرد · ارتش شاهنشاهی";
 }
@@ -404,51 +466,35 @@ document.getElementById("info").innerHTML=
 }
 
 function claimSelected(){
-if(selected<0){alert("ابتدا یک منطقه از نقشه انتخاب کن");return}
-if(state.owned.includes(selected)){alert("این منطقه از قبل متعلق به توست");return}
+if(selected<0){alert("ابتدا یک منطقه را انتخاب کن");return}
+if(state.owned.includes(selected)){alert("این منطقه متعلق به توست");return}
 if(state.gold<250||state.army<50){alert("منابع یا سرباز کافی نیست");return}
-state.gold-=250;
-state.army-=50;
-state.owned.push(selected);
-makeWorld();
-updateUI();
-updateSelected();
+state.gold-=250;state.army-=50;state.owned.push(selected);
+makeWorld();ui();updateSelected();
 }
-
 function recruit(){
 if(state.gold<100||state.food<80){alert("منابع کافی نیست");return}
-state.gold-=100;
-state.food-=80;
-state.army+=50;
-updateUI();
-alert("۵۰ سرباز جدید به ارتش پیوستند");
+state.gold-=100;state.food-=80;state.army+=50;ui();
+alert("۵۰ سرباز به ارتش پیوستند");
 }
-
 function build(){
 if(state.gold<180||state.wood<100){alert("منابع کافی نیست");return}
-state.gold-=180;
-state.wood-=100;
-state.buildings++;
-updateUI();
+state.gold-=180;state.wood-=100;state.buildings++;ui();
 alert("ساختمان جدید ساخته شد");
 }
-
 function nextTurn(){
-state.turn++;
-state.gold+=150+state.owned.length*30;
-state.food+=100;
-state.people+=20;
-updateUI();
+state.turn++;state.gold+=150+state.owned.length*30;
+state.food+=100;state.people+=20;ui();
 alert("نوبت "+state.turn+" آغاز شد");
 }
-
 function saveGame(){
-try{
-localStorage.setItem("pk3dSave",JSON.stringify(state));
-alert("بازی ذخیره شد");
-}catch(e){alert("ذخیره‌سازی در این مرورگر امکان‌پذیر نیست")}
+try{localStorage.setItem("pk3dSave",JSON.stringify(state));alert("بازی ذخیره شد")}
+catch(e){alert("ذخیره‌سازی در دسترس نیست")}
 }
-
+function toggleLabels(){
+labelsVisible=!labelsVisible;
+worldGroup.traverse(o=>{if(o.userData.label)o.visible=labelsVisible});
+}
 function loadGame(){
 try{
 const s=JSON.parse(localStorage.getItem("pk3dSave")||"null");
@@ -456,12 +502,50 @@ if(s)Object.assign(state,s);
 }catch(e){}
 }
 
-function startEngine(){
-if(!THREE)throw new Error("Three.js در دسترس نیست");
-const stage=document.getElementById("stage");
+function bindControls(){
+const el=renderer.domElement;
+el.addEventListener("pointerdown",e=>{
+drag=true;lastX=e.clientX;lastY=e.clientY;
+el.setPointerCapture(e.pointerId);
+});
+el.addEventListener("pointermove",e=>{
+if(!drag)return;
+const dx=e.clientX-lastX,dy=e.clientY-lastY;
+lastX=e.clientX;lastY=e.clientY;
+yaw-=dx*.006;
+pitch=Math.max(.2,Math.min(1.48,pitch+dy*.006));
+cameraSet();
+});
+el.addEventListener("pointerup",e=>{
+if(!drag)return;
+const dx=Math.abs(e.clientX-lastX),dy=Math.abs(e.clientY-lastY);
+drag=false;
+if(dx<5&&dy<5)pick(e);
+});
+el.addEventListener("pointercancel",()=>drag=false);
+el.addEventListener("wheel",e=>{
+distance=Math.max(8,Math.min(48,distance+e.deltaY*.025));
+cameraSet();
+},{passive:true});
+}
 
+function pick(e){
+if(activeScene!=="world")return;
+const rect=renderer.domElement.getBoundingClientRect();
+mouse.x=(e.clientX-rect.left)/rect.width*2-1;
+mouse.y=-(e.clientY-rect.top)/rect.height*2+1;
+raycaster.setFromCamera(mouse,camera);
+const hits=raycaster.intersectObjects(tiles);
+if(hits.length){
+selected=hits[0].object.userData.index;
+updateSelected();
+}
+}
+
+function startEngine(){
+const stage=document.getElementById("stage");
 renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(stage.clientWidth,stage.clientHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -471,108 +555,37 @@ renderer.toneMappingExposure=1.1;
 stage.insertBefore(renderer.domElement,document.getElementById("panel"));
 
 scene=new THREE.Scene();
-scene.background=new THREE.Color("#a9b6aa");
-scene.fog=new THREE.Fog("#a9b6aa",25,65);
-
-camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,150);
+scene.background=new THREE.Color("#a8b7ae");
+scene.fog=new THREE.Fog("#a8b7ae",35,75);
+camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,180);
 target=new THREE.Vector3(0,0,0);
-raycaster=new THREE.Raycaster();
-mouse=new THREE.Vector2();
+raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+clock=new THREE.Clock();
 
-lights();
+addLights();
+worldGroup=group(scene);cityGroup=group(scene);battleGroup=group(scene);
+makeWorld();makeCity();makeBattle();
+cityGroup.visible=false;battleGroup.visible=false;
+cameraSet();bindControls();
 
-worldGroup=new THREE.Group();
-cityGroup=new THREE.Group();
-battleGroup=new THREE.Group();
-scene.add(worldGroup,cityGroup,battleGroup);
+window.addEventListener("resize",()=>{
+const w=stage.clientWidth,h=stage.clientHeight;
+camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+});
 
-makeWorld();
-makeCity();
-makeBattle();
-
-cityGroup.visible=false;
-battleGroup.visible=false;
-
-setCamera();
-bindControls();
-window.addEventListener("resize",resize);
 engineReady=true;
 document.getElementById("loading").style.display="none";
-updateUI();
+ui();
 
 function render(){
 animationId=requestAnimationFrame(render);
-if(activeScene==="battle"){
-battleGroup.children.forEach((o,i)=>{
-if(o.geometry&&o.geometry.type==="BoxGeometry"&&o.position.y>.5&&o.position.y<1.2){
-o.position.y+=Math.sin(Date.now()*.002+i)*.0007;
-}
+const t=clock.getElapsedTime();
+scene.traverse(o=>{
+if(o.userData.water&&o.material)o.material.color.setHSL(.52,.38,.43+Math.sin(t*1.5)*.035);
 });
-}
 renderer.render(scene,camera);
 }
 render();
-}
-
-function resize(){
-if(!renderer||!camera)return;
-const stage=document.getElementById("stage");
-camera.aspect=stage.clientWidth/stage.clientHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(stage.clientWidth,stage.clientHeight);
-}
-
-function bindControls(){
-const el=renderer.domElement;
-
-el.addEventListener("pointerdown",e=>{
-drag=true;
-lastX=e.clientX;
-lastY=e.clientY;
-el.setPointerCapture(e.pointerId);
-});
-
-el.addEventListener("pointermove",e=>{
-if(!drag)return;
-const dx=e.clientX-lastX;
-const dy=e.clientY-lastY;
-lastX=e.clientX;
-lastY=e.clientY;
-yaw-=dx*.006;
-pitch=Math.max(.18,Math.min(1.45,pitch+dy*.006));
-setCamera();
-});
-
-el.addEventListener("pointerup",e=>{
-if(!drag)return;
-const dx=Math.abs(e.clientX-lastX);
-const dy=Math.abs(e.clientY-lastY);
-drag=false;
-if(dx<5&&dy<5)pick(e);
-});
-
-el.addEventListener("pointercancel",()=>drag=false);
-el.addEventListener("wheel",e=>{
-distance=Math.max(9,Math.min(45,distance+e.deltaY*.025));
-setCamera();
-},{passive:true});
-
-el.addEventListener("click",e=>{
-if(e.detail===0)pick(e);
-});
-}
-
-function pick(e){
-if(activeScene!=="world")return;
-const rect=renderer.domElement.getBoundingClientRect();
-mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
-mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
-raycaster.setFromCamera(mouse,camera);
-const hits=raycaster.intersectObjects(tiles);
-if(hits.length){
-selected=hits[0].object.userData.index;
-updateSelected();
-}
 }
 
 window.showScene=showScene;
@@ -582,14 +595,13 @@ window.recruit=recruit;
 window.build=build;
 window.nextTurn=nextTurn;
 window.saveGame=saveGame;
+window.toggleLabels=toggleLabels;
 
 window.addEventListener("error",e=>{
-if(!engineReady)errorMessage(e.message||"خطای ناشناخته جاوااسکریپت");
+if(!engineReady)showError(e.message||"خطای جاوااسکریپت");
 });
 
-loadGame();
-updateUI();
-
+loadGame();ui();
 loadLibrary([
 "https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js",
 "https://unpkg.com/three@0.150.1/build/three.min.js"
