@@ -4,15 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Persian Kingdom VIII</title>
+<title>Persian Kingdom IX</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b20;color:#f4e5c4;font-family:Tahoma,Arial}
-header{text-align:center;padding:17px;background:linear-gradient(120deg,#142c30,#76502a);border-bottom:2px solid #c59a50}
-h1{font-size:22px;margin:0;color:#ffdfa0}
+body{margin:0;background:#111a20;color:#f5e6c6;font-family:Tahoma,Arial}
+header{text-align:center;padding:17px;background:linear-gradient(120deg,#142d32,#79502a);border-bottom:2px solid #d1a35a}
+h1{font-size:22px;color:#ffe1a3;margin:0}
 header p{font-size:11px;margin:7px 0 0}
 main{max-width:1000px;margin:auto;padding:12px}
-.panel{background:#1b2b2e;border:1px solid #705632;border-radius:12px;padding:12px;margin-bottom:12px}
+.panel{background:#1b2b30;border:1px solid #765b35;border-radius:12px;padding:12px;margin-bottom:12px}
 h3{font-size:14px;color:#f3ce88;margin:3px 0 12px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .stat{background:#293e3d;padding:9px 3px;text-align:center;border-radius:8px;font-size:11px}
@@ -23,43 +23,41 @@ button:disabled{opacity:.4}
 .actions{display:flex;flex-wrap:wrap;gap:7px}
 .actions button{flex:1 1 40%}
 #mapViewport{overflow:auto;height:510px;border:2px solid #967344;border-radius:10px;background:#102e3b}
-#world{width:1050px;height:690px;position:relative;overflow:hidden;background:
-radial-gradient(ellipse at 20% 30%,#24566a 0%,transparent 35%),
-radial-gradient(ellipse at 70% 65%,#24566a 0%,transparent 40%),
-linear-gradient(135deg,#16465a,#0c2838)}
+#world{width:1050px;height:690px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 20% 30%,#24566a 0%,transparent 35%),radial-gradient(ellipse at 70% 65%,#24566a 0%,transparent 40%),linear-gradient(135deg,#16465a,#0c2838)}
 .continent{position:absolute;background:linear-gradient(145deg,#74865b,#9b9862,#596d4a);border:3px solid #a6a07188;box-shadow:inset 0 0 35px #273c2c88}
 .europe{left:360px;top:85px;width:280px;height:210px;border-radius:45% 55% 40% 55%;transform:rotate(-13deg)}
 .asia{left:550px;top:160px;width:430px;height:280px;border-radius:48% 35% 48% 40%;transform:rotate(8deg)}
 .africa{left:380px;top:300px;width:190px;height:300px;border-radius:45% 45% 55% 55%;transform:rotate(12deg)}
 .india{left:700px;top:390px;width:105px;height:170px;border-radius:40% 50% 65% 45%;transform:rotate(20deg)}
-.island{position:absolute;background:#77865a;border:2px solid #b1a77b;border-radius:50%}
 .region{position:absolute;z-index:3;min-width:90px;max-width:125px;padding:8px 5px;text-align:center;border:2px solid #e0c58c;border-radius:9px;background:#263a30;color:#fff0c9;font-size:11px;cursor:pointer;box-shadow:0 3px 7px #0008}
 .region small{display:block;font-size:9px;margin-top:4px;color:#e8d4a4}
 .region.selected{outline:3px solid #fff0a0;z-index:5;transform:scale(1.08)}
-.region.player{background:#795128;border-color:#ffd27b}
+.region.persia{background:#795128}
 .region.egypt{background:#77613a}
 .region.greece{background:#345c77}
 .region.babylon{background:#795344}
 .region.indiaC{background:#4b6a48}
 .region.china{background:#864d3e}
-.region .flag{font-size:19px}
+.region.owned{border:3px solid #ffdc79}
 .seaLabel{position:absolute;color:#a6d4d7;font-size:13px;font-style:italic;opacity:.8}
 #info{font-size:12px;line-height:2;color:#f0d9a8}
-#log{font-size:12px;line-height:2;max-height:140px;overflow:auto}
+#log{font-size:12px;line-height:2;max-height:145px;overflow:auto}
 select{background:#263c3a;color:#ffe7b5;border:1px solid #a8874b;padding:10px;border-radius:8px;font-family:inherit;width:100%}
+.civcard{background:#293b37;padding:9px;border-radius:8px;margin:6px 0;font-size:12px;line-height:1.9}
+.bar{height:7px;background:#121c1b;border-radius:8px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;background:#c59a50}
 footer{text-align:center;color:#a7a08a;font-size:10px;padding:12px}
-@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}#mapViewport{height:420px}}
 </style>
 </head>
 <body>
 <header>
-<h1>🌍 PERSIAN KINGDOM VIII</h1>
-<p>World of Civilizations | جهان تمدن‌ها</p>
+<h1>👑 PERSIAN KINGDOM IX</h1>
+<p>AGE OF INTELLIGENCE | عصر هوش و تمدن‌ها</p>
 </header>
 <main>
 
 <section class="panel">
-<h3>👑 امپراتوری پارس</h3>
+<h3>👑 وضعیت شاهنشاهی پارس</h3>
 <div class="stats">
 <div class="stat">💰 طلا<b id="gold">0</b></div>
 <div class="stat">🌾 غذا<b id="food">0</b></div>
@@ -74,42 +72,45 @@ footer{text-align:center;color:#a7a08a;font-size:10px;padding:12px}
 
 <section class="panel">
 <h3>🗺️ نقشه جهان باستان</h3>
-<p style="font-size:11px">برای انتخاب یک سرزمین روی آن ضربه بزن. نقشه را برای دیدن مناطق دیگر جابه‌جا کن.</p>
 <div id="mapViewport">
 <div id="world">
 <div class="continent europe"></div>
 <div class="continent asia"></div>
 <div class="continent africa"></div>
 <div class="continent india"></div>
-<div class="island" style="left:180px;top:470px;width:90px;height:60px"></div>
-<div class="island" style="left:270px;top:120px;width:55px;height:35px"></div>
 <div class="seaLabel" style="left:260px;top:350px">دریای مدیترانه</div>
 <div class="seaLabel" style="left:700px;top:570px">اقیانوس هند</div>
 <div id="regions"></div>
 </div>
 </div>
-<div id="info">در حال آماده‌سازی نقشه جهان...</div>
+<div id="info">یک منطقه را انتخاب کن.</div>
 </section>
 
 <section class="panel">
-<h3>🏛️ تمدن‌های جهان</h3>
-<div id="civilizations" style="font-size:12px;line-height:2"></div>
+<h3>🏛️ وضعیت تمدن‌های رقیب</h3>
+<div id="civilizations"></div>
 </section>
 
 <section class="panel">
-<h3>⚔️ عملیات نظامی و گسترش قلمرو</h3>
+<h3>🧠 تصمیم‌های هوش مصنوعی</h3>
+<div id="aiReport" style="font-size:12px;line-height:2">تمدن‌ها در انتظار شروع نوبت هستند.</div>
+</section>
+
+<section class="panel">
+<h3>⚔️ عملیات نظامی</h3>
 <div class="actions">
-<button onclick="conquer()">🏴 فتح سرزمین انتخاب‌شده</button>
+<button onclick="conquer()">🏴 فتح منطقه انتخاب‌شده</button>
 <button onclick="recruit()">🗡️ آموزش سرباز</button>
-<button onclick="fortify()">🛡️ تقویت دفاع</button>
+<button onclick="fortify()">🛡️ تقویت دفاع پایتخت</button>
 </div>
 </section>
 
 <section class="panel">
-<h3>🤝 دیپلماسی و تجارت</h3>
+<h3>🤝 دیپلماسی پیشرفته</h3>
 <div class="actions">
 <button onclick="diplomacy()">🕊️ پیشنهاد صلح</button>
-<button onclick="trade()">🚚 تجارت با تمدن</button>
+<button onclick="alliance()">🤝 پیشنهاد اتحاد</button>
+<button onclick="trade()">🚚 تجارت</button>
 <button onclick="declareWar()">🔥 اعلام جنگ</button>
 </div>
 </section>
@@ -117,21 +118,26 @@ footer{text-align:center;color:#a7a08a;font-size:10px;padding:12px}
 <section class="panel">
 <h3>🏗️ توسعه امپراتوری</h3>
 <div class="actions">
-<button onclick="build('farm')">🌾 ساخت مزرعه</button>
-<button onclick="build('mine')">⛏️ ساخت معدن</button>
-<button onclick="build('market')">🏪 ساخت بازار</button>
-<button onclick="build('barracks')">🏰 ساخت پادگان</button>
+<button onclick="build('farm')">🌾 مزرعه</button>
+<button onclick="build('mine')">⛏️ معدن</button>
+<button onclick="build('market')">🏪 بازار</button>
+<button onclick="build('barracks')">🏰 پادگان</button>
 <button onclick="upgradeCapital()">👑 توسعه پایتخت</button>
 <button onclick="nextTurn()">⏳ پایان نوبت</button>
 </div>
 </section>
 
 <section class="panel">
-<h3>📜 گزارش تاریخ امپراتوری</h3>
-<div id="log">شاهنشاهی پارس آماده ورود به تاریخ جهان است.</div>
+<h3>📜 مأموریت‌های تاریخی</h3>
+<div id="missions" style="font-size:12px;line-height:2"></div>
+</section>
+
+<section class="panel">
+<h3>📜 تاریخ امپراتوری</h3>
+<div id="log">شاهنشاهی پارس وارد عصر هوش شده است.</div>
 </section>
 </main>
-<footer>Persian Kingdom VIII | World of Civilizations</footer>
+<footer>Persian Kingdom IX | Advanced Civilization Simulation</footer>
 
 <script>
 const KEY="persianKingdomSave";
@@ -139,8 +145,8 @@ const defaults={
 gold:1000,food:900,wood:700,stone:600,
 population:150,turn:1,infantry:40,archers:20,cavalry:10,
 palaceLevel:1,buildings:{farm:0,mine:0,market:0,barracks:0},
-owned:["p1"],selected:"p1",relations:{},wars:[],
-tileBuildings:{}
+owned:["p1"],selected:"p1",relations:{},wars:[],alliances:[],
+tileBuildings:{},civs:{},fortification:1
 };
 let old={};
 try{old=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -148,19 +154,16 @@ let game={...defaults,...old};
 game.buildings={...defaults.buildings,...(old.buildings||{})};
 game.relations=old.relations||{};
 game.wars=old.wars||[];
+game.alliances=old.alliances||[];
 game.tileBuildings=old.tileBuildings||{};
 game.owned=Array.isArray(old.owned)&&old.owned.length?old.owned:["p1"];
-// مهاجرت قلمروهای نسخه‌های قبلی
-if(game.owned.includes("t6")||game.owned.includes("parsa")){
-game.owned=["p1"];
-}
+if(game.owned.some(x=>["t6","parsa"].includes(x)))game.owned=["p1"];
 if(!game.owned.includes("p1"))game.owned.unshift("p1");
-if(!game.selected||!game.owned.includes(game.selected)&&!game.owned.includes(game.selected)){
-game.selected="p1";
-}
+if(!game.selected||!game.owned.includes(game.selected)&&!["p2","p3","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15"].includes(game.selected))game.selected="p1";
+game.fortification=game.fortification||1;
 
 const civs={
-persia:{name:"شاهنشاهی پارس",flag:"🦁",class:"player"},
+persia:{name:"پارس",flag:"🦁",class:"persia"},
 egypt:{name:"مصر",flag:"🔺",class:"egypt"},
 greece:{name:"یونان",flag:"🏛️",class:"greece"},
 babylon:{name:"بابل",flag:"🦅",class:"babylon"},
@@ -168,7 +171,7 @@ india:{name:"هند",flag:"🐘",class:"indiaC"},
 china:{name:"چین",flag:"🐉",class:"china"}
 };
 const regions=[
-{id:"p1",name:"پارس",x:505,y:300,civ:"persia",capital:true,neighbors:["p2","p3","p4","p5"]},
+{id:"p1",name:"پارس",x:505,y:300,civ:"persia",neighbors:["p2","p3","p4","p5"]},
 {id:"p2",name:"ماد",x:405,y:230,civ:"persia",neighbors:["p1","p3","p6"]},
 {id:"p3",name:"بابل",x:405,y:340,civ:"babylon",neighbors:["p1","p2","p4","p7"]},
 {id:"p4",name:"لیدیه",x:300,y:235,civ:"greece",neighbors:["p1","p3","p6"]},
@@ -184,9 +187,18 @@ const regions=[
 {id:"p14",name:"چین غربی",x:875,y:200,civ:"china",neighbors:["p12","p15"]},
 {id:"p15",name:"چین شرقی",x:960,y:300,civ:"china",neighbors:["p14"]}
 ];
-
-function army(){return game.infantry+game.archers+game.cavalry}
+const aiDefaults={
+egypt:{gold:500,food:450,army:40,tech:1,aggression:2},
+greece:{gold:550,food:400,army:45,tech:2,aggression:3},
+babylon:{gold:450,food:500,army:35,tech:1,aggression:2},
+india:{gold:600,food:600,army:50,tech:1,aggression:1},
+china:{gold:700,food:550,army:55,tech:2,aggression:2}
+};
+Object.keys(aiDefaults).forEach(id=>{
+game.civs[id]={...aiDefaults[id],...(game.civs[id]||{})};
+});
 function save(){localStorage.setItem(KEY,JSON.stringify(game))}
+function army(){return game.infantry+game.archers+game.cavalry}
 function log(t){
 let el=document.getElementById("log");
 el.innerHTML="• "+t+"<br>"+el.innerHTML;
@@ -194,25 +206,28 @@ el.innerHTML="• "+t+"<br>"+el.innerHTML;
 function say(t){document.getElementById("info").textContent=t}
 function ownerCount(c){return regions.filter(r=>game.owned.includes(r.id)&&r.civ===c).length}
 function civName(id){return civs[id]?.name||id}
+function relation(id){return game.relations[id]||0}
+function isEnemy(id){return game.wars.includes(id)}
+function isAlly(id){return game.alliances.includes(id)}
+function has(c){return Object.keys(c).every(k=>(game[k]||0)>=c[k])}
+function pay(c){Object.keys(c).forEach(k=>game[k]-=c[k])}
 function render(){
-["gold","food","wood","stone","population","turn"].forEach(k=>{
-document.getElementById(k).textContent=game[k]||0;
-});
+["gold","food","wood","stone","population","turn"].forEach(k=>document.getElementById(k).textContent=game[k]||0);
 document.getElementById("army").textContent=army();
 document.getElementById("territories").textContent=game.owned.length;
-renderMap();renderCivs();
+renderMap();renderCivs();renderMissions();
 }
 function renderMap(){
 let root=document.getElementById("regions");root.innerHTML="";
 regions.forEach(r=>{
-let el=document.createElement("div");
 let owned=game.owned.includes(r.id);
-el.className="region "+civs[r.civ].class+(owned?" player":"")+(game.selected===r.id?" selected":"");
+let el=document.createElement("div");
+el.className="region "+civs[r.civ].class+(owned?" owned":"")+(game.selected===r.id?" selected":"");
 el.style.left=r.x+"px";el.style.top=r.y+"px";
-el.innerHTML="<span class='flag'>"+civs[r.civ].flag+"</span><br>"+r.name+"<small>"+(owned?"قلمرو شما":civName(r.civ))+"</small>";
+el.innerHTML="<span style='font-size:19px'>"+civs[r.civ].flag+"</span><br>"+r.name+"<small>"+(owned?"قلمرو پارس":civName(r.civ))+"</small>";
 el.onclick=()=>{
 game.selected=r.id;
-say("منطقه: "+r.name+" | تمدن: "+civName(r.civ)+" | "+(owned?"قلمرو شما":"قلمرو بیگانه"));
+say(r.name+" | تمدن: "+civName(r.civ)+" | "+(owned?"متعلق به پارس":"قلمرو خارجی"));
 save();render();
 };
 root.appendChild(el);
@@ -220,130 +235,179 @@ root.appendChild(el);
 }
 function renderCivs(){
 let html="";
-Object.keys(civs).forEach(id=>{
-let relation=game.relations[id]||0;
-let state=id==="persia"?"تمدن شما":game.wars.includes(id)?"در حال جنگ":relation>=2?"متحد":relation<=-2?"دشمن":"بی‌طرف";
-html+=civs[id].flag+" <b>"+civs[id].name+"</b> — "+state+" — "+ownerCount(id)+" منطقه<br>";
+Object.keys(civs).filter(x=>x!=="persia").forEach(id=>{
+let ai=game.civs[id];
+let state=isAlly(id)?"متحد":isEnemy(id)?"در حال جنگ":relation(id)>=2?"دوست":relation(id)<=-2?"خصمانه":"بی‌طرف";
+html+="<div class='civcard'>"+civs[id].flag+" <b>"+civName(id)+"</b> — "+state+
+"<br>🏴 مناطق: "+ownerCount(id)+" | ⚔️ ارتش: "+ai.army+" | 💰 خزانه: "+ai.gold+
+"<div class='bar'><span style='width:"+Math.min(100,ai.army)+"%'></span></div></div>";
 });
 document.getElementById("civilizations").innerHTML=html;
 }
-function selectedRegion(){return regions.find(r=>r.id===game.selected)}
-function has(c){return Object.keys(c).every(k=>(game[k]||0)>=c[k])}
-function pay(c){Object.keys(c).forEach(k=>game[k]-=c[k])}
-function conquer(){
-let r=selectedRegion();
-if(!r||game.owned.includes(r.id)){say("یک منطقه متعلق به تمدن دیگر انتخاب کن.");return}
-let adjacent=game.owned.some(id=>regions.find(x=>x.id===id)?.neighbors.includes(r.id));
-if(!adjacent){say("این منطقه با قلمرو تو همسایه نیست.");return}
-if(!has({food:100,gold:100})){say("برای لشکرکشی به ۱۰۰ غذا و ۱۰۰ طلا نیاز داری.");return}
-let power=army();
-let defense=35+ownerCount(r.civ)*5+(game.wars.includes(r.civ)?-10:0);
-if(power<defense){say("قدرت ارتش برای فتح این منطقه کافی نیست. ارتشت را تقویت کن.");return}
-pay({food:100,gold:100});
-let loss=Math.max(2,Math.floor(defense/12));
-game.infantry=Math.max(0,game.infantry-loss);
-game.owned.push(r.id);
-game.relations[r.civ]=(game.relations[r.civ]||0)-2;
-game.wars=game.wars.includes(r.civ)?game.wars:[...game.wars,r.civ];
-log("🏴 منطقه "+r.name+" فتح شد. ارتش پارس پیروز شد!");
-say("پیروزی! "+r.name+" به شاهنشاهی پارس پیوست.");
-save();render();
+function renderMissions(){
+let missions=[
+["گسترش پارس",game.owned.length>=4],
+["ساخت ارتش قدرتمند",army()>=100],
+["گنجینه شاهنشاهی",game.gold>=1500],
+["اتحاد با یک تمدن",game.alliances.length>=1],
+["فتح پنج منطقه",game.owned.length>=5]
+];
+document.getElementById("missions").innerHTML=missions.map(x=>(x[1]?"✅ ":"⬜ ")+x[0]).join("<br>");
 }
+function selected(){return regions.find(r=>r.id===game.selected)}
 function recruit(){
 let c={gold:70,food:50};
 if(!has(c)){say("طلا و غذای کافی نداری.");return}
 pay(c);game.infantry+=10;
-log("۱۰ سرباز جدید به ارتش پیوستند.");say("ارتش تقویت شد.");save();render();
+log("۱۰ سرباز جدید به ارتش پیوستند.");save();render();say("ارتش تقویت شد.");
 }
 function fortify(){
-let c={gold:100,stone:80};
-if(!has(c)){say("برای تقویت دفاع به طلا و سنگ نیاز داری.");return}
-pay(c);game.palaceLevel++;
-log("دفاع پایتخت تقویت شد.");say("سطح دفاع پایتخت افزایش یافت.");save();render();
+let c={gold:120,stone:90};
+if(!has(c)){say("منابع کافی نداری.");return}
+pay(c);game.fortification++;
+log("دفاع پایتخت تقویت شد. سطح دفاع: "+game.fortification);
+save();render();say("دفاع پایتخت ارتقا یافت.");
+}
+function conquer(){
+let r=selected();
+if(!r||game.owned.includes(r.id)){say("یک منطقه خارجی انتخاب کن.");return}
+if(!game.owned.some(id=>regions.find(x=>x.id===id)?.neighbors.includes(r.id))){say("منطقه باید با قلمرو تو همسایه باشد.");return}
+if(!has({gold:100,food:100})){say("برای لشکرکشی به ۱۰۰ طلا و ۱۰۰ غذا نیاز داری.");return}
+let enemy=game.civs[r.civ];
+let defense=enemy.army*.65+25+(isAlly(r.civ)?25:0);
+let power=army()+game.palaceLevel*5;
+if(power<defense){say("قدرت ارتش برای فتح این منطقه کافی نیست. ارتش را تقویت کن.");return}
+pay({gold:100,food:100});
+game.infantry=Math.max(0,game.infantry-Math.max(2,Math.floor(defense/20)));
+game.owned.push(r.id);
+enemy.army=Math.max(5,enemy.army-10);
+game.relations[r.civ]=relation(r.civ)-3;
+game.wars=game.wars.includes(r.civ)?game.wars:[...game.wars,r.civ];
+log("🏴 منطقه "+r.name+" فتح شد!");
+say("پیروزی! "+r.name+" به شاهنشاهی پارس پیوست.");
+save();render();
 }
 function diplomacy(){
-let r=selectedRegion();
-if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("یک منطقه خارجی انتخاب کن.");return}
-if(game.wars.includes(r.civ)){
-if(!has({gold:150})){say("برای پیشنهاد صلح به ۱۵۰ طلا نیاز داری.");return}
-game.gold-=150;
-game.wars=game.wars.filter(x=>x!==r.civ);
-game.relations[r.civ]=Math.max(0,(game.relations[r.civ]||0)+2);
-log("🕊️ پیمان صلح با "+civName(r.civ)+" برقرار شد.");
-say("صلح برقرار شد.");
+let r=selected();
+if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("منطقه خارجی انتخاب کن.");return}
+let id=r.civ;
+if(isEnemy(id)){
+if(!has({gold:200})){say("برای پیشنهاد صلح به ۲۰۰ طلا نیاز داری.");return}
+game.gold-=200;game.wars=game.wars.filter(x=>x!==id);
+game.relations[id]=Math.max(0,relation(id)+2);
+log("🕊️ پیمان صلح با "+civName(id)+" برقرار شد.");
 }else{
-game.relations[r.civ]=(game.relations[r.civ]||0)+1;
-log("سفیر پارس به دربار "+civName(r.civ)+" فرستاده شد.");
-say("روابط دیپلماتیک بهبود یافت.");
+game.relations[id]=relation(id)+2;
+log("سفیر پارس روابط با "+civName(id)+" را بهبود داد.");
 }
-save();render();
+save();render();say("نتیجه دیپلماسی ثبت شد.");
+}
+function alliance(){
+let r=selected();
+if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("یک منطقه خارجی انتخاب کن.");return}
+let id=r.civ;
+if(isEnemy(id)){say("ابتدا باید با این تمدن صلح کنی.");return}
+if(isAlly(id)){say("این تمدن از قبل متحد توست.");return}
+if(relation(id)<2){say("برای اتحاد باید روابط را ابتدا بهبود بدهی.");return}
+if(!has({gold:150})){say("برای پیمان اتحاد ۱۵۰ طلا لازم داری.");return}
+game.gold-=150;
+game.alliances.push(id);
+log("🤝 پیمان اتحاد با "+civName(id)+" بسته شد.");
+save();render();say("اتحاد برقرار شد!");
 }
 function trade(){
-let r=selectedRegion();
-if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("برای تجارت یک منطقه خارجی انتخاب کن.");return}
-if(game.wars.includes(r.civ)){say("در زمان جنگ امکان تجارت وجود ندارد.");return}
-if(!has({food:50})){say("برای کاروان تجاری ۵۰ غذا لازم داری.");return}
+let r=selected();
+if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("یک منطقه خارجی انتخاب کن.");return}
+let id=r.civ;
+if(isEnemy(id)){say("با دشمن در حال جنگ نمی‌توان تجارت کرد.");return}
+if(!has({food:50})){say("۵۰ غذا برای کاروان لازم داری.");return}
 game.food-=50;game.gold+=100;game.wood+=20;
-game.relations[r.civ]=(game.relations[r.civ]||0)+1;
-log("🚚 کاروان پارس با "+civName(r.civ)+" تجارت کرد؛ ۱۰۰ طلا و ۲۰ چوب دریافت شد.");
-say("تجارت موفقیت‌آمیز بود.");save();render();
+game.relations[id]=relation(id)+1;
+log("🚚 تجارت موفق با "+civName(id)+"؛ ۱۰۰ طلا و ۲۰ چوب دریافت شد.");
+save();render();say("تجارت انجام شد.");
 }
 function declareWar(){
-let r=selectedRegion();
-if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("یک منطقه متعلق به تمدن دیگر انتخاب کن.");return}
-if(!game.wars.includes(r.civ))game.wars.push(r.civ);
-game.relations[r.civ]=-5;
-log("🔥 جنگ با تمدن "+civName(r.civ)+" آغاز شد!");
-say("جنگ آغاز شد! برای فتح مناطق آن تمدن آماده شو.");
-save();render();
+let r=selected();
+if(!r||game.owned.includes(r.id)||r.civ==="persia"){say("یک منطقه خارجی انتخاب کن.");return}
+let id=r.civ;
+if(isAlly(id)){say("نمی‌توانی به متحد خود اعلام جنگ کنی.");return}
+if(!isEnemy(id))game.wars.push(id);
+game.relations[id]=-5;
+log("🔥 جنگ با "+civName(id)+" آغاز شد!");
+save();render();say("جنگ آغاز شد.");
 }
-const buildingCosts={
+const costs={
 farm:{gold:80,wood:30},mine:{gold:100,wood:30,stone:20},
 market:{gold:120,wood:60},barracks:{gold:150,wood:70,stone:50}
 };
 function build(type){
-let c=buildingCosts[type];
-if(!has(c)){say("منابع کافی نداری.");return}
-pay(c);game.buildings[type]=(game.buildings[type]||0)+1;
-if(type==="farm")game.food+=30;
-if(type==="market")game.gold+=30;
+if(!has(costs[type])){say("منابع کافی نداری.");return}
+pay(costs[type]);game.buildings[type]=(game.buildings[type]||0)+1;
 log("ساختمان جدید ساخته شد: "+type);
-say("ساختمان ساخته شد.");save();render();
+save();render();say("ساختمان ساخته شد.");
 }
 function upgradeCapital(){
 let c={gold:300*game.palaceLevel,stone:150*game.palaceLevel};
-if(!has(c)){say("برای توسعه پایتخت طلا و سنگ کافی نداری.");return}
-pay(c);game.palaceLevel++;
-game.population+=20;
-log("👑 پایتخت پارس توسعه یافت. سطح "+game.palaceLevel);
-say("پایتخت باشکوه‌تر شد!");save();render();
+if(!has(c)){say("طلا و سنگ کافی نداری.");return}
+pay(c);game.palaceLevel++;game.population+=20;
+log("پایتخت به سطح "+game.palaceLevel+" ارتقا یافت.");
+save();render();say("پایتخت توسعه یافت.");
+}
+
+// هوش مصنوعی مستقل تمدن‌ها
+function aiTurn(id){
+let ai=game.civs[id];
+let owned=ownerCount(id);
+let report=[];
+ai.gold+=50+owned*15;
+ai.food+=45+owned*12;
+if(ai.food<100){
+ai.food+=80;
+report.push("برای جلوگیری از قحطی ذخایر غذایی را افزایش داد.");
+}
+if(ai.gold>=180&&ai.army<100){
+ai.gold-=120;ai.army+=10;
+report.push("ارتش خود را تقویت کرد.");
+}
+if(ai.gold>=250&&ai.tech<5&&Math.random()<.4){
+ai.gold-=200;ai.tech++;
+report.push("فناوری و دانش خود را توسعه داد.");
+}
+let enemies=regions.filter(r=>r.civ!==id&&!game.owned.includes(r.id)&&r.neighbors.some(n=>regions.find(x=>x.id===n)?.civ===id&& !game.owned.includes(n)));
+let target=enemies.find(r=>game.owned.includes(r.id));
+if(target&&ai.army>65&&Math.random()<.35){
+ai.army-=15;
+game.relations.persia=(game.relations.persia||0)-1;
+report.push("در مرزهای خود تحرک نظامی انجام داد.");
+}
+if(game.wars.includes(id)&&Math.random()<.35){
+ai.gold=Math.max(0,ai.gold-50);
+ai.army=Math.max(5,ai.army-5);
+report.push("در جنگ منابع و نیرو از دست داد.");
+}
+if(game.alliances.includes(id)){
+ai.gold+=20;
+report.push("از پیمان اتحاد سود برد.");
+}
+if(!report.length)report.push("اقتصاد و ارتش خود را مدیریت کرد.");
+return civs[id].flag+" "+civName(id)+": "+report.join(" ");
 }
 function nextTurn(){
 game.turn++;
-let farms=game.buildings.farm||0;
-let mines=game.buildings.mine||0;
-let markets=game.buildings.market||0;
-game.food+=farms*30+game.owned.length*8;
-game.stone+=mines*15;
-game.gold+=markets*25+game.owned.length*15;
+let report=[];
+game.food+=game.buildings.farm*30+game.owned.length*8;
+game.stone+=game.buildings.mine*15;
+game.gold+=game.buildings.market*25+game.owned.length*15;
 game.food=Math.max(0,game.food-Math.ceil(game.population/15));
-if(game.food===0){
-game.population=Math.max(20,game.population-5);
-log("⚠️ کمبود غذا در امپراتوری!");
+if(game.food===0){game.population=Math.max(20,game.population-5);log("⚠️ قحطی در قلمرو پارس!");}
+if(game.wars.length&&Math.random()<.3){
+game.gold=Math.max(0,game.gold-40);
+log("درگیری مرزی هزینه نظامی ایجاد کرد.");
 }
-if(Math.random()<.35){
-let bonus=Math.floor(Math.random()*3);
-if(bonus===0){game.gold+=100;log("کاروانی از راه دور به پایتخت رسید؛ ۱۰۰ طلا دریافت شد.");}
-if(bonus===1){game.food+=100;log("برداشت پربار محصولات؛ ۱۰۰ غذا به انبار افزوده شد.");}
-if(bonus===2){game.wood+=70;log("تاجران چوب وارد شهر شدند؛ ۷۰ چوب دریافت شد.");}
-}
-Object.keys(civs).filter(x=>x!=="persia").forEach(id=>{
-if(game.wars.includes(id)&&Math.random()<.15){
-game.gold=Math.max(0,game.gold-30);
-log("درگیری مرزی با "+civName(id)+" منابع خزانه را کاهش داد.");
-}
-});
-save();render();say("نوبت جدید آغاز شد. منابع امپراتوری تولید شدند.");
+Object.keys(game.civs).forEach(id=>report.push(aiTurn(id)));
+document.getElementById("aiReport").innerHTML=report.join("<br><br>");
+if(Math.random()<.35){game.gold+=100;log("کاروان تجاری ۱۰۰ طلا به خزانه آورد.");}
+save();render();say("نوبت "+game.turn+"؛ تمدن‌های رقیب تصمیم‌های خود را گرفتند.");
 }
 render();
 save();
