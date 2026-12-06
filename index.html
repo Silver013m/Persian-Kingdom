@@ -1,1 +1,194 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persian Kingdom</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b1b;color:#f5e6bd;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ padding:22px 15px;text-align:center;
+ background:linear-gradient(135deg,#183d39,#101b1b);
+ border-bottom:2px solid #bd984c;
+}
+h1{color:#e8c36c;margin:0;font-size:27px}
+header p{font-size:11px;color:#c5b88f}
+.container{padding:14px;max-width:600px;margin:auto}
+.panel{
+ background:#1b2b29;border:1px solid #665638;
+ border-radius:13px;padding:13px;margin-bottom:13px;
+}
+.resources{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:7px;
+}
+.resource{text-align:center;background:#263a35;
+ padding:12px 3px;border-radius:10px;font-size:12px}
+.resource b{display:block;color:#f0cb70;margin-top:8px}
+.map{
+ height:240px;border-radius:13px;overflow:hidden;
+ position:relative;
+ background:linear-gradient(145deg,#8a8051,#546c49,#304b3d);
+ border:2px solid #c19a4c;
+}
+.map:before{
+ content:"";position:absolute;inset:0;
+ background:
+ radial-gradient(ellipse at 30% 35%,#b5a36a 0 3%,transparent 4%),
+ radial-gradient(ellipse at 70% 70%,#294b36 0 12%,transparent 13%),
+ repeating-linear-gradient(35deg,transparent 0 24px,#ffffff12 25px 26px);
+}
+.castle{
+ position:absolute;top:43%;left:44%;
+ font-size:42px;text-shadow:0 3px 8px #000;
+}
+.location{position:absolute;font-size:12px;color:white;
+ text-shadow:0 2px 4px black}
+.l1{top:15%;right:12%}.l2{bottom:15%;left:12%}
+.l3{top:65%;right:10%}
+h3{margin:0 0 12px;color:#e5c16c}
+button{
+ border:1px solid #b99550;border-radius:9px;
+ padding:12px 7px;background:#344b3c;
+ color:#fff1ca;font-size:13px;font-weight:bold;
+}
+button:active{background:#9a7639}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.status{font-size:12px;color:#c7c0a3;line-height:2}
+.notice{text-align:center;font-size:12px;color:#eac66d}
+</style>
+</head>
+<body>
+<header>
+<h1>👑 PERSIAN KINGDOM</h1>
+<p>از یک روستا تا یک امپراتوری بزرگ</p>
+</header>
+<div class="container">
+
+<div class="panel">
+<h3>🏛️ پادشاهی پارس</h3>
+<div class="resources">
+<div class="resource">🪙 طلا<b id="gold">500</b></div>
+<div class="resource">🌾 غذا<b id="food">300</b></div>
+<div class="resource">🪵 چوب<b id="wood">200</b></div>
+<div class="resource">🪨 سنگ<b id="stone">150</b></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>🗺️ نقشه قلمرو</h3>
+<div class="map">
+<div class="castle">🏰</div>
+<div class="location l1">🌲 جنگل</div>
+<div class="location l2">⛰️ کوهستان</div>
+<div class="location l3">🏘️ روستا</div>
+</div>
+<p class="notice">پایتخت امپراتوری شما - پارسه</p>
+</div>
+
+<div class="panel">
+<h3>👥 وضعیت امپراتوری</h3>
+<div class="status">
+جمعیت: <b id="population">100</b> نفر<br>
+قدرت ارتش: <b id="army">20</b> سرباز<br>
+سطح تمدن: <b id="level">1</b>
+</div>
+</div>
+
+<div class="panel">
+<h3>🏗️ توسعه و ساخت‌وساز</h3>
+<div class="buttons">
+<button onclick="build('farm')">🌾 ساخت مزرعه</button>
+<button onclick="build('mine')">⛏️ ساخت معدن</button>
+<button onclick="build('house')">🏠 ساخت خانه</button>
+<button onclick="build('barracks')">⚔️ سربازخانه</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>⚔️ ارتش پادشاهی</h3>
+<div class="buttons">
+<button onclick="train()">🛡️ آموزش سرباز</button>
+<button onclick="upgrade()">👑 ارتقای تمدن</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>📜 گزارش پادشاهی</h3>
+<p id="message" class="status">به پادشاهی پارس خوش آمدید، پادشاه!</p>
+</div>
+
+</div>
+
+<script>
+let gold=500,food=300,wood=200,stone=150;
+let population=100,army=20,level=1;
+let buildings={};
+
+function update(){
+ document.getElementById("gold").textContent=gold;
+ document.getElementById("food").textContent=food;
+ document.getElementById("wood").textContent=wood;
+ document.getElementById("stone").textContent=stone;
+ document.getElementById("population").textContent=population;
+ document.getElementById("army").textContent=army;
+ document.getElementById("level").textContent=level;
+}
+function say(t){
+ document.getElementById("message").textContent=t;
+}
+function build(type){
+ let costs={
+ farm:[50,20,30,0],
+ mine:[60,0,40,20],
+ house:[40,30,20,10],
+ barracks:[100,20,60,30]
+ };
+ let c=costs[type];
+ if(gold<c[0]||food<c[1]||wood<c[2]||stone<c[3]){
+ say("منابع کافی برای ساخت این ساختمان ندارید!");
+ return;
+ }
+ gold-=c[0];food-=c[1];wood-=c[2];stone-=c[3];
+ buildings[type]=(buildings[type]||0)+1;
+ if(type==="house")population+=10;
+ say("ساختمان جدید با موفقیت ساخته شد!");
+ update();
+}
+function train(){
+ if(gold<30||food<20){
+ say("برای آموزش سرباز منابع کافی ندارید!");
+ return;
+ }
+ gold-=30;food-=20;army+=5;
+ say("۵ سرباز جدید به ارتش اضافه شدند!");
+ update();
+}
+function upgrade(){
+ if(gold<300||stone<150){
+ say("برای ارتقای تمدن طلا و سنگ بیشتری نیاز دارید!");
+ return;
+ }
+ gold-=300;stone-=150;level++;
+ say("تبریک! سطح تمدن شما افزایش یافت.");
+ update();
+}
+setInterval(()=>{
+ let farms=buildings.farm||0;
+ let mines=buildings.mine||0;
+ gold+=5;
+ food+=5+farms*5;
+ wood+=3;
+ stone+=2+mines*3;
+ update();
+},10000);
+update();
+</script>
+</body>
+</html>
+ 
