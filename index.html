@@ -4,560 +4,352 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Persian Kingdom XX - Ultra Realistic 3D</title>
+<title>Persian Kingdom XXI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111713;color:#f5e8c5;font-family:Tahoma,Arial;overflow:hidden}
-:root{--gold:#e0b75e;--panel:#17231f;--line:#75603a}
-header{height:56px;background:#17231f;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:7px 12px;gap:8px}
-header strong{color:var(--gold);font-size:14px}
-header small{font-size:9px;color:#b9aa83}
-button{border:1px solid #80673d;background:#29392e;color:#f6e5bb;border-radius:8px;padding:9px 11px;font-family:inherit;font-size:11px;cursor:pointer}
+body{margin:0;background:#101b20;color:#f5e8c5;font-family:Tahoma,Arial;overflow-x:hidden}
+header{padding:12px;text-align:center;background:linear-gradient(120deg,#172d30,#3b3020);border-bottom:1px solid #a78a50}
+header h2{margin:3px;color:#e8c879;font-size:20px}
+header small{color:#c4b995}
+#resources{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:9px;background:#172328}
+.stat{background:#26383a;border:1px solid #526052;border-radius:8px;padding:7px 10px;font-size:12px}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:9px;background:#172328}
+button{background:#76572d;color:#fff0c8;border:1px solid #b79558;border-radius:8px;padding:9px 12px;font-family:Tahoma;cursor:pointer}
 button:active{transform:scale(.97)}
-button.active{background:#b18a43;color:#17140d}
-#resources{display:flex;gap:6px;overflow-x:auto;padding:7px;background:#101a16;border-bottom:1px solid #55462d}
-.res{background:#202d25;border:1px solid #51452d;border-radius:8px;padding:6px 8px;white-space:nowrap;font-size:10px}
-.res b{color:#f1c96e;margin-right:3px}
-#tabs{display:flex;gap:5px;padding:6px;background:#17231f;overflow-x:auto}
-#stage{position:relative;height:calc(100dvh - 194px);min-height:290px;background:#283a32;overflow:hidden}
-#game{width:100%;height:100%;display:block;touch-action:none}
-#sceneTitle,#hint{position:absolute;top:9px;background:#101a16dc;border:1px solid #8a7040;padding:7px 10px;border-radius:8px;font-size:10px;pointer-events:none}
-#sceneTitle{right:9px;color:#f2d18a}
-#hint{left:9px;color:#d9cfb5}
-#panel{position:absolute;bottom:9px;right:9px;width:min(270px,72%);max-height:42%;overflow:auto;background:#111b17ed;border:1px solid #8a7040;border-radius:11px;padding:9px;font-size:10px}
-#panel h3{margin:0 0 7px;color:#f1c96e;font-size:12px}
-#panel p{margin:5px 0;color:#d9cfb5}
-#panel button{margin:3px 1px;padding:7px;font-size:10px}
-#log{position:absolute;bottom:9px;left:9px;width:min(180px,40%);max-height:24%;overflow:auto;background:#111b17df;border:1px solid #59472c;border-radius:9px;padding:7px;font-size:9px;color:#d8c99e;pointer-events:none}
-#tools{display:flex;gap:5px;overflow-x:auto;padding:7px;background:#17231f;border-top:1px solid #59472c}
-#tools button{white-space:nowrap}
-#footer{height:27px;background:#101713;text-align:center;padding:7px;color:#92896f;font-size:9px}
-@media(min-width:800px){#panel{width:300px}}
+button.active{background:#b18a43;color:#17130b}
+#stage{height:55vh;min-height:330px;max-height:620px;position:relative;background:#91aeb8;overflow:hidden;border-top:1px solid #75613d;border-bottom:1px solid #75613d}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#18282d;color:#f3d58c;z-index:5;text-align:center;padding:20px}
+#loading.hidden{display:none}
+#error{display:none;position:absolute;inset:10px;background:#301c1c;color:#ffd9c9;padding:18px;border:1px solid #b66;border-radius:12px;z-index:8;overflow:auto}
+#hint{position:absolute;bottom:8px;right:8px;background:#111b20bb;padding:7px 10px;border-radius:8px;font-size:11px;pointer-events:none}
+#panel{padding:12px}
+#panel h3{margin:5px 0 10px;color:#e9c779}
+#info{background:#1b2b2e;border:1px solid #536052;border-radius:10px;padding:12px;min-height:65px;line-height:1.9;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#log{margin-top:10px;background:#111c20;border-radius:8px;padding:10px;font-size:12px;line-height:1.8;min-height:45px;color:#c8d0bb}
+footer{text-align:center;padding:15px;color:#8f9b8e;font-size:11px}
 </style>
 </head>
 <body>
 <header>
- <div><strong>👑 PERSIAN KINGDOM XX</strong><br><small>ULTRA REALISTIC 3D · شاهنشاهی پارس</small></div>
- <button onclick="nextTurn()">⏳ پایان نوبت</button>
+<h2>👑 PERSIAN KINGDOM XXI</h2>
+<small>3D Reborn · امپراتوری پارس</small>
 </header>
-<div id="resources">
- <div class="res">🪙 طلا <b id="gold">1200</b></div>
- <div class="res">🌾 غذا <b id="food">900</b></div>
- <div class="res">🪵 چوب <b id="wood">650</b></div>
- <div class="res">🪨 سنگ <b id="stone">700</b></div>
- <div class="res">👥 جمعیت <b id="population">1200</b></div>
- <div class="res">⚔️ ارتش <b id="army">120</b></div>
- <div class="res">🗓️ نوبت <b id="turn">1</b></div>
-</div>
-<nav id="tabs">
- <button class="active" onclick="changeScene('world',this)">🌍 نقشه جهان</button>
- <button onclick="changeScene('city',this)">🏛️ شهر پارسه</button>
- <button onclick="changeScene('battle',this)">⚔️ میدان جنگ</button>
-</nav>
-<main id="stage">
- <canvas id="game"></canvas>
- <div id="sceneTitle">🌍 جهان سه‌بعدی</div>
- <div id="hint">لمس و کشیدن: چرخش دوربین · دو انگشت: زوم</div>
- <section id="panel">
-  <h3 id="panelTitle">امپراتوری پارس</h3>
-  <div id="panelContent">یک منطقه را روی نقشه انتخاب کن.</div>
- </section>
- <div id="log">📜 گزارش امپراتوری<br>به سرزمین پارس خوش آمدی.</div>
-</main>
-<div id="tools">
- <button onclick="recruit('infantry')">🛡️ سرباز</button>
- <button onclick="recruit('archer')">🏹 کماندار</button>
- <button onclick="recruit('cavalry')">🐎 سواره</button>
- <button onclick="recruit('elephant')">🐘 فیل جنگی</button>
- <button onclick="build('farm')">🌾 مزرعه</button>
- <button onclick="build('house')">🏠 خانه</button>
- <button onclick="build('market')">🏪 بازار</button>
- <button onclick="build('tower')">🗼 برج</button>
- <button onclick="saveGame()">💾 ذخیره</button>
- <button onclick="toggleNight()">🌙 شب و روز</button>
-</div>
-<div id="footer">Three.js WebGL · گرافیک سه‌بعدی بهینه‌شده برای موبایل</div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<div id="resources">
+<div class="stat">🪙 طلا: <b id="gold">1200</b></div>
+<div class="stat">🌾 غذا: <b id="food">900</b></div>
+<div class="stat">🪵 چوب: <b id="wood">600</b></div>
+<div class="stat">🪨 سنگ: <b id="stone">700</b></div>
+<div class="stat">⚔️ سپاه: <b id="army">120</b></div>
+<div class="stat">📅 نوبت: <b id="turn">1</b></div>
+</div>
+
+<nav>
+<button class="active" id="worldBtn" onclick="showScene('world')">🌍 نقشه جهان</button>
+<button id="cityBtn" onclick="showScene('city')">🏛️ شهر پارسه</button>
+<button id="battleBtn" onclick="showScene('battle')">⚔️ میدان نبرد</button>
+<button onclick="nextTurn()">⏳ نوبت بعد</button>
+<button onclick="saveGame()">💾 ذخیره</button>
+<button onclick="resetCamera()">🎥 تنظیم دوربین</button>
+</nav>
+
+<div id="stage">
+<div id="loading">در حال ساخت جهان سه‌بعدی...<br>لطفاً چند لحظه صبر کن</div>
+<div id="error"></div>
+<div id="hint">برای چرخاندن نقشه لمس و حرکت بده · برای زوم از دو انگشت استفاده کن</div>
+</div>
+
+<section id="panel">
+<h3 id="sceneTitle">نقشه امپراتوری</h3>
+<div id="info">برای انتخاب یک سرزمین، روی آن در نقشه کلیک کن.</div>
+<div class="actions" id="actions">
+<button onclick="claimSelected()">🏴 تصرف سرزمین</button>
+<button onclick="recruit()">⚔️ جذب ۲۰ سرباز</button>
+<button onclick="buildCity()">🏗️ ساخت‌وساز</button>
+</div>
+<div id="log">به امپراتوری پارس خوش آمدی.</div>
+</section>
+<footer>Persian Kingdom XXI · نسخه آزمایشی سه‌بعدی</footer>
+
 <script>
-(()=>{
+(function(){
 "use strict";
 const $=id=>document.getElementById(id);
-if(!window.THREE){
- $("sceneTitle").textContent="موتور سه‌بعدی بارگذاری نشد";
- $("panelContent").textContent="اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.";
- return;
-}
-const T=THREE,canvas=$("game");
-const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
-renderer.outputColorSpace=T.SRGBColorSpace;
-renderer.toneMapping=T.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-const scene=new T.Scene();
-scene.background=new T.Color(0x9eb7c0);
-scene.fog=new T.FogExp2(0x9eb7c0,.012);
-const camera=new T.PerspectiveCamera(43,1,.1,180);
-let target=new T.Vector3(),radius=25,azimuth=.75,elevation=.78;
-const clock=new T.Clock();
-scene.add(new T.HemisphereLight(0xdcecff,0x51402a,1.8));
-const sun=new T.DirectionalLight(0xffdfaa,3.2);
-sun.position.set(-18,27,15);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-35;sun.shadow.camera.right=35;
-sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;
-sun.shadow.bias=-.0003;
-scene.add(sun);
-const fill=new T.DirectionalLight(0x9ab8d5,.7);
-fill.position.set(15,10,-12);scene.add(fill);
-function cameraUpdate(){
- camera.position.set(
- target.x+radius*Math.sin(azimuth)*Math.cos(elevation),
- target.y+radius*Math.sin(elevation),
- target.z+radius*Math.cos(azimuth)*Math.cos(elevation)
- );
- camera.lookAt(target);
-}
-cameraUpdate();
-const mat=(c,r=.88,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const M={
- grass:mat(0x667d45),grass2:mat(0x526c3d),sand:mat(0xb49b6d),
- water:mat(0x28788c,.25,.12),rock:mat(0x77766d),snow:mat(0xe4e5db),
- forest:mat(0x254c32),wood:mat(0x67452b),stone:mat(0xb3a58b),
- gold:mat(0xd5ad55,.35,.55),red:mat(0x923d2d),blue:mat(0x476d91),
- white:mat(0xe0d6bd),dark:mat(0x303b36),roof:mat(0x873b2d),
- field:mat(0x8c9a46),bronze:mat(0x8f7040,.35,.6)
-};
-const world=new T.Group(),city=new T.Group(),battle=new T.Group();
-scene.add(world,city,battle);
-let current="world",pickables=[],selected=null;
-let state={gold:1200,food:900,wood:650,stone:700,population:1200,turn:1,
- army:{infantry:75,archer:25,cavalry:15,elephant:5},
- owned:["r0","r1","r2"],selected:"r0",buildings:[]};
-try{
- const old=JSON.parse(localStorage.getItem("pk3dSave")||"null");
- if(old)state={...state,...old,army:{...state.army,...(old.army||{})}};
-}catch(e){}
-const names=["پارسه","هگمتانه","شوش","بابل","ممفیس","تب","آتن","اسپارت","نینوا","سارد","تخت جمشید","پاسارگاد","اور","صور","دهلی","پاتالی‌پوترا","چانگ‌آن","لوئویانگ","انطاکیه","صوریا","قندهار","مرو","سمرقند","باختر","کاپادوکیه","فنیقیه","کرمان","سیستان","ارمنستان","لیدیه","ماد","ایلام","جزیره جنوبی","بندر پارس","دریای پارس","ساحل شرقی","زاگرس","دشت شرقی","مرز شمالی","دشت غربی","واحه جنوبی","سرزمین دوردست","بندر هند","راه ابریشم","کوهستان شرقی","جنگل شمالی","مدیترانه","دشت مرکزی"];
-const owners=["persia","persia","persia","babylon","egypt","egypt","greece","greece","babylon","persia","persia","persia","babylon","neutral","india","india","china","china","neutral","neutral","persia","persia","neutral","neutral","neutral","neutral","persia","persia","neutral","neutral","persia","persia","neutral","persia","neutral","neutral","persia","neutral","neutral","neutral","neutral","neutral","india","neutral","neutral","neutral","neutral","neutral"];
-const terrains=["plain","hill","river","plain","desert","plain","hill","hill","forest","hill","plain","plain","river","coast","plain","plain","plain","hill","plain","coast","hill","plain","plain","mountain","mountain","coast","desert","desert","mountain","hill","plain","plain","coast","coast","water","coast","mountain","plain","hill","plain","desert","forest","coast","plain","mountain","forest","water","plain"];
-const regions=names.map((name,i)=>({id:"r"+i,name,owner:owners[i],terrain:terrains[i],x:(i%8-3.5)*3.2,z:(Math.floor(i/8)-2.5)*3.2,army:owners[i]==="persia"?15:owners[i]==="neutral"?5:20}));
-const colorOwner=o=>({persia:0xc99b45,egypt:0x9eae58,greece:0x6e9bb8,babylon:0xa96a49,india:0x6d9b70,china:0x9e719d,neutral:0x777c70}[o]||0x777c70);
-const ownerName=o=>({persia:"شاهنشاهی پارس",egypt:"مصر",greece:"یونان",babylon:"بابل",india:"هند",china:"چین",neutral:"مستقل"}[o]||o);
-function box(g,x,y,z,w,h,d,m){
- const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
-}
-function cyl(g,x,y,z,r1,r2,h,m,n=10){
- const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
-}
-function sphere(g,x,y,z,r,m){
- const o=new T.Mesh(new T.SphereGeometry(r,12,10),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;
-}
-function cone(g,x,y,z,r,h,m,n=7){
- const o=new T.Mesh(new T.ConeGeometry(r,h,n),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;
-}
-function clear(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();}}
-function terrainHeight(x,z){
- return .12*Math.sin(x*.65)*Math.cos(z*.7)+.07*Math.sin(z*1.3);
-}
-function makeGround(g,size=30){
- const geo=new T.PlaneGeometry(size,size,45,45);
- geo.rotateX(-Math.PI/2);
- const p=geo.attributes.position;
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),z=p.getZ(i);
-  p.setY(i,terrainHeight(x,z));
- }
- geo.computeVertexNormals();
- const ground=new T.Mesh(geo,M.grass);
- ground.receiveShadow=true;g.add(ground);
-}
-function tree(g,x,z,s=1){
- const y=terrainHeight(x,z);
- const trunk=cyl(g,x,y+.55*s,z,.09*s,.13*s,1.1*s,M.wood,7);
- cone(g,x,y+1.35*s,z,.62*s,1.5*s,M.forest,8);
- cone(g,x,y+1.9*s,z,.43*s,1.2*s,mat(0x35623b),8);
-}
-function mountain(g,x,z,s=1){
- const y=terrainHeight(x,z);
- const rock=cone(g,x,y+1.4*s,z,1.15*s,2.8*s,M.rock,7);
- rock.rotation.y=.4;
- cone(g,x-.1*s,y+2.55*s,z-.05*s,.48*s,.95*s,M.snow,7);
-}
-function water(g,x,z,w,d){
- const o=box(g,x,.17,z,w,.08,d,M.water);
- o.userData.water=true;
- return o;
-}
-function ownerMaterial(o){return mat(colorOwner(o),.7,.1)}
-function renderWorld(){
- clear(world);pickables=[];
- makeGround(world,34);
- // water channels and lakes
- water(world,-8,-2,3.3,12);
- water(world,8,7,5,3);
- // terrain details
- regions.forEach((r,i)=>{
-  const group=new T.Group();group.position.set(r.x,terrainHeight(r.x,r.z),r.z);world.add(group);
-  const tile=new T.Mesh(new T.BoxGeometry(3.08,.22,3.08),ownerMaterial(r.owner));
-  tile.position.y=.05;tile.receiveShadow=true;group.add(tile);
-  const surface=new T.Mesh(new T.BoxGeometry(2.94,.035,2.94),M.grass);
-  surface.position.y=.18;surface.userData.region=r;group.add(surface);pickables.push(surface);
-  if(r.terrain==="desert")box(group,0,.2,0,2.9,.05,2.9,M.sand);
-  if(r.terrain==="coast"||r.terrain==="water")box(group,0,.2,0,2.9,.05,2.9,M.water);
-  if(r.terrain==="mountain"){mountain(group,-.25,.1,.8);mountain(group,.65,-.45,.55)}
-  if(r.terrain==="hill"){cone(group,-.3,.55,.2,.9,1.0,M.grass2);cone(group,.6,.35,-.5,.65,.7,M.grass)}
-  if(r.terrain==="forest"){tree(group,-.65,.3,.75);tree(group,.55,-.4,.85);tree(group,.5,.65,.6)}
-  if(r.terrain==="river")water(group,0,.1,.45,3);
-  if(r.terrain==="plain"){
-   for(let j=0;j<4;j++)box(group,-.9+j*.55,.23,.7,.08,.08,.65,M.field);
-  }
-  // miniature settlement
-  if(r.owner==="persia"){
-   box(group,0,.38,0,.7,.3,.7,M.gold);
-   cyl(group,0,.85,0,.11,.11,.8,M.red,7);
-   sphere(group,0,1.32,0,.17,M.gold);
-  }else{
-   cone(group,0,.53,0,.28,.7,ownerMaterial(r.owner),5);
-  }
- });
- // distant mountain skyline
- for(let i=0;i<17;i++)mountain(world,-26+i*3.2,-16,1.1+(i%3)*.25);
- for(let i=0;i<15;i++)tree(world,-24+i*3.4,16,.9);
-}
-function column(g,x,z,h=2){
- cyl(g,x,h/2,z,.13,.16,h,M.white,12);
- cyl(g,x,h+.08,z,.25,.25,.16,M.gold,12);
- cyl(g,x,.1,z,.28,.28,.2,M.stone,12);
-}
-function greekRoof(g,x,y,z,w,d){
- const roof=box(g,x,y,z,w,.22,d,M.roof);
- for(let i=0;i<2;i++){
-  const side=cone(g,x+(i?1:-1)*w*.45,y+.23,z,.32,.5,M.roof,4);
-  side.rotation.z=Math.PI/2;
- }
- return roof;
-}
-function palace(g,x,z){
- // monumental stairway
- for(let i=0;i<5;i++)box(g,x,.12+i*.09,z+2-i*.35,5-i*.45,.18,.55,M.stone);
- box(g,x,.65,z,6,.45,4.5,M.stone);
- box(g,x,1,z,5.5,.3,4,M.gold);
- for(let i=0;i<8;i++){
-  const px=x-2.45+i*.7;
-  column(g,px,z-1.65,2.1);
-  column(g,px,z+1.55,2.1);
- }
- box(g,x,2.25,z,6.1,.25,4.7,M.roof);
- // winged bull sculptures
- for(let side of [-1,1]){
-  const bx=x+side*3.2;
-  box(g,bx,.65,z,1.1,1.2,.9,M.stone);
-  sphere(g,bx,1.4,z,.48,M.stone);
-  cone(g,bx,1.85,z-.2,.35,.8,M.gold);
- }
- // royal banner
- cyl(g,x,3.3,z,.045,.045,2.0,M.gold,8);
- box(g,x+.35,3.9,z,.8,.55,.06,M.red);
-}
-function makeBuilding(g,x,z,type){
- if(type==="farm"){
-  box(g,x,.08,z,1.7,.12,1.6,M.field);
-  for(let i=0;i<5;i++)box(g,x-.65+i*.32,.19,z,.07,.08,1.35,M.gold);
-  return;
- }
- if(type==="wall"){
-  box(g,x,.65,z,2.1,1.3,.4,M.stone);
-  for(let i=0;i<6;i++)box(g,x-.85+i*.34,1.38,z,.18,.25,.45,M.white);
-  return;
- }
- if(type==="tower"){
-  cyl(g,x,.9,z,.48,.58,1.8,M.stone,10);
-  cyl(g,x,1.85,z,.65,.48,.25,M.roof,10);
-  for(let i=0;i<4;i++)box(g,x-.3+i*.2,1.3,z+.48,.1,.3,.08,M.dark);
-  return;
- }
- if(type==="temple"){
-  box(g,x,.25,z,2,.3,1.7,M.stone);
-  for(let i=0;i<5;i++)column(g,x-.75+i*.38,z-.45,1.6);
-  box(g,x,1.8,z,2.2,.2,1.9,M.gold);
-  return;
- }
- if(type==="market"){
-  box(g,x,.2,z,1.8,.3,1.5,M.wood);
-  for(let i=0;i<3;i++)column(g,x-.55+i*.55,z,.9);
-  box(g,x,1.45,z,2,.14,1.7,M.red);
-  return;
- }
- // house
- box(g,x,.55,z,1.2,1.1,1.2,M.stone);
- cone(g,x,1.45,z,.9,.8,M.roof,4);
- box(g,x,.4,z-.62,.22,.6,.06,M.wood);
-}
-function renderCity(){
- clear(city);
- makeGround(city,24);
- // paved main avenue
- box(city,0,.08,0,1.4,.1,20,M.road||M.sand);
- box(city,0,.08,0,20,.1,1.4,M.road||M.sand);
- // defensive walls and towers
- for(let i=-9;i<=9;i+=3){
-  box(city,i,.7,-9,.35,1.4,.35,M.stone);
-  box(city,i,.7,9,.35,1.4,.35,M.stone);
-  box(city,-9,.7,i,.35,1.4,.35,M.stone);
-  box(city,9,.7,i,.35,1.4,.35,M.stone);
- }
- for(let x of [-9,9])for(let z of [-9,9]){
-  cyl(city,x,1.2,z,.8,.8,2.4,M.stone,8);
-  cone(city,x,2.65,z,.8,.7,M.roof,8);
- }
- palace(city,0,-3);
- // garden pools
- water(city,-5,4,3.5,2);
- water(city,5,4,3.5,2);
- for(let i=0;i<12;i++){
-  const x=-7+(i%6)*2.7,z=6+Math.floor(i/6)*1.5;
-  tree(city,x,z,.75);
- }
- state.buildings.forEach((b,i)=>{
-  const x=-6+(i%5)*3,z=1+Math.floor(i/5)*3;
-  makeBuilding(city,x,z,b);
- });
- // statues and street lanterns
- for(let x of [-7,7]){
-  cyl(city,x,.6,0,.15,.15,1.2,M.gold,8);
-  sphere(city,x,1.35,0,.28,M.stone);
- }
-}
-const animatedSoldiers=[];
-function soldier(g,x,z,color,type="infantry",scale=1){
- const root=new T.Group();root.position.set(x,0,z);root.scale.setScalar(scale);g.add(root);
- const armor=mat(color,.55,.25);
- // legs
- const leg1=box(root,-.12,.28,0,.16,.55,.18,M.dark);
- const leg2=box(root,.12,.28,0,.16,.55,.18,M.dark);
- // torso and shoulders
- box(root,0,.78,0,.48,.62,.3,armor);
- sphere(root,0,1.18,0,.23,M.gold);
- box(root,0,1.08,-.04,.42,.12,.34,M.bronze);
- // arms
- box(root,-.34,.83,0,.15,.5,.16,armor);
- box(root,.34,.83,0,.15,.5,.16,armor);
- // shield
- const shield=box(root,-.43,.78,.2,.38,.55,.1,M.gold);
- shield.rotation.z=-.12;
- // spear
- const spear=cyl(root,.42,1.2,-.08,.035,.035,1.35,M.wood,6);
- spear.rotation.z=-.12;
- cone(root,.42,1.93,-.08,.09,.28,M.white,6);
- // helmet crest
- cone(root,0,1.48,0,.16,.32,M.red,6);
- if(type==="archer"){
-  const bow=cyl(root,.52,.9,.15,.025,.025,.85,M.wood,6);
-  bow.rotation.z=Math.PI/2;
- }else if(type==="cavalry"){
-  // stylized horse body and head
-  box(root,0,.55,.7,.8,.48,1.2,M.wood);
-  sphere(root,0,.9,1.25,.23,M.wood);
-  for(let lx of [-.25,.25])for(let lz of [.3,1]){
-   box(root,lx,.17,lz,.12,.45,.12,M.dark);
-  }
- }else if(type==="elephant"){
-  box(root,0,.75,.75,1.25,1.05,1.5,mat(0x77766b));
-  cylinder(root,0,.25,1.5,.17,.08,.8,mat(0x77766b),8);
-  box(root,0,1.4,.7,.8,.25,.8,M.red);
- }
- root.userData={leg1,leg2,shield,type,phase:Math.random()*6};
- animatedSoldiers.push(root);
- return root;
-}
-function renderBattle(){
- clear(battle);animatedSoldiers.length=0;
- makeGround(battle,25);
- // battlefield grid paths
- for(let x=-5;x<=5;x++)box(battle,x,.12,0,.025,.025,13,M.stone);
- for(let z=-6;z<=6;z++)box(battle,0,.12,z,19,.025,.025,M.stone);
- // rough barricades and rocks
- for(let i=0;i<12;i++){
-  const x=-8+(i%6)*3,z=(i<6?5:-5);
-  if(i%2===0)mountain(battle,x,z,.5);
-  else tree(battle,x,z,.7);
- }
- // armies in formations
- const types=["infantry","archer","cavalry","elephant"];
- for(let i=0;i<12;i++){
-  soldier(battle,-4+(i%4)*1.4,2+Math.floor(i/4)*1.1,0xb38a43,types[i%4],i%4===3?1.2:.9);
-  soldier(battle,-4+(i%4)*1.4,-2-Math.floor(i/4)*1.1,0x943e32,types[i%4],i%4===3?1.2:.9);
- }
- // flags
- for(const x of [-6,6]){
-  cyl(battle,x,2,0,.05,.05,3,M.gold,8);
-  box(battle,x+.4,3.05,0,.9,.55,.06,x<0?M.red:M.blue);
- }
-}
-function showPanel(title,html){$("panelTitle").textContent=title;$("panelContent").innerHTML=html}
-function log(t){$("log").innerHTML="📜 گزارش امپراتوری<br>"+t+"<br>"+$("log").innerHTML.replace("📜 گزارش امپراتوری<br>","").slice(0,350)}
-function regionSelect(r){
- state.selected=r.id;
- showPanel("🏰 "+r.name,
- "<p>تمدن: "+ownerName(r.owner)+"</p>"+
- "<p>زمین: "+r.terrain+"</p><p>نیروی دفاعی: "+r.army+"</p>"+
- (r.owner==="persia"?"<p>این منطقه تحت فرمان پارس است.</p>":"<button onclick='claimSelected()'>⚔️ تصرف منطقه (۳۰۰ طلا)</button>")+
- "<button onclick='regionReport()'>📜 گزارش منطقه</button>");
-}
+let THREE=null,renderer,scene,camera,root,worldGroup,cityGroup,battleGroup;
+let activeScene="world",selected=null,objects=[],raf=0;
+let state={gold:1200,food:900,wood:600,stone:700,army:120,turn:1,owned:[0,1,2],buildings:[],regions:[]};
+const names=["پارسه","شوش","هگمتانه","بابل","ماد","لیدیه","مصر","آتن","اسپارت","فنیقیه","هند","باختر","سغد","چین","عربستان","ارمنستان","کاپادوکیه","ایونیه","آشور","فارس","کرمان","مکران","سکاها","پارت","گرگان","خوارزم","ایلام","قبرس","کرت","نوبه","لیبی","تراکیه","مقدونیه","پنجاب","سند","تبت","آسیای میانه","قفقاز","آسیای صغیر","شام","اردن","عمان","یمن","حبشه","بنگال","میان‌رودان","خلیج فارس","دریای کاسپین"];
+const owners=["persia","persia","persia","babylon","media","greece","egypt","greece","greece","neutral","india","neutral","neutral","china","neutral","media","greece","greece","babylon","persia","persia","neutral","neutral","media","media","neutral","persia","neutral","greece","egypt","egypt","greece","greece","india","india","china","neutral","media","greece","babylon","neutral","neutral","neutral","neutral","india","babylon","persia","neutral"];
+const colors={persia:0xc89b48,babylon:0xb45b43,media:0x688a76,greece:0x6485a9,egypt:0xc2a75a,india:0x9b6b9f,china:0x9d6652,neutral:0x777d76};
+let regions=[];
+function log(s){$("log").textContent=s}
 function updateUI(){
- ["gold","food","wood","stone","population","turn"].forEach(k=>$(k).textContent=state[k]);
- $("army").textContent=Object.values(state.army).reduce((a,b)=>a+b,0);
+["gold","food","wood","stone","army","turn"].forEach(k=>$(k).textContent=state[k]);
 }
-function saveGame(){
- try{localStorage.setItem("pk3dSave",JSON.stringify(state));log("بازی ذخیره شد.");}
- catch(e){log("ذخیره‌سازی در این مرورگر ممکن نشد.");}
+function safeSave(){
+try{localStorage.setItem("pk3dSave",JSON.stringify(state));localStorage.setItem("persianKingdomSave",JSON.stringify(state))}catch(e){}
 }
-function changeScene(s,btn){
- current=s;
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("active"));
- if(btn)btn.classList.add("active");
- world.visible=s==="world";city.visible=s==="city";battle.visible=s==="battle";
- $("sceneTitle").textContent=s==="world"?"🌍 جهان سه‌بعدی":s==="city"?"🏛️ پارسه - پایتخت شاهنشاهی":"⚔️ میدان جنگ";
- radius=s==="world"?27:s==="city"?21:22;
- target.set(0,0,0);elevation=.8;cameraUpdate();
- if(s==="world")showPanel("امپراتوری پارس","<p>منطقه‌ای را انتخاب کن.</p><p>قلمرو پارس با رنگ طلایی مشخص شده است.</p>");
- if(s==="city")showPanel("شهر پارسه","<p>پایتخت باشکوه شاهنشاهی.</p><p>ساختمان‌ها را از نوار پایین بساز.</p><p>هر ساختمان ۱۰۰ طلا و ۶۰ چوب هزینه دارد.</p>");
- if(s==="battle")showPanel("میدان جنگ","<p>سپاه پارس در برابر دشمن قرار دارد.</p><button onclick='battleAction()'>⚔️ حمله</button><button onclick='battleAction()'>🛡️ دفاع</button>");
+function loadSave(){
+try{
+let raw=localStorage.getItem("pk3dSave")||localStorage.getItem("persianKingdomSave");
+if(raw){let old=JSON.parse(raw);state={...state,...old};
+if(!Array.isArray(state.owned))state.owned=[0,1,2];
+if(!Array.isArray(state.buildings))state.buildings=[];
+if(!Array.isArray(state.regions))state.regions=[];
 }
-function claimSelected(){
- const r=regions.find(x=>x.id===state.selected);if(!r)return;
- if(r.owner==="persia")return;
- if(state.gold<300){log("طلای کافی نداری.");return}
- const adjacent=regions.some(a=>a.owner==="persia"&&Math.abs(a.x-r.x)+Math.abs(a.z-r.z)<=3.3);
- if(!adjacent){log("ابتدا باید منطقه‌ای مجاور را تصرف کنی.");return}
- const power=Object.values(state.army).reduce((a,b)=>a+b,0);
- if(power<r.army+10){log("ارتش برای فتح این منطقه کافی نیست.");return}
- state.gold-=300;state.army.infantry=Math.max(5,state.army.infantry-8);
- r.owner="persia";r.army=0;state.owned.push(r.id);
- renderWorld();updateUI();saveGame();regionSelect(r);log(r.name+" به قلمرو پارس پیوست.");
+}catch(e){log("ذخیره قبلی قابل خواندن نبود؛ بازی با اطلاعات پایه آغاز شد.")}
 }
-function recruit(type){
- const costs={infantry:[70,30],archer:[90,25],cavalry:[150,50],elephant:[250,100]};
- const [g,f]=costs[type];
- if(state.gold<g||state.food<f){log("منابع کافی نداری.");return}
- state.gold-=g;state.food-=f;state.army[type]+=type==="elephant"?1:5;
- updateUI();saveGame();log("نیروهای جدید به ارتش پیوستند.");
+function saveGame(){safeSave();log("بازی با موفقیت ذخیره شد.")}
+function mat(color,rough=.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function box(parent,x,y,z,w,h,d,material){
+let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function build(type){
- if(current!=="city")changeScene("city",document.querySelectorAll("#tabs button")[1]);
- if(state.gold<100||state.wood<60){log("طلا یا چوب کافی نیست.");return}
- if(state.buildings.length>=22){log("ظرفیت شهر تکمیل شده است.");return}
- state.gold-=100;state.wood-=60;state.buildings.push(type);
- renderCity();updateUI();saveGame();log("ساختمان جدید در پارسه ساخته شد.");
+function cylinder(parent,x,y,z,r1,r2,h,material,segments=12){
+let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);
+m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+function tree(parent,x,z,scale=1){
+let trunk=mat(0x60432a),leaves=mat(0x315b39);
+cylinder(parent,x,.35*scale,z,.12*scale,.16*scale,.7*scale,trunk,7);
+let crown=new THREE.Mesh(new THREE.ConeGeometry(.55*scale,1.3*scale,7),leaves);
+crown.position.set(x,1.15*scale,z);crown.castShadow=true;parent.add(crown);
+}
+function mountain(parent,x,z,scale=1){
+let m=new THREE.Mesh(new THREE.ConeGeometry(1.25*scale,2.6*scale,5),mat(0x77786e));
+m.position.set(x,1.2*scale,z);m.rotation.y=.3;m.castShadow=true;parent.add(m);
+let cap=new THREE.Mesh(new THREE.ConeGeometry(.48*scale,.8*scale,5),mat(0xd9d3c4));
+cap.position.set(x,2.1*scale,z);parent.add(cap);
+}
+function ground(parent,size=32){
+let g=new THREE.Mesh(new THREE.PlaneGeometry(size,size,1,1),mat(0x87916a));
+g.rotation.x=-Math.PI/2;g.position.y=-.12;g.receiveShadow=true;parent.add(g);
+}
+function makeLights(s){
+s.add(new THREE.HemisphereLight(0xdcecff,0x51412b,2.1));
+let sun=new THREE.DirectionalLight(0xffe0aa,2.4);
+sun.position.set(-12,22,12);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);s.add(sun);
+}
+function clearGroup(g){while(g.children.length){let o=g.children[0];g.remove(o);if(o.geometry)o.geometry.dispose();}}
+function makeWorld(){
+clearGroup(worldGroup);ground(worldGroup,38);
+let water=mat(0x477f91);
+for(let i=0;i<5;i++){
+let river=new THREE.Mesh(new THREE.BoxGeometry(1.1,.035,37),water);
+river.position.set(-15+i*7,.01,0);river.rotation.y=.18;worldGroup.add(river);
+}
+regions=[];
+for(let i=0;i<48;i++){
+let col=i%8,row=Math.floor(i/8),x=(col-3.5)*3.2,z=(row-2.5)*3.2;
+let terrain=i%7;
+let color=terrain===0?0xb5a16b:terrain===1?0x71845d:terrain===2?0x8c8d83:terrain===3?0x9a805e:0x87916a;
+let tile=box(worldGroup,x,0,z,3.05,.24,3.05,mat(color));
+tile.userData={index:i};objects.push(tile);
+let owner=owners[i]||"neutral";
+let flag=box(worldGroup,x,.5,z,1.15,.12,1.15,mat(colors[owner]));
+flag.position.y=.22;
+let marker=cylinder(worldGroup,x,.65,z,.16,.16,.7,mat(0xe6d7ad),8);
+marker.position.y=.65;
+if(terrain===1||i%9===0)tree(worldGroup,x+.75,z+.55,.8);
+if(terrain===2||i%11===0)mountain(worldGroup,x-.65,z-.45,.7);
+regions.push({index:i,x,z,owner,name:names[i],mesh:tile});
+}
+let sea=mat(0x3c7588);
+let ocean=new THREE.Mesh(new THREE.BoxGeometry(37,.08,2),sea);
+ocean.position.set(0,-.04,18);worldGroup.add(ocean);
+}
+function makePalace(parent,x,z,scale=1){
+let stone=mat(0xd4c29a),gold=mat(0xc69b48),dark=mat(0x745a3d);
+box(parent,x,.4*scale,z,7*scale,.8*scale,5*scale,stone);
+box(parent,x,1.2*scale,z,5.5*scale,1.1*scale,4*scale,dark);
+box(parent,x,1.8*scale,z,5.8*scale,.25*scale,4.2*scale,gold);
+for(let i=-2;i<=2;i++){
+cylinder(parent,x+i*1.05*scale,2.45*scale,z-1.6*scale,.15*scale,.18*scale,1.3*scale,stone,12);
+cylinder(parent,x+i*1.05*scale,2.45*scale,z+1.6*scale,.15*scale,.18*scale,1.3*scale,stone,12);
+}
+box(parent,x,3.25*scale,z,6.2*scale,.35*scale,4.5*scale,gold);
+for(let i=-1;i<=1;i++)box(parent,x+i*1.5*scale,3.8*scale,z,1.2*scale,.9*scale,1.3*scale,stone);
+}
+function makeCity(){
+clearGroup(cityGroup);ground(cityGroup,30);
+let road=mat(0xb39b72),wall=mat(0xc6b28a),gold=mat(0xc59a4a);
+box(cityGroup,0,.03,0,2,.08,25,road);box(cityGroup,0,.04,0,25,.08,2,road);
+for(let i=-10;i<=10;i+=2.5){
+box(cityGroup,i,.55,-10,.6,1.1,.6,wall);
+box(cityGroup,i,.55,10,.6,1.1,.6,wall);
+box(cityGroup,-10,.55,i,.6,1.1,.6,wall);
+box(cityGroup,10,.55,i,.6,1.1,.6,wall);
+}
+box(cityGroup,0,.55,-10,8,1.1,.5,gold);
+makePalace(cityGroup,0,0,1.25);
+for(let i=0;i<12;i++){
+let x=(i%4-1.5)*4.5,z=(Math.floor(i/4)-1)*5.5;
+if(i%3===0)tree(cityGroup,x,z,.8);
+else{
+box(cityGroup,x,.55,z,2.1,1.1,2,mat(i%2?0xb99c70:0x9b825d));
+let roof=new THREE.Mesh(new THREE.ConeGeometry(1.65,.9,4),mat(0x8a5838));
+roof.position.set(x,1.55,z);roof.rotation.y=Math.PI/4;cityGroup.add(roof);
+}
+}
+for(let i=0;i<8;i++){
+let x=-7+i*2;
+cylinder(cityGroup,x,.25,7,.35,.35,.5,gold,8);
+}
+}
+function makeSoldier(parent,x,z,color,scale=1){
+let armor=mat(color),skin=mat(0xc99c70),metal=mat(0xc6c9c4);
+cylinder(parent,x,.75*scale,z,.25*scale,.28*scale,.85*scale,armor,8);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.22*scale,10,8),skin);
+head.position.set(x,1.35*scale,z);parent.add(head);
+cylinder(parent,x,1.58*scale,z,.25*scale,.25*scale,.13*scale,metal,8);
+box(parent,x+.34*scale,.7*scale,z,.12*scale,.7*scale,.48*scale,metal);
+box(parent,x-.3*scale,1.15*scale,z,.07*scale,1.2*scale,.07*scale,metal);
+}
+function makeBattle(){
+clearGroup(battleGroup);ground(battleGroup,28);
+let sand=mat(0xb39a6c);
+for(let i=-4;i<=4;i++)box(battleGroup,i,.02,0,.04,.03,20,sand);
+for(let i=0;i<7;i++){
+makeSoldier(battleGroup,-5+(i%4)*1.3,-5+Math.floor(i/4)*1.5,0xc99b49,.85);
+makeSoldier(battleGroup,3+(i%4)*1.3,4-Math.floor(i/4)*1.5,0x8e4540,.85);
+}
+}
+function resize(){
+if(!renderer||!camera)return;
+let w=$("stage").clientWidth,h=$("stage").clientHeight;
+renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+let target=new THREE.Vector3(0,0,0),radius=27,theta=.65,phi=1.05;
+function placeCamera(){
+phi=Math.max(.22,Math.min(1.48,phi));
+camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));
+camera.lookAt(target);
+}
+function resetCamera(){
+radius=activeScene==="world"?27:activeScene==="city"?23:22;
+theta=.65;phi=1.05;target.set(0,0,0);placeCamera();
+}
+function showScene(which){
+activeScene=which;
+worldGroup.visible=which==="world";cityGroup.visible=which==="city";battleGroup.visible=which==="battle";
+$("worldBtn").classList.toggle("active",which==="world");
+$("cityBtn").classList.toggle("active",which==="city");
+$("battleBtn").classList.toggle("active",which==="battle");
+$("sceneTitle").textContent=which==="world"?"نقشه امپراتوری":which==="city"?"شهر سلطنتی پارسه":"میدان نبرد";
+$("info").textContent=which==="world"?"برای دیدن اطلاعات یک سرزمین، روی آن کلیک کن.":which==="city"?"شهر پارسه؛ پایتخت امپراتوری هخامنشی.": "صف‌آرایی سپاه پارس در برابر دشمن.";
+resetCamera();
 }
 function nextTurn(){
- state.turn++;
- state.food+=Math.max(20,state.buildings.filter(x=>x==="farm").length*35+15);
- state.gold+=Math.max(20,state.buildings.filter(x=>x==="market").length*30+25);
- state.wood+=12;state.stone+=15;state.population+=5;
- regions.filter(r=>r.owner!=="persia"&&r.owner!=="neutral").forEach(r=>{if(Math.random()<.12)r.army+=2});
- updateUI();saveGame();log("نوبت "+state.turn+" آغاز شد.");
+state.turn++;state.food+=45;state.gold+=65;state.wood+=20;state.stone+=15;
+if(state.food<0)state.food=0;
+updateUI();safeSave();log("نوبت "+state.turn+" آغاز شد؛ درآمد و تولید امپراتوری افزایش یافت.");
 }
-function battleAction(){
- const total=Object.values(state.army).reduce((a,b)=>a+b,0);
- if(total<10){log("ارتش کافی نداری.");return}
- const win=Math.random()<Math.min(.85,.35+total/500);
- if(win){state.army.infantry=Math.max(5,state.army.infantry-5);state.gold+=100;log("پیروزی! غنایم جنگی دریافت شد.");}
- else{state.army.infantry=Math.max(0,state.army.infantry-12);log("شکست در نبرد؛ نیروهایی از دست رفتند.");}
- updateUI();saveGame();
+function claimSelected(){
+if(selected===null){log("ابتدا یک سرزمین را انتخاب کن.");return}
+if(state.owned.includes(selected)){log("این سرزمین از قبل در اختیار توست.");return}
+if(state.gold<250||state.army<20){log("برای تصرف به ۲۵۰ طلا و حداقل ۲۰ سرباز نیاز داری.");return}
+state.gold-=250;state.army-=20;state.owned.push(selected);regions[selected].owner="persia";
+makeWorld();updateUI();safeSave();log("سرزمین "+names[selected]+" به امپراتوری پارس پیوست.");
 }
-function regionReport(){
- const r=regions.find(x=>x.id===state.selected);if(r)showPanel("گزارش "+r.name,"<p>فرمانروا: "+ownerName(r.owner)+"</p><p>نیروها: "+r.army+"</p><p>زمین: "+r.terrain+"</p>");
+function recruit(){
+if(state.food<100||state.gold<100){log("غذا یا طلا کافی نیست.");return}
+state.food-=100;state.gold-=100;state.army+=20;updateUI();safeSave();log("۲۰ سرباز تازه به سپاه پیوستند.");
 }
-let night=false;
-function toggleNight(){
- night=!night;
- if(night){
-  scene.background.set(0x101b30);scene.fog.color.set(0x182338);
-  sun.color.set(0x9eb9e9);sun.intensity=1.1;
-  renderer.toneMappingExposure=.8;
- }else{
-  scene.background.set(0x9eb7c0);scene.fog.color.set(0x9eb7c0);
-  sun.color.set(0xffdfaa);sun.intensity=3.2;
-  renderer.toneMappingExposure=1.15;
- }
+function buildCity(){
+if(state.wood<100||state.stone<100){log("برای ساخت‌وساز به ۱۰۰ چوب و ۱۰۰ سنگ نیاز داری.");return}
+state.wood-=100;state.stone-=100;state.buildings.push("building");updateUI();safeSave();log("یک ساختمان تازه در پارسه ساخته شد.");
 }
-window.nextTurn=nextTurn;window.recruit=recruit;window.build=build;
-window.changeScene=changeScene;window.claimSelected=claimSelected;
-window.saveGame=saveGame;window.battleAction=battleAction;
-window.regionReport=regionReport;window.toggleNight=toggleNight;
-renderWorld();renderCity();renderBattle();updateUI();
-city.visible=false;battle.visible=false;
-
-const ray=new T.Raycaster(),pointer=new T.Vector2();
-let down=false,moved=false,lastX=0,lastY=0;
-canvas.addEventListener("pointerdown",e=>{
- down=true;moved=false;lastX=e.clientX;lastY=e.clientY;
-});
-canvas.addEventListener("pointermove",e=>{
- if(!down)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;
- if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
- azimuth-=dx*.007;
- elevation=Math.max(.12,Math.min(1.48,elevation+dy*.006));
- lastX=e.clientX;lastY=e.clientY;cameraUpdate();
-});
-canvas.addEventListener("pointerup",e=>{
- if(!down)return;down=false;
- if(moved)return;
- pointer.x=e.clientX/canvas.clientWidth*2-1;
- pointer.y=-(e.clientY/canvas.clientHeight)*2+1;
- ray.setFromCamera(pointer,camera);
- if(current==="world"){
-  const hits=ray.intersectObjects(pickables,false);
-  if(hits.length&&hits[0].object.userData.region)regionSelect(hits[0].object.userData.region);
- }
-});
-canvas.addEventListener("pointercancel",()=>down=false);
-canvas.addEventListener("wheel",e=>{
- radius=Math.max(7,Math.min(60,radius+e.deltaY*.025));cameraUpdate();
-},{passive:true});
-let pinch=0;
-canvas.addEventListener("touchmove",e=>{
- if(e.touches.length===2){
-  const dx=e.touches[0].clientX-e.touches[1].clientX;
-  const dy=e.touches[0].clientY-e.touches[1].clientY;
-  const d=Math.hypot(dx,dy);
-  if(pinch)radius=Math.max(7,Math.min(60,radius+(pinch-d)*.035));
-  pinch=d;cameraUpdate();
- }
-},{passive:true});
-canvas.addEventListener("touchend",()=>pinch=0,{passive:true});
-function resize(){
- const w=canvas.clientWidth,h=canvas.clientHeight;
- renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+function pickRegion(index){
+selected=index;let r=regions[index];
+$("info").innerHTML="<b>"+r.name+"</b><br>تمدن: "+(r.owner==="persia"?"امپراتوری پارس":r.owner==="neutral"?"مستقل":r.owner)+"<br>وضعیت: "+(state.owned.includes(index)?"تحت فرمان تو":"خارج از قلمرو تو");
+log("سرزمین "+r.name+" انتخاب شد.");
 }
-if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else window.addEventListener("resize",resize);
-resize();
+let down=false,lastX=0,lastY=0,pinchStart=0;
+const canvas=$("game");
+function pointerDown(e){down=true;lastX=e.clientX;lastY=e.clientY}
+function pointerMove(e){
+if(!down)return;
+let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+theta-=dx*.008;phi+=dy*.006;placeCamera();
+}
+function pointerUp(){down=false}
+function wheel(e){radius=Math.max(9,Math.min(55,radius+e.deltaY*.025));placeCamera()}
+function touchStart(e){if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}}
+function touchMove(e){
+if(e.touches.length===2){
+let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+if(pinchStart){radius=Math.max(9,Math.min(55,radius+(pinchStart-d)*.035));placeCamera()}
+pinchStart=d;
+}
+}
+function clickScene(e){
+if(activeScene!=="world")return;
+let rect=renderer.domElement.getBoundingClientRect();
+let mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+let ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);
+let hits=ray.intersectObjects(objects,false);
+if(hits.length)pickRegion(hits[0].object.userData.index);
+}
+function showError(message){
+$("loading").classList.add("hidden");$("error").style.display="block";
+$("error").innerHTML="<b>خطای اجرای سه‌بعدی</b><p>"+String(message).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+"</p><p>اتصال اینترنت را بررسی کن و صفحه را دوباره بارگذاری کن.</p>";
+}
+function startEngine(){
+try{
+if(!window.THREE)throw new Error("کتابخانه سه‌بعدی بارگذاری نشد.");
+THREE=window.THREE;
+let canvas=document.createElement("canvas");canvas.id="game";
+$("stage").insertBefore(canvas,$("loading"));
+renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"default"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8c2);scene.fog=new THREE.Fog(0x9eb8c2,35,85);
+camera=new THREE.PerspectiveCamera(48,1,.1,160);
+root=new THREE.Group();scene.add(root);
+makeLights(scene);
+worldGroup=new THREE.Group();cityGroup=new THREE.Group();battleGroup=new THREE.Group();
+root.add(worldGroup,cityGroup,battleGroup);
+makeWorld();makeCity();makeBattle();
+cityGroup.visible=false;battleGroup.visible=false;
+resize();resetCamera();updateUI();
+$("loading").classList.add("hidden");
+canvas.addEventListener("pointerdown",pointerDown);
+canvas.addEventListener("pointermove",pointerMove);
+canvas.addEventListener("pointerup",pointerUp);
+canvas.addEventListener("pointercancel",pointerUp);
+canvas.addEventListener("wheel",wheel,{passive:true});
+canvas.addEventListener("click",clickScene);
+canvas.addEventListener("touchstart",touchStart,{passive:true});
+canvas.addEventListener("touchmove",touchMove,{passive:true});
+window.addEventListener("resize",resize);
 function animate(){
- requestAnimationFrame(animate);
- const t=clock.getElapsedTime();
- sun.position.x=Math.sin(t*.06)*20-10;
- // subtle water shimmer and soldier idle animation
- scene.traverse(o=>{
-  if(o.userData.water&&o.material){
-   o.material.opacity=.88;
-  }
- });
- animatedSoldiers.forEach(s=>{
-  const p=s.userData.phase+t*2;
-  s.userData.leg1.rotation.x=Math.sin(p)*.12;
-  s.userData.leg2.rotation.x=-Math.sin(p)*.12;
-  s.userData.shield.rotation.z=Math.sin(p*.5)*.035;
- });
- renderer.render(scene,camera);
+raf=requestAnimationFrame(animate);
+if(renderer&&scene&&camera)renderer.render(scene,camera);
 }
 animate();
-window.addEventListener("beforeunload",saveGame);
+log("جهان سه‌بعدی آماده است. یک سرزمین را انتخاب کن.");
+}catch(e){showError(e.message||e)}
+}
+function loadThree(urls,index){
+if(index>=urls.length){showError("بارگذاری Three.js از سرورهای جایگزین ناموفق بود.");return}
+let s=document.createElement("script");s.src=urls[index];
+s.onload=()=>startEngine();
+s.onerror=()=>loadThree(urls,index+1);
+document.head.appendChild(s);
+}
+loadSave();updateUI();
+loadThree([
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+"https://unpkg.com/three@0.160.0/build/three.min.js"
+],0);
+window.showScene=showScene;window.nextTurn=nextTurn;window.saveGame=saveGame;
+window.resetCamera=resetCamera;window.claimSelected=claimSelected;
+window.recruit=recruit;window.buildCity=buildCity;
 })();
 </script>
 </body>
