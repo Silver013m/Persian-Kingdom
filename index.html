@@ -4,70 +4,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Persian Kingdom X - Total War</title>
+<title>Persian Kingdom XI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101713;color:#f5e8c5;font-family:Tahoma,Arial,sans-serif}
-header{padding:17px 10px;text-align:center;background:linear-gradient(120deg,#30200e,#76501e,#30200e);border-bottom:2px solid #c99a45}
-h1{font-size:23px;margin:0;color:#ffe1a0}
-header p{font-size:11px;color:#e8c98d;margin:7px 0 0}
-nav{display:flex;gap:6px;padding:9px;overflow-x:auto;background:#18231d;position:sticky;top:0;z-index:5}
-button{border:1px solid #98743a;background:#344536;color:#fff0c9;border-radius:8px;padding:10px;font-family:inherit;font-size:12px;cursor:pointer}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.4}
+body{margin:0;background:#101914;color:#f5e8c5;font-family:Tahoma,Arial}
+header{text-align:center;padding:17px;background:linear-gradient(120deg,#241a0d,#805723,#241a0d);border-bottom:2px solid #c69b50}
+h1{font-size:22px;margin:0;color:#ffe1a0}
+header p{font-size:11px;margin:7px 0 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:9px;background:#1c2921;position:sticky;top:0;z-index:5}
+button{font-family:inherit;color:#fff0c9;background:#344a38;border:1px solid #a17b42;border-radius:8px;padding:10px;font-size:12px}
+button:disabled{opacity:.35}
 nav button{white-space:nowrap}
-main{padding:10px;max-width:950px;margin:auto}
+main{max-width:950px;margin:auto;padding:10px}
 .panel{background:#1b2921;border:1px solid #526448;border-radius:12px;padding:12px;margin-bottom:12px}
 h2{font-size:16px;color:#f1c878;margin:0 0 12px}
-h3{font-size:13px;color:#eac47b;margin:10px 0}
+h3{font-size:13px;color:#eac47b}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.stat{background:#26372b;border-radius:8px;padding:9px;text-align:center;font-size:11px}
+.stat{background:#29392e;border-radius:8px;padding:8px;text-align:center;font-size:11px}
 .stat b{display:block;color:#ffdc91;font-size:16px;margin-top:5px}
-.map{position:relative;min-height:330px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 45% 45%,#68734b,#344b39 60%,#1c302c);border:2px solid #927342}
-.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(25deg,transparent 0 35px,#ffffff08 36px 37px),repeating-linear-gradient(110deg,transparent 0 48px,#ffffff08 49px 50px)}
-.region{position:absolute;width:72px;min-height:48px;border:2px solid #d5bd85;border-radius:10px;text-align:center;padding:6px 2px;font-size:10px;z-index:1;box-shadow:0 3px 8px #0008}
-.region b{display:block;font-size:17px}
-.region.selected{outline:3px solid #fff3a0;z-index:2}
-.region small{font-size:9px}
-.maplabel{position:absolute;bottom:7px;right:9px;font-size:10px;color:#fff5d5;z-index:2}
+.info{font-size:12px;line-height:2;color:#d9d4b8}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
 .actions button{flex:1;min-width:100px}
-.info{font-size:12px;line-height:2;color:#d9d4b8}
-.civgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.civ{padding:9px;border-radius:8px;background:#29392e;font-size:11px;border-right:4px solid #b98a43}
+.world{position:relative;min-height:480px;overflow:hidden;border:2px solid #947344;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#68794e,#344c39 65%,#20352f)}
+.world:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(25deg,transparent 0 36px,#ffffff0b 37px 38px),repeating-linear-gradient(110deg,transparent 0 48px,#ffffff08 49px 50px)}
+.region{position:absolute;width:69px;min-height:47px;padding:5px 2px;border-radius:9px;border:2px solid #d5bd85;text-align:center;font-size:10px;z-index:1;box-shadow:0 3px 8px #0008}
+.region b{display:block;font-size:16px}
+.region.selected{outline:3px solid #fff3a0;z-index:2}
+.region small{font-size:9px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;margin-top:9px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px}
+.civs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.civ{padding:9px;background:#29392e;border-right:4px solid #bd914c;border-radius:7px;font-size:11px}
 .civ b{display:block;margin-bottom:5px}
-.log{background:#111c16;padding:9px;border-radius:8px;max-height:150px;overflow:auto;font-size:11px;line-height:2;color:#d4d7b6}
 .hidden{display:none!important}
-.unitcards{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.unit{background:#29392e;border-radius:9px;padding:10px;text-align:center;font-size:12px}
-.unit strong{display:block;font-size:20px;margin:5px}
-.battlefield{height:240px;position:relative;overflow:hidden;border:2px solid #9c7843;border-radius:12px;background:linear-gradient(#8b9b69 0 48%,#75603d 49% 100%)}
-.battlefield:before{content:"";position:absolute;top:47%;width:100%;height:5px;background:#d1b27655}
-.battle-title{position:absolute;top:8px;right:10px;left:10px;text-align:center;color:#fff;background:#0006;padding:6px;border-radius:6px;font-size:12px}
-.soldier{position:absolute;font-size:25px;top:105px;filter:drop-shadow(1px 2px 2px #0008)}
-.persian{left:10%;animation:advance 5s infinite alternate}
-.enemy{right:10%;animation:retreat 5s infinite alternate}
-@keyframes advance{from{left:10%}to{left:38%}}
-@keyframes retreat{from{right:10%}to{right:38%}}
-.battlebar{height:12px;background:#3c2921;border-radius:8px;overflow:hidden;margin:7px 0}
-.battlebar span{display:block;height:100%;background:#c9a34e;width:0%;transition:width .5s}
+.battlefield{background:linear-gradient(#75875c 0 50%,#75603e 50%);padding:5px;border:2px solid #b18b4e;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;direction:ltr}
+.cell{aspect-ratio:1;background:#8b9b68;border:1px solid #596e48;border-radius:5px;display:flex;align-items:center;justify-content:center;position:relative;font-size:clamp(15px,4vw,25px);padding:0;min-width:0}
+.cell:nth-child(n+33){background:#88704a}
+.cell.selected{outline:3px solid #fff19a;z-index:2}
+.cell.moveable{background:#b4a75d}
+.cell.enemycell{background:#9c5547}
+.cell small{position:absolute;bottom:1px;right:2px;font-size:8px;color:#fff}
+.unitlist{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.unit{background:#29392e;padding:9px;border-radius:8px;text-align:center;font-size:11px}
+.unit strong{display:block;font-size:19px;margin:5px}
+.log{background:#111c16;padding:9px;border-radius:8px;max-height:140px;overflow:auto;font-size:11px;line-height:2}
 footer{text-align:center;color:#8f9b82;font-size:10px;padding:15px}
 </style>
 </head>
 <body>
 <header>
-<h1>⚔️ PERSIAN KINGDOM X</h1>
-<p>TOTAL WAR • عصر امپراتوری‌ها</p>
+<h1>⚔️ PERSIAN KINGDOM XI</h1>
+<p>EMPIRE & BATTLEFIELD • شاهنشاهی پارس</p>
 </header>
-
 <nav>
-<button onclick="showPage('world')">🌍 نقشه جهان</button>
-<button onclick="showPage('army')">🛡️ ارتش</button>
-<button onclick="showPage('battle')">⚔️ میدان نبرد</button>
-<button onclick="showPage('empire')">🏛️ امپراتوری</button>
-<button onclick="showPage('diplomacy')">🤝 دیپلماسی</button>
+<button onclick="page('world')">🌍 نقشه جهان</button>
+<button onclick="page('battle')">⚔️ میدان نبرد</button>
+<button onclick="page('army')">🛡️ ارتش</button>
+<button onclick="page('empire')">🏛️ امپراتوری</button>
+<button onclick="page('diplomacy')">🤝 تمدن‌ها</button>
 </nav>
-
 <main>
 <section class="panel">
 <div class="stats">
@@ -75,102 +71,105 @@ footer{text-align:center;color:#8f9b82;font-size:10px;padding:15px}
 <div class="stat">🌾 غذا<b id="food">0</b></div>
 <div class="stat">🪵 چوب<b id="wood">0</b></div>
 <div class="stat">🪨 سنگ<b id="stone">0</b></div>
-<div class="stat">⚔️ ارتش<b id="armyPower">0</b></div>
+<div class="stat">⚔️ قدرت ارتش<b id="power">0</b></div>
 <div class="stat">📅 نوبت<b id="turn">1</b></div>
 </div>
 </section>
 
 <section id="world" class="page">
 <div class="panel">
-<h2>🌍 نقشه جهان و سرزمین‌ها</h2>
-<p class="info">یک سرزمین را انتخاب کن. برای حمله باید با آن هم‌مرز باشی و با تمدن صاحب آن در جنگ باشی.</p>
-<div class="map" id="worldMap">
-<div class="maplabel">نقشه راهبردی جهان با شبیه‌سازی قلمروها</div>
+<h2>🌍 نقشه گسترده جهان</h2>
+<p class="info">سرزمین‌ها را انتخاب کن. برای حمله باید با تمدن آن سرزمین در جنگ باشی و قلمروی هم‌مرز داشته باشی.</p>
+<div class="world" id="worldMap"></div>
+<div class="legend">
+<span><i class="dot" style="background:#a77b32"></i>ایران</span>
+<span><i class="dot" style="background:#9b783d"></i>مصر</span>
+<span><i class="dot" style="background:#526d9a"></i>یونان</span>
+<span><i class="dot" style="background:#9a5142"></i>بابل</span>
+<span><i class="dot" style="background:#52845c"></i>هند</span>
+<span><i class="dot" style="background:#9b4848"></i>چین</span>
 </div>
 </div>
 <div class="panel">
-<h2>📍 اطلاعات سرزمین انتخاب‌شده</h2>
-<div id="regionInfo" class="info">یک منطقه را از نقشه انتخاب کن.</div>
+<h2>📍 اطلاعات سرزمین</h2>
+<div id="regionInfo" class="info"></div>
 <div class="actions">
-<button onclick="declareWar()">⚔️ اعلام جنگ</button>
-<button onclick="startSiege()">🏰 حمله و محاصره</button>
+<button onclick="war()">⚔️ اعلام جنگ</button>
+<button onclick="beginBattle()">🏰 حمله و ورود به میدان نبرد</button>
 <button onclick="trade()">💰 تجارت</button>
 </div>
 </div>
 <div class="panel">
-<h2>⏳ مدیریت نوبت</h2>
-<button style="width:100%" onclick="nextTurn()">پایان نوبت و حرکت تمدن‌ها ➜</button>
-</div>
-</section>
-
-<section id="army" class="page hidden">
-<div class="panel">
-<h2>🛡️ ارتش شاهنشاهی</h2>
-<div class="unitcards">
-<div class="unit">⚔️ پیاده‌نظام<strong id="infantry">0</strong><button onclick="recruit('infantry')">استخدام</button></div>
-<div class="unit">🏹 کماندار<strong id="archers">0</strong><button onclick="recruit('archers')">استخدام</button></div>
-<div class="unit">🐎 سواره‌نظام<strong id="cavalry">0</strong><button onclick="recruit('cavalry')">استخدام</button></div>
-<div class="unit">🐘 فیل جنگی<strong id="elephants">0</strong><button onclick="recruit('elephants')">استخدام</button></div>
-</div>
-<p class="info">هر واحد هزینه و قدرت متفاوتی دارد. فیل جنگی قدرتمند اما گران است.</p>
-</div>
-<div class="panel">
-<h2>🏅 ارتقای ارتش</h2>
-<div class="actions">
-<button onclick="upgradeArmy()">افزایش تجربه ارتش (۱۲۰ طلا)</button>
-<button onclick="fortify()">تقویت دفاع پایتخت</button>
-</div>
-<p class="info" id="armyInfo"></p>
+<button style="width:100%" onclick="nextTurn()">⏳ پایان نوبت</button>
 </div>
 </section>
 
 <section id="battle" class="page hidden">
 <div class="panel">
-<h2>⚔️ میدان نبرد زنده</h2>
-<div id="battleStatus" class="info">هنوز نبردی آغاز نشده است. از نقشه جهان یک سرزمین دشمن را انتخاب و محاصره را آغاز کن.</div>
-<div class="battlefield">
-<div class="battle-title" id="battleTitle">میدان نبرد شاهنشاهی</div>
-<div class="soldier persian">🛡️⚔️ 🏹 🐎</div>
-<div class="soldier enemy">⚔️🛡️ 🏹 🐘</div>
-</div>
-<div class="info">پیشرفت نبرد</div>
-<div class="battlebar"><span id="battleProgress"></span></div>
+<h2>⚔️ میدان نبرد تاکتیکی</h2>
+<div id="battleStatus" class="info">برای آغاز نبرد، از نقشه جهان یک سرزمین دشمن را انتخاب و حمله کن.</div>
+<div class="battlefield"><div class="grid" id="battleGrid"></div></div>
+<p class="info">یگان خود را لمس کن، سپس خانه مقصد را انتخاب کن. هر یگان در هر نوبت یک حرکت یا حمله انجام می‌دهد.</p>
+<div id="unitInfo" class="info">هیچ یگانی انتخاب نشده است.</div>
 <div class="actions">
-<button onclick="battleStrike()">🔥 فرمان حمله</button>
-<button onclick="finishBattle()">⚔️ ضربه نهایی</button>
-<button onclick="retreat()">↩️ عقب‌نشینی</button>
+<button onclick="moveUnit(-1,0)">⬆️ بالا</button>
+<button onclick="moveUnit(1,0)">⬇️ پایین</button>
+<button onclick="moveUnit(0,-1)">➡️ راست</button>
+<button onclick="moveUnit(0,1)">⬅️ چپ</button>
 </div>
-<p class="info" id="battleDetails"></p>
+<div class="actions" style="margin-top:7px">
+<button onclick="attackUnit()">🔥 حمله به دشمن</button>
+<button onclick="battleTurn()">⏭️ نوبت بعد نبرد</button>
+<button onclick="endBattle()">🏁 پایان نبرد</button>
+</div>
+<div id="battleReport" class="info"></div>
+</div>
+</section>
+
+<section id="army" class="page hidden">
+<div class="panel">
+<h2>🛡️ نیروهای شاهنشاهی</h2>
+<div class="unitlist">
+<div class="unit">⚔️ پیاده‌نظام<strong id="infantry">0</strong><button onclick="recruit('infantry')">استخدام</button></div>
+<div class="unit">🏹 کماندار<strong id="archers">0</strong><button onclick="recruit('archers')">استخدام</button></div>
+<div class="unit">🐎 سواره‌نظام<strong id="cavalry">0</strong><button onclick="recruit('cavalry')">استخدام</button></div>
+<div class="unit">🐘 فیل جنگی<strong id="elephants">0</strong><button onclick="recruit('elephants')">استخدام</button></div>
+</div>
+<p class="info">برای ورود به میدان نبرد، یگان‌های ارتش به شکل گروه‌های تاکتیکی در نقشه نبرد مستقر می‌شوند.</p>
+<div class="actions">
+<button onclick="upgrade()">ارتقای تجربه ارتش (۱۲۰ طلا)</button>
+<button onclick="fortify()">تقویت دفاع پایتخت (۸۰ سنگ)</button>
+</div>
+<div id="armyInfo" class="info"></div>
 </div>
 </section>
 
 <section id="empire" class="page hidden">
 <div class="panel">
-<h2>🏛️ توسعه امپراتوری</h2>
+<h2>🏛️ توسعه شاهنشاهی</h2>
 <div class="actions">
-<button onclick="build('farm')">🌾 مزرعه (۶۰ طلا)</button>
-<button onclick="build('mine')">⛏️ معدن (۸۰ طلا)</button>
-<button onclick="build('market')">🏪 بازار (۱۰۰ طلا)</button>
-<button onclick="build('barracks')">🏕️ سربازخانه (۱۲۰ طلا)</button>
+<button onclick="build('farm')">🌾 مزرعه ۶۰ طلا</button>
+<button onclick="build('mine')">⛏️ معدن ۸۰ طلا</button>
+<button onclick="build('market')">🏪 بازار ۱۰۰ طلا</button>
+<button onclick="build('barracks')">🏕️ سربازخانه ۱۲۰ طلا</button>
 </div>
 <div id="buildings" class="info"></div>
-<h3>🏆 شرایط پیروزی</h3>
-<div id="victory" class="info">برای پیروزی، سرزمین‌ها را فتح کن، اقتصاد را گسترش بده یا با تمدن‌ها متحد شو.</div>
+<h3>🏆 وضعیت پیروزی</h3>
+<div id="victory" class="info"></div>
 </div>
 </section>
 
 <section id="diplomacy" class="page hidden">
 <div class="panel">
 <h2>🤝 تمدن‌های جهان</h2>
-<div id="civilizations" class="civgrid"></div>
+<div id="civilizations" class="civs"></div>
 </div>
 <div class="panel">
-<h2>📜 روابط دیپلماتیک</h2>
 <div class="actions">
-<button onclick="makePeace()">🕊️ درخواست صلح</button>
-<button onclick="formAlliance()">🤝 پیشنهاد اتحاد</button>
+<button onclick="peace()">🕊️ درخواست صلح</button>
+<button onclick="alliance()">🤝 پیشنهاد اتحاد</button>
 </div>
-<p class="info" id="diplomacyInfo">برای دیپلماسی ابتدا یک سرزمین یا تمدن را انتخاب کن.</p>
+<div id="dipInfo" class="info"></div>
 </div>
 </section>
 
@@ -179,261 +178,287 @@ footer{text-align:center;color:#8f9b82;font-size:10px;padding:15px}
 <div class="log" id="log"></div>
 </div>
 </main>
-<footer>Persian Kingdom X • نسخه آزمایشی راهبردی و نبرد متحرک</footer>
+<footer>Persian Kingdom XI • نسخه راهبردی دوبعدی</footer>
 
 <script>
 const $=id=>document.getElementById(id);
-const defaultGame={
+const base={
 gold:650,food:500,wood:300,stone:300,turn:1,
 infantry:30,archers:15,cavalry:8,elephants:1,
 armyLevel:1,defense:1,selected:'p1',
-owned:['p1'],buildings:{farm:1,mine:1,market:0,barracks:1},
+owned:['p1'],wars:[],alliances:[],
+buildings:{farm:1,mine:1,market:0,barracks:1},
 civs:{
-Persia:{name:'شاهنشاهی پارس',color:'#a77b32',gold:650,army:60,territories:1},
-Egypt:{name:'مصر',color:'#9b783d',gold:500,army:55,territories:3},
-Greece:{name:'یونان',color:'#526d9a',gold:450,army:60,territories:3},
-Babylon:{name:'بابل',color:'#9a5142',gold:400,army:45,territories:2},
-India:{name:'هند',color:'#52845c',gold:500,army:50,territories:3},
-China:{name:'چین',color:'#9b4848',gold:550,army:65,territories:3}
-},
-relations:{Egypt:0,Greece:0,Babylon:0,India:0,China:0},
-wars:[],alliances:[],log:[],battle:null
+Persia:{name:'شاهنشاهی پارس',color:'#a77b32',gold:650,army:60},
+Egypt:{name:'مصر',color:'#9b783d',gold:500,army:55},
+Greece:{name:'یونان',color:'#526d9a',gold:450,army:60},
+Babylon:{name:'بابل',color:'#9a5142',gold:400,army:45},
+India:{name:'هند',color:'#52845c',gold:500,army:50},
+China:{name:'چین',color:'#9b4848',gold:550,army:65}
+},relations:{Egypt:0,Greece:0,Babylon:0,India:0,China:0},log:[],battle:null
 };
 let game;
 try{
-let old=JSON.parse(localStorage.getItem('persianKingdomSave')||'null');
-game=Object.assign({},defaultGame,old||{});
-game.buildings=Object.assign({},defaultGame.buildings,old?.buildings||{});
-game.civs=Object.assign({},defaultGame.civs,old?.civs||{});
-game.relations=Object.assign({},defaultGame.relations,old?.relations||{});
+const old=JSON.parse(localStorage.getItem('persianKingdomSave')||'null');
+game={...base,...(old||{})};
+game.buildings={...base.buildings,...(old?.buildings||{})};
+game.civs={...base.civs,...(old?.civs||{})};
+game.relations={...base.relations,...(old?.relations||{})};
 game.owned=Array.isArray(game.owned)?game.owned:['p1'];
 game.wars=Array.isArray(game.wars)?game.wars:[];
 game.alliances=Array.isArray(game.alliances)?game.alliances:[];
 game.log=Array.isArray(game.log)?game.log:[];
-}catch(e){game=structuredClone(defaultGame)}
+}catch(e){game=JSON.parse(JSON.stringify(base))}
 
 const regions=[
-{id:'p1',name:'پارس',civ:'Persia',x:43,y:43,def:15},
-{id:'p2',name:'ماد',civ:'Persia',x:53,y:27,def:18},
-{id:'p3',name:'مصر',civ:'Egypt',x:13,y:40,def:22},
-{id:'p4',name:'ممفیس',civ:'Egypt',x:18,y:55,def:18},
-{id:'p5',name:'نوبه',civ:'Egypt',x:10,y:72,def:15},
-{id:'p6',name:'آتن',civ:'Greece',x:30,y:17,def:20},
-{id:'p7',name:'اسپارت',civ:'Greece',x:27,y:31,def:17},
-{id:'p8',name:'ایونیه',civ:'Greece',x:39,y:27,def:19},
-{id:'p9',name:'بابل',civ:'Babylon',x:58,y:49,def:18},
-{id:'p10',name:'اور',civ:'Babylon',x:64,y:63,def:15},
-{id:'p11',name:'هند',civ:'India',x:83,y:56,def:22},
-{id:'p12',name:'پنجاب',civ:'India',x:77,y:39,def:19},
-{id:'p13',name:'گنگ',civ:'India',x:91,y:30,def:18},
-{id:'p14',name:'چین غربی',civ:'China',x:83,y:17,def:23},
-{id:'p15',name:'چین شرقی',civ:'China',x:94,y:70,def:25}
-];
-const neighbors={
-p1:['p2','p8','p9'],p2:['p1','p8','p14'],p3:['p4','p7'],p4:['p3','p5','p7'],
-p5:['p4'],p6:['p7','p8'],p7:['p6','p8','p3','p4'],p8:['p1','p2','p6','p7','p9'],
-p9:['p1','p8','p10','p2'],p10:['p9','p11'],p11:['p10','p12','p15'],
-p12:['p11','p13','p14'],p13:['p12','p14','p15'],p14:['p2','p12','p13'],
-p15:['p11','p13']
+['p1','پارس','Persia',44,45,15],['p2','ماد','Persia',54,29,18],
+['p3','مصر','Egypt',12,42,22],['p4','ممفیس','Egypt',18,57,18],
+['p5','نوبه','Egypt',10,76,15],['p6','آتن','Greece',29,15,20],
+['p7','اسپارت','Greece',27,30,17],['p8','ایونیه','Greece',39,28,19],
+['p9','بابل','Babylon',60,49,18],['p10','اور','Babylon',65,66,15],
+['p11','هند','India',83,57,22],['p12','پنجاب','India',78,40,19],
+['p13','گنگ','India',91,28,18],['p14','چین غربی','China',83,15,23],
+['p15','چین شرقی','China',94,73,25],
+['p16','سغد','Persia',67,18,17],['p17','باختر','Persia',68,31,20],
+['p18','ارمنستان','Persia',49,15,16],['p19','فینیقیه','Egypt',22,28,19],
+['p20','تراکیه','Greece',35,7,21],['p21','شوش','Babylon',53,59,18],
+['p22','سند','India',75,72,17],['p23','تبت','China',94,43,22],
+['p24','آسیای مرکزی','China',72,8,24]
+].map(a=>({id:a[0],name:a[1],civ:a[2],x:a[3],y:a[4],def:a[5]}));
+
+const links={
+p1:['p2','p8','p9','p21','p18'],p2:['p1','p8','p16','p17','p18'],
+p3:['p4','p7','p19'],p4:['p3','p5','p7'],p5:['p4'],
+p6:['p7','p8','p20'],p7:['p6','p8','p3','p4','p19'],
+p8:['p1','p2','p6','p7','p9','p19'],p9:['p1','p8','p10','p21','p17'],
+p10:['p9','p11','p21'],p11:['p10','p12','p15','p22'],
+p12:['p11','p13','p14','p17','p22'],p13:['p12','p14','p15','p23'],
+p14:['p2','p12','p13','p16','p24'],p15:['p11','p13','p23'],
+p16:['p2','p14','p17','p24'],p17:['p2','p9','p12','p16','p21'],
+p18:['p1','p2','p20'],p19:['p3','p7','p8'],p20:['p6','p18'],
+p21:['p1','p9','p10','p17'],p22:['p11','p12'],p23:['p13','p15','p24'],
+p24:['p14','p16','p23']
 };
+let selectedUnit=null;
+
 function owner(id){
 if(game.owned.includes(id))return 'Persia';
-let r=regions.find(x=>x.id===id);
-return r?.civ||'Persia';
+return regions.find(r=>r.id===id)?.civ||'Persia';
 }
-function log(t){
-game.log.unshift('نوبت '+game.turn+' : '+t);
-game.log=game.log.slice(0,35);
-}
-function save(){
-localStorage.setItem('persianKingdomSave',JSON.stringify(game));
-}
-function showPage(id){
+function log(t){game.log.unshift('نوبت '+game.turn+' : '+t);game.log=game.log.slice(0,35)}
+function save(){localStorage.setItem('persianKingdomSave',JSON.stringify(game))}
+function strength(){return game.infantry+game.archers*1.2+game.cavalry*2+game.elephants*5+game.armyLevel*5}
+function page(id){
 document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
-$(id).classList.remove('hidden');
-render();
+$(id).classList.remove('hidden');render();
 }
 function renderMap(){
-let map=$('worldMap');
-map.querySelectorAll('.region').forEach(x=>x.remove());
+let map=$('worldMap');map.innerHTML='';
 regions.forEach(r=>{
 let civ=owner(r.id),c=game.civs[civ];
 let el=document.createElement('button');
 el.className='region'+(game.selected===r.id?' selected':'');
-el.style.left=r.x+'%';el.style.top=r.y+'%';
-el.style.background=c.color;
-el.innerHTML='<b>'+ (civ==='Persia'?'⚜️':civ==='Egypt'?'𓂀':civ==='Greece'?'🏛️':civ==='Babylon'?'🧱':civ==='India'?'🐘':'🐉')+'</b>'+r.name+'<small>'+c.name+'</small>';
+el.style.left=r.x+'%';el.style.top=r.y+'%';el.style.background=c.color;
+let symbol={Persia:'⚜️',Egypt:'𓂀',Greece:'🏛️',Babylon:'🧱',India:'🐘',China:'🐉'}[civ];
+el.innerHTML='<b>'+symbol+'</b>'+r.name;
 el.onclick=()=>{game.selected=r.id;render()};
 map.appendChild(el);
 });
 }
 function render(){
-$('gold').textContent=game.gold;
-$('food').textContent=game.food;
-$('wood').textContent=game.wood;
-$('stone').textContent=game.stone;
-$('turn').textContent=game.turn;
-$('armyPower').textContent=armyStrength();
-$('infantry').textContent=game.infantry;
-$('archers').textContent=game.archers;
-$('cavalry').textContent=game.cavalry;
-$('elephants').textContent=game.elephants;
-$('armyInfo').textContent='سطح تجربه ارتش: '+game.armyLevel+' | دفاع پایتخت: '+game.defense;
-$('buildings').innerHTML='🌾 مزرعه: '+game.buildings.farm+' | ⛏️ معدن: '+game.buildings.mine+' | 🏪 بازار: '+game.buildings.market+' | 🏕️ سربازخانه: '+game.buildings.barracks;
+$('gold').textContent=game.gold;$('food').textContent=game.food;
+$('wood').textContent=game.wood;$('stone').textContent=game.stone;
+$('power').textContent=Math.round(strength());$('turn').textContent=game.turn;
+$('infantry').textContent=game.infantry;$('archers').textContent=game.archers;
+$('cavalry').textContent=game.cavalry;$('elephants').textContent=game.elephants;
+$('armyInfo').textContent='سطح تجربه: '+game.armyLevel+' | دفاع پایتخت: '+game.defense;
+$('buildings').textContent='مزرعه: '+game.buildings.farm+' | معدن: '+game.buildings.mine+' | بازار: '+game.buildings.market+' | سربازخانه: '+game.buildings.barracks;
 renderMap();
-let r=regions.find(x=>x.id===game.selected);
-let civ=owner(r.id);
-$('regionInfo').innerHTML='<b>'+r.name+'</b><br>مالک: '+game.civs[civ].name+'<br>قدرت دفاعی: '+r.def+'<br>وضعیت: '+(civ==='Persia'?'تحت فرمان شاهنشاهی':game.wars.includes(civ)?'در حال جنگ':'خارج از کنترل ایران');
-$('civilizations').innerHTML=Object.entries(game.civs).map(([id,c])=>'<div class="civ" style="border-color:'+c.color+'"><b>'+c.name+'</b>خزانه: '+c.gold+' | قدرت ارتش: '+c.army+'<br>قلمرو: '+regions.filter(r=>owner(r.id)===id).length+'</div>').join('');
+let r=regions.find(x=>x.id===game.selected),civ=owner(r.id);
+$('regionInfo').innerHTML='<b>'+r.name+'</b><br>مالک: '+game.civs[civ].name+'<br>قدرت دفاعی: '+r.def+'<br>وضعیت: '+(civ==='Persia'?'تحت فرمان ایران':game.wars.includes(civ)?'در حال جنگ':'خارج از کنترل ایران');
+$('civilizations').innerHTML=Object.entries(game.civs).map(([id,c])=>'<div class="civ" style="border-color:'+c.color+'"><b>'+c.name+'</b>خزانه: '+c.gold+' | ارتش: '+c.army+'<br>قلمرو: '+regions.filter(r=>owner(r.id)===id).length+'</div>').join('');
+$('dipInfo').textContent='تمدن انتخاب‌شده: '+game.civs[civ].name+' | رابطه: '+(game.relations[civ]||0);
+$('victory').textContent='قلمروهای ایران: '+game.owned.length+' از '+regions.length+' | اتحادها: '+game.alliances.length;
 $('log').innerHTML=game.log.map(x=>'• '+x).join('<br>');
-$('victory').textContent='قلمروهای تحت کنترل: '+game.owned.length+' از ۱۵ | سطح ارتش: '+game.armyLevel+' | اتحادها: '+game.alliances.length;
-$('diplomacyInfo').textContent='تمدن انتخاب‌شده: '+game.civs[civ].name+' | رابطه: '+(game.relations[civ]??0);
 if(game.battle)renderBattle();
 save();
 }
-function armyStrength(){
-return game.infantry+game.archers*1.2+game.cavalry*2+game.elephants*5+game.armyLevel*5;
-}
 function recruit(type){
-let costs={
-infantry:[35,15,1],archers:[45,20,1],cavalry:[70,30,2],elephants:[150,80,4]
-};
-let [g,f,n]=costs[type];
-if(game.gold<g||game.food<f){alert('طلا یا غذای کافی نداری.');return}
-game.gold-=g;game.food-=f;game[type]+=n;
-log(n+' واحد جدید استخدام شد.');
-render();
+let cost={infantry:[35,15,1],archers:[45,20,1],cavalry:[70,30,2],elephants:[150,80,4]}[type];
+if(game.gold<cost[0]||game.food<cost[1])return alert('منابع کافی نیست.');
+game.gold-=cost[0];game.food-=cost[1];game[type]+=cost[2];
+log('نیروهای جدید استخدام شدند.');render();
 }
-function upgradeArmy(){
-if(game.gold<120||game.food<80){alert('منابع کافی نیست.');return}
-game.gold-=120;game.food-=80;game.armyLevel++;
-log('تجربه ارتش افزایش یافت.');render();
+function upgrade(){
+if(game.gold<120||game.food<80)return alert('منابع کافی نیست.');
+game.gold-=120;game.food-=80;game.armyLevel++;log('تجربه ارتش افزایش یافت.');render();
 }
 function fortify(){
-if(game.stone<80||game.gold<80){alert('سنگ و طلا کافی نیست.');return}
-game.stone-=80;game.gold-=80;game.defense++;
-log('دفاع پایتخت تقویت شد.');render();
+if(game.stone<80)return alert('سنگ کافی نیست.');
+game.stone-=80;game.defense++;log('دفاع پایتخت تقویت شد.');render();
 }
 function build(type){
 let cost={farm:60,mine:80,market:100,barracks:120}[type];
-if(game.gold<cost){alert('طلا کافی نیست.');return}
-game.gold-=cost;game.buildings[type]++;
-log('ساختمان جدید ساخته شد.');render();
+if(game.gold<cost)return alert('طلا کافی نیست.');
+game.gold-=cost;game.buildings[type]++;log('ساختمان جدید ساخته شد.');render();
 }
-function declareWar(){
+function war(){
 let civ=owner(game.selected);
-if(civ==='Persia'){alert('این سرزمین متعلق به ایران است.');return}
-if(game.wars.includes(civ)){alert('از قبل با این تمدن در جنگ هستی.');return}
-game.wars.push(civ);
-log('اعلام جنگ با '+game.civs[civ].name);
-render();
-}
-function startSiege(){
-let r=regions.find(x=>x.id===game.selected);
-let civ=owner(r.id);
-if(civ==='Persia'){alert('این سرزمین هم‌اکنون متعلق به توست.');return}
-if(!game.wars.includes(civ)){alert('ابتدا باید به این تمدن اعلام جنگ کنی.');return}
-if(!neighbors[game.selected].some(id=>owner(id)==='Persia')){alert('برای حمله باید ابتدا یک سرزمین هم‌مرز را تصرف کنی.');return}
-if(game.battle){alert('ابتدا نبرد فعلی را تمام کن.');return}
-if(armyStrength()<12){alert('ارتش تو برای آغاز حمله بسیار ضعیف است.');return}
-game.battle={region:r.id,civ:civ,progress:0,enemy:r.def+game.civs[civ].army*.25,started:Date.now(),strikes:0};
-log('محاصره '+r.name+' آغاز شد.');
-showPage('battle');
-render();
-}
-function renderBattle(){
-if(!game.battle)return;
-let b=game.battle,r=regions.find(x=>x.id===b.region);
-$('battleTitle').textContent='نبرد برای تصرف '+r.name;
-$('battleStatus').innerHTML='مهاجمان ایران در برابر مدافعان '+game.civs[b.civ].name+'<br>قدرت دشمن: '+Math.round(b.enemy)+' | قدرت ارتش تو: '+Math.round(armyStrength());
-$('battleProgress').style.width=Math.min(100,b.progress)+'%';
-$('battleDetails').textContent='ضربات فرمانده: '+b.strikes+' | پیشرفت عملیات: '+b.progress+'٪';
-}
-function battleStrike(){
-if(!game.battle){alert('نبردی در جریان نیست.');return}
-let b=game.battle;
-if(game.food<10){alert('برای ادامه نبرد غذا کافی نیست.');return}
-game.food-=10;b.strikes++;
-let power=armyStrength();
-b.progress=Math.min(100,b.progress+Math.max(8,Math.round(power/(b.enemy+10)*13)));
-log('فرمان حمله صادر شد؛ پیشروی نیروها '+b.progress+' درصد.');
-render();
-}
-function finishBattle(){
-if(!game.battle){alert('نبردی در جریان نیست.');return}
-let b=game.battle;
-let strength=armyStrength()+b.strikes*3;
-let enemy=b.enemy;
-let chance=strength/(strength+enemy);
-let win=chance>.43 && (b.progress>=35 || strength>enemy*1.6);
-if(win){
-let loss=Math.max(2,Math.floor(game.infantry*.13));
-game.infantry=Math.max(0,game.infantry-loss);
-game.owned.push(b.region);
-game.owned=[...new Set(game.owned)];
-game.gold+=100;game.food+=70;
-game.civs[b.civ].army=Math.max(10,game.civs[b.civ].army-15);
-log('پیروزی! '+regions.find(x=>x.id===b.region).name+' فتح شد. تلفات پیاده‌نظام: '+loss);
-}else{
-let loss=Math.max(3,Math.floor(game.infantry*.25));
-game.infantry=Math.max(0,game.infantry-loss);
-game.gold=Math.max(0,game.gold-40);
-log('حمله ناموفق بود. ارتش عقب نشست و '+loss+' پیاده‌نظام از دست رفت.');
-}
-game.battle=null;
-render();
-}
-function retreat(){
-if(!game.battle)return;
-game.infantry=Math.max(0,game.infantry-2);
-game.battle=null;
-log('فرمان عقب‌نشینی صادر شد.');
-render();
+if(civ==='Persia')return alert('این سرزمین متعلق به ایران است.');
+if(game.wars.includes(civ))return alert('از قبل در جنگ هستی.');
+game.wars.push(civ);log('با '+game.civs[civ].name+' وارد جنگ شدی.');render();
 }
 function trade(){
 let civ=owner(game.selected);
-if(civ==='Persia'){alert('با سرزمین خودت نمی‌توانی تجارت خارجی انجام دهی.');return}
-if(game.gold<30){alert('برای تجارت ۳۰ طلا لازم داری.');return}
-game.gold-=30;game.food+=55;game.wood+=20;
-log('تجارت با '+game.civs[civ].name+' انجام شد.');
-render();
+if(civ==='Persia')return alert('این منطقه متعلق به خودت است.');
+if(game.gold<30)return alert('طلا کافی نیست.');
+game.gold-=30;game.food+=55;game.wood+=20;log('تجارت انجام شد.');render();
 }
-function makePeace(){
+function peace(){
 let civ=owner(game.selected);
-if(civ==='Persia'||!game.wars.includes(civ)){alert('با این تمدن در جنگ نیستی.');return}
-if(game.gold<100){alert('برای درخواست صلح ۱۰۰ طلا لازم داری.');return}
+if(!game.wars.includes(civ))return alert('با این تمدن در جنگ نیستی.');
+if(game.gold<100)return alert('۱۰۰ طلا لازم داری.');
 game.gold-=100;game.wars=game.wars.filter(x=>x!==civ);
-game.relations[civ]=(game.relations[civ]||0)+20;
-log('با '+game.civs[civ].name+' پیمان صلح برقرار شد.');
-render();
+game.relations[civ]=(game.relations[civ]||0)+20;log('پیمان صلح برقرار شد.');render();
 }
-function formAlliance(){
+function alliance(){
 let civ=owner(game.selected);
-if(civ==='Persia'||game.wars.includes(civ)||game.alliances.includes(civ)){alert('اتحاد با این تمدن در حال حاضر ممکن نیست.');return}
-if(game.gold<150){alert('برای پیشنهاد اتحاد ۱۵۰ طلا لازم داری.');return}
-game.gold-=150;game.alliances.push(civ);
-game.relations[civ]=(game.relations[civ]||0)+30;
-log('پیمان اتحاد با '+game.civs[civ].name+' برقرار شد.');
-render();
+if(civ==='Persia'||game.wars.includes(civ)||game.alliances.includes(civ))return alert('اتحاد ممکن نیست.');
+if(game.gold<150)return alert('۱۵۰ طلا لازم داری.');
+game.gold-=150;game.alliances.push(civ);game.relations[civ]=(game.relations[civ]||0)+30;
+log('با '+game.civs[civ].name+' متحد شدی.');render();
+}
+function beginBattle(){
+let r=regions.find(x=>x.id===game.selected),civ=owner(r.id);
+if(civ==='Persia')return alert('این سرزمین متعلق به ایران است.');
+if(!game.wars.includes(civ))return alert('ابتدا اعلام جنگ کن.');
+if(!links[r.id].some(id=>owner(id)==='Persia'))return alert('این سرزمین با قلمرو تو هم‌مرز نیست.');
+if(game.battle)return alert('یک نبرد در جریان است.');
+if(strength()<10)return alert('ارتش کافی نداری.');
+game.battle={region:r.id,civ,turn:1,units:[],selected:null};
+let b=game.battle;
+let add=(name,emoji,x,y,hp,side,damage,range)=>b.units.push({id:b.units.length,name,emoji,x,y,hp,max:hp,side,damage,range,acted:false});
+add('پیاده‌نظام','⚔️',1,1,100,'p',22,1);
+if(game.infantry>10)add('پیاده‌نظام','🛡️',1,3,100,'p',22,1);
+if(game.archers>0)add('کماندار','🏹',2,2,75,'p',18,3);
+if(game.cavalry>0)add('سواره‌نظام','🐎',0,2,115,'p',28,1);
+if(game.elephants>0)add('فیل جنگی','🐘',0,4,160,'p',35,1);
+add('مدافع دشمن','⚔️',6,1,100,'e',18,1);
+add('کماندار دشمن','🏹',6,3,75,'e',17,3);
+add('سواره‌نظام دشمن','🐎',7,2,110,'e',24,1);
+add('نگهبان شهر','🛡️',7,4,130,'e',20,1);
+log('نبرد برای تصرف '+r.name+' آغاز شد.');
+page('battle');
+}
+function renderBattle(){
+let b=game.battle;if(!b)return;
+$('battleStatus').textContent='نبرد برای '+regions.find(r=>r.id===b.region).name+' | نوبت نبرد: '+b.turn;
+let grid=$('battleGrid');grid.innerHTML='';
+for(let y=0;y<5;y++)for(let x=0;x<8;x++){
+let cell=document.createElement('button');
+cell.className='cell';
+let u=b.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
+if(u){
+cell.textContent=u.emoji;
+cell.style.background=u.side==='p'?'#9b884e':'#9b5549';
+if(b.selected===u.id)cell.classList.add('selected');
+let hp=document.createElement('small');hp.textContent=u.hp;cell.appendChild(hp);
+}else if(b.selected!==null){
+let sel=b.units.find(u=>u.id===b.selected);
+if(sel&&sel.side==='p'&&!sel.acted&&Math.abs(sel.x-x)+Math.abs(sel.y-y)===1)cell.classList.add('moveable');
+}
+cell.onclick=()=>cellClick(x,y);
+grid.appendChild(cell);
+}
+let s=b.units.find(u=>u.id===b.selected);
+$('unitInfo').textContent=s?'یگان انتخاب‌شده: '+s.name+' | جان: '+s.hp+' | قدرت حمله: '+s.damage+' | '+(s.acted?'اقدام کرده':'آماده اقدام'):'برای انتخاب، روی یکی از یگان‌های ایرانی بزن.';
+$('battleReport').textContent='نیروهای ایرانی: '+b.units.filter(u=>u.side==='p'&&u.hp>0).length+' | نیروهای دشمن: '+b.units.filter(u=>u.side==='e'&&u.hp>0).length;
+}
+function cellClick(x,y){
+let b=game.battle;if(!b)return;
+let u=b.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
+if(u){
+if(u.side==='p'){b.selected=u.id;renderBattle()}
+else if(b.selected!==null)attackUnit(u);
+return;
+}
+let s=b.units.find(u=>u.id===b.selected);
+if(!s||s.acted)return;
+if(Math.abs(s.x-x)+Math.abs(s.y-y)!==1)return;
+s.x=x;s.y=y;s.acted=true;renderBattle();
+}
+function moveUnit(dy,dx){
+let b=game.battle;if(!b||b.selected===null)return;
+let u=b.units.find(u=>u.id===b.selected);
+if(!u||u.acted)return;
+let x=u.x+dx,y=u.y+dy;
+if(x<0||x>7||y<0||y>4)return;
+if(b.units.some(v=>v.hp>0&&v.x===x&&v.y===y))return alert('این خانه اشغال شده است.');
+u.x=x;u.y=y;u.acted=true;renderBattle();
+}
+function attackUnit(target){
+let b=game.battle;if(!b||b.selected===null)return;
+let u=b.units.find(v=>v.id===b.selected);
+if(!u||u.acted)return;
+let enemy=target||b.units.find(v=>v.hp>0&&v.side==='e'&&Math.abs(v.x-u.x)+Math.abs(v.y-u.y)<=u.range);
+if(!enemy)return alert('دشمنی در برد حمله نیست.');
+if(enemy.side!=='e'||Math.abs(enemy.x-u.x)+Math.abs(enemy.y-u.y)>u.range)return;
+enemy.hp-=u.damage;u.acted=true;
+log(u.name+' به '+enemy.name+' حمله کرد.');
+if(enemy.hp<=0)log(enemy.name+' از میدان خارج شد.');
+renderBattle();checkBattle();
+}
+function battleTurn(){
+let b=game.battle;if(!b)return;
+b.units.filter(u=>u.side==='p').forEach(u=>u.acted=false);
+b.units.filter(u=>u.side==='e'&&u.hp>0).forEach(e=>{
+let targets=b.units.filter(u=>u.side==='p'&&u.hp>0);
+if(!targets.length)return;
+targets.sort((a,c)=>(Math.abs(a.x-e.x)+Math.abs(a.y-e.y))-(Math.abs(c.x-e.x)+Math.abs(c.y-e.y)));
+let t=targets[0],dist=Math.abs(t.x-e.x)+Math.abs(t.y-e.y);
+if(dist<=e.range){t.hp-=e.damage;log(e.name+' به نیروهای تو ضربه زد.')}
+else{
+let dx=Math.sign(t.x-e.x),dy=Math.sign(t.y-e.y);
+let nx=e.x+dx,ny=e.y;
+if(b.units.some(u=>u.hp>0&&u.x===nx&&u.y===ny)) {nx=e.x;ny=e.y+dy}
+if(nx>=0&&nx<8&&ny>=0&&ny<5&&!b.units.some(u=>u.hp>0&&u.x===nx&&u.y===ny)){e.x=nx;e.y=ny}
+}
+});
+b.units=b.units.filter(u=>u.hp>0);
+b.turn++;b.selected=null;checkBattle();renderBattle();
+}
+function checkBattle(){
+let b=game.battle;if(!b)return;
+if(!b.units.some(u=>u.side==='e')){winBattle();return}
+if(!b.units.some(u=>u.side==='p')){log('تمام یگان‌های ایرانی شکست خوردند.');game.battle=null;render();page('world')}
+}
+function winBattle(){
+let b=game.battle;
+game.owned.push(b.region);game.owned=[...new Set(game.owned)];
+game.gold+=100;game.food+=60;
+let casualties=b.units.filter(u=>u.side==='p'&&u.hp<50).length;
+game.infantry=Math.max(0,game.infantry-casualties*2);
+game.civs[b.civ].army=Math.max(10,game.civs[b.civ].army-12);
+log('پیروزی! سرزمین '+regions.find(r=>r.id===b.region).name+' فتح شد.');
+game.battle=null;alert('پیروزی! این سرزمین به امپراتوری ایران پیوست.');
+render();page('world');
+}
+function endBattle(){
+if(!game.battle)return;
+if(!confirm('نبرد را پایان می‌دهی؟ در صورت عقب‌نشینی سرزمین فتح نمی‌شود.'))return;
+game.battle=null;log('ارتش از میدان نبرد عقب‌نشینی کرد.');render();page('world');
 }
 function nextTurn(){
 game.turn++;
-game.gold+=game.buildings.market*25+game.buildings.mine*15+30;
-game.food+=game.buildings.farm*35-10;
-game.wood+=game.buildings.farm*3;
-game.stone+=game.buildings.mine*8;
+game.gold+=30+game.buildings.market*25+game.buildings.mine*15;
+game.food=Math.max(0,game.food+game.buildings.farm*35-10);
+game.wood+=game.buildings.farm*3;game.stone+=game.buildings.mine*8;
 Object.entries(game.civs).forEach(([id,c])=>{
 if(id==='Persia')return;
-c.gold+=20;
-c.army+=Math.random()<.65?2:0;
-if(game.wars.includes(id)&&Math.random()<.25){
-game.gold=Math.max(0,game.gold-15);
-log('نیروهای '+c.name+' فشار نظامی وارد کردند.');
-}
+c.gold+=20;if(Math.random()<.65)c.army+=2;
+if(game.wars.includes(id)&&Math.random()<.25){game.gold=Math.max(0,game.gold-15);log('فشار نظامی '+c.name+' افزایش یافت.')}
 });
-if(game.food<0)game.food=0;
-log('نوبت جدید آغاز شد؛ درآمد و تولید منابع دریافت شد.');
-render();
+log('نوبت جدید آغاز شد و منابع تولید شدند.');render();
 }
 render();
 </script>
