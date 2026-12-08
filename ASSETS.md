@@ -16,7 +16,7 @@ The battle scene uses Gobkit's free medieval character packs. The selected GLB f
 ## Cavalry horse model
 
 - Cavalry now loads the lightweight Vinish.Dev Horse GLB (about 7,344 triangles / 363 KB) with Idle, Walk and Run node-animation clips.
-- The model is cloned per horse, attached to the existing rider and historical tack, and the procedural horse remains as a fallback if the GLB is unavailable.
+- The model is cloned per horse; the rider and tack group is attached to the horse's animated body node so it follows the body gait. The procedural horse remains as a fallback if the GLB is unavailable.
 - The APK workflow packages the horse as `assets/models/horse.glb` and validates its three clips and 1 MB size budget before a release build.
 - The PWA caches the model from `models.vinish.dev` so it remains available offline after the first successful download.
 - Required attribution: “Horse” by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
