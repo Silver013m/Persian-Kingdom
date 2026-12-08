@@ -42,6 +42,17 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 'https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv0?z%5B0%3A30%3A10799%5D%5B0%3A30%3A21599%5D' --output "$RUNNER_TEMP/etopo-grid.csv"
           python3 scripts/pack_elevation.py "$RUNNER_TEMP/etopo-grid.csv" android/app/build/elevation-data/data/elevation-grid.js
 
+      - name: Download rigged troop models for offline APK
+        run: |
+          mkdir -p android/app/build/model-data/models
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/Footman.glb' --output android/app/build/model-data/models/persian.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/Archer.glb' --output android/app/build/model-data/models/archer.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/HeavyWarrior.glb' --output android/app/build/model-data/models/heavy.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human006/OrcLegionary.glb' --output android/app/build/model-data/models/enemy.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human006/OrcLegionArcher.glb' --output android/app/build/model-data/models/enemyArcher.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human006/OrcShieldBearer.glb' --output android/app/build/model-data/models/enemyHeavy.glb
+          for model in android/app/build/model-data/models/*.glb; do test -s "$model"; done
+
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
@@ -55,6 +66,9 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/data/world-map.js'
           unzip -l "$APK" | grep -q 'assets/data/admin-regions.js'
           unzip -l "$APK" | grep -q 'assets/data/elevation-grid.js'
+          for model in persian archer heavy enemy enemyArcher enemyHeavy; do
+            unzip -l "$APK" | grep -q "assets/models/$model.glb"
+          done
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
