@@ -358,6 +358,21 @@ function addPersianHeadgear(root,key,persian){
   meshBox(root,0,1.77,.16,.035,.23,.035,metal);
  }
 }
+function addFactionMark(parent,x,y,z,persian,size=.16){
+ const color=persian?"#e0bd68":"#c3cbd1";
+ if(persian){
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,ray=meshBox(parent,x+Math.cos(a)*size*.62,y+Math.sin(a)*size*.62,z,size*.58,size*.16,.018,color);
+   ray.rotation.z=a;
+  }
+  sphere(parent,x,y,z+.012,size*.30,"#8d6338");
+  sphere(parent,x,y,z+.028,size*.15,"#f0d48a");
+ }else{
+  meshBox(parent,x,y,z,.20,.045,.025,color);
+  meshBox(parent,x,y,z,.045,.20,.025,color);
+  for(const sx of [-1,1])for(const sy of [-1,1])sphere(parent,x+sx*.105,y+sy*.105,z+.018,.018,"#8a949d");
+ }
+}
 function addHistoricalEquipment(root,key){
  const d=root.userData;if(d.historicalDetailsApplied)return;
  const persian=d.faction==="persia",type=d.type;
@@ -422,6 +437,8 @@ function addHistoricalEquipment(root,key){
   if(type==="takabara")for(let i=0;i<2;i++)meshBox(root,.48+i*.06,1.15,-.02,.035,.72,.035,"#795a36");
  }else if(type!=="archer")makeDiscShield(root,-.40,.98,.18,persian?"#8b302b":"#465b70");
  sphere(root,0,1.48,.18,.055,bronze);
+ addFactionMark(root,0,1.27,.218,persian,.15);
+ if(type!=="archer"&&type!=="sparabara")addFactionMark(root,-.42,1.02,.285,persian,.12);
  const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.014,5,12),material(bronze,.55));
  collar.rotation.x=Math.PI/2;collar.position.set(0,1.56,0);root.add(collar);
  d.historicalDetailsApplied=true;
@@ -1218,6 +1235,7 @@ function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
  const face=new THREE.Mesh(new THREE.PlaneGeometry(.31,.38),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.025,side:THREE.DoubleSide,depthWrite:false}));
  face.position.set(cx,cy-.005,cz+.158);faceGroup.add(face);
  const nose=sphere(faceGroup,cx,cy-.045,cz+.188,.027,light);nose.scale.set(.72,1.45,.78);
+ root.userData.faceGroup=faceGroup;
  root.add(faceGroup);
 }
 function makeTroop(parent,x,z,type,faction,scale=.82){
@@ -1458,6 +1476,7 @@ function updateBattleAnimations(time){
   if(!t.visible)continue;
   const dx=camera?camera.position.x-t.position.x:0,dz=camera?camera.position.z-t.position.z:0;
   const distanceSq=dx*dx+dz*dz,interval=distanceSq>900?.12:distanceSq>400?.06:0;
+  if(d.faceGroup)d.faceGroup.visible=distanceSq<625;
   if(d.animationMixer){
    d.animationAccumulator=(d.animationAccumulator||0)+dt;
    if(!interval||d.animationAccumulator>=interval){
