@@ -9,7 +9,10 @@ checks = {
     "cavalry detail pass": r"function\s+addCavalryDetails\s*\(",
     "rigged model cloning": r"function\s+cloneRiggedModel\s*\(",
     "animation state handler": r"function\s+playTroopAnimation\s*\(",
+    "clip alias resolver": r"function\s+resolveTroopClip\s*\(",
     "battle animation update": r"function\s+updateBattleAnimations\s*\(",
+    "distance-based animation LOD": r"distanceSq>900\?\.12:distanceSq>400\?\.06:0",
+    "per-unit skin tone variation": r"skinTones=\[",
 }
 for label, pattern in checks.items():
     if not re.search(pattern, html):
@@ -24,6 +27,16 @@ for token in ["enemyArcher", "enemyHeavy", "sparabara", "takabara", "cavalry"]:
     if token not in html:
         raise SystemExit(f"FAIL: missing troop/faction role {token}")
 print("PASS: faction and troop roles are represented")
+sw = Path("sw.js").read_text(encoding="utf-8")
+if "persian-kingdom-v31" not in sw:
+    raise SystemExit("FAIL: service-worker cache version was not bumped")
+if 'k!=="pk-etopo2022-terrain-v1"' not in sw:
+    raise SystemExit("FAIL: service-worker activation must preserve the offline elevation cache")
+print("PASS: offline elevation cache survives service-worker updates")
+gradle = Path("android/app/build.gradle").read_text(encoding="utf-8")
+if "versionCode 11" not in gradle or "versionName '1.8.3'" not in gradle:
+    raise SystemExit("FAIL: Android version metadata is inconsistent")
+print("PASS: Android version metadata is aligned")
 workflow = Path(".github/workflows/build-apk.yml").read_text(encoding="utf-8")
 if re.search(r"^\s+push:", workflow, re.M):
     raise SystemExit("FAIL: APK workflow must not auto-build during troop completion")
