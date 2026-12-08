@@ -434,6 +434,7 @@ function makeRegionGeometry(poly){
  return geo;
 }
 function buildRegionCells(){
+ for(const neighbors of regionNeighbors)neighbors.length=0;
  const bounds=[{x:-43,z:-30},{x:43,z:-30},{x:43,z:30},{x:-43,z:30}];
  regionPolygons.length=0;regionPositions.length=0;
  for(let i=0;i<regions.length;i++){
