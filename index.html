@@ -849,6 +849,26 @@ function makeDiscShield(parent,x,y,z,color){
  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.075,12),material(color));sh.rotation.x=Math.PI/2;sh.position.set(x,y,z);parent.add(sh);
  sphere(parent,x,y,z+.05,.075,"#d4b568");return sh;
 }
+function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
+ const dark=variant%3===0?"#30251f":variant%3===1?"#493126":"#211d1a";
+ const hair=variant%2?"#342820":"#211d1b";
+ sphere(root,cx-.145,cy-.005,cz,.055,skinTone);sphere(root,cx+.145,cy-.005,cz,.055,skinTone);
+ sphere(root,cx,cy+.115,cz-.025,.155,hair).scale.set(.98,.48,.9);
+ for(const side of [-1,1]){
+  sphere(root,cx+side*.067,cy+.025,cz+.151,.034,"#e4d4b8");
+  sphere(root,cx+side*.067,cy+.025,cz+.178,.017,dark);
+  meshBox(root,cx+side*.067,cy+.073,cz+.151,.075,.018,.025,hair);
+ }
+ const nose=sphere(root,cx,cy-.025,cz+.17,.033,skinTone);nose.scale.set(.72,1.55,.8);
+ sphere(root,cx-.021,cy-.06,cz+.188,.014,"#80513e");sphere(root,cx+.021,cy-.06,cz+.188,.014,"#80513e");
+ meshBox(root,cx,cy-.105,cz+.163,.073,.014,.018,"#542d27");
+ if(beard){
+  const beardTone=variant%3===0?"#34251e":variant%3===1?"#60412e":"#211d1b";
+  const beardMesh=sphere(root,cx,cy-.17,cz+.105,.105,beardTone);beardMesh.scale.set(.88,1.05,.72);
+  cone(root,cx,cy-.255,cz+.12,.07,.13,beardTone,6);
+  sphere(root,cx-.075,cy-.105,cz+.16,.047,beardTone);sphere(root,cx+.075,cy-.105,cz+.16,.047,beardTone);
+ }else sphere(root,cx,cy-.16,cz+.12,.07,skinTone);
+}
 function makeTroop(parent,x,z,type,faction,scale=.82){
  const root=new THREE.Group();root.position.set(x,battleRelief(x,z)-.12,z);root.scale.setScalar(scale);parent.add(root);
  root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null,combatant:parent===battleGroup,hp:60,maxHp:60,attackCooldown:rand(0,.7,x*7+z*3)};animatedTroops.push(root);
@@ -863,6 +883,7 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
   }
   meshBox(root,0,1.22,-.08,.45,.12,.43,"#a73e32");
   meshBox(root,0,1.62,.02,.4,.48,.27,cloth);sphere(root,0,1.98,.02,.16,skin);
+  addTroopFace(root,0,1.98,.02,skin,Math.abs(Math.floor(x*7+z*11)),true);
   cylinder(root,0,2.16,.02,.15,.18,.22,trim,7);
   root.userData.weapon=cylinder(root,.34,1.75,0,.03,.03,1.05,"#8b633d",6);cone(root,.34,2.31,0,.06,.18,"#c6c6b7",6);
   root.userData.shield=makeDiscShield(root,-.3,1.58,.2,persian?"#8d332b":"#36516c");
@@ -877,6 +898,7 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
   cylinder(root,side*.28,1.08,0,.055,.055,.42,skin,6);
  }
  sphere(root,0,1.43,0,.19,skin);sphere(root,0,1.3,.15,.09,leather);
+ addTroopFace(root,0,1.43,0,skin,Math.abs(Math.floor(x*7+z*11)),type!=="archer"||Math.abs(Math.floor(x+z))%2===0);
  if(type==="immortal"){
   meshBox(root,0,.98,.17,.5,.62,.07,"#a6a18f");
   for(let r=0;r<3;r++)for(let c=-1;c<=1;c++)meshBox(root,c*.14,.78+r*.17,.215,.11,.08,.025,trim);
