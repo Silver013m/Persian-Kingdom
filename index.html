@@ -105,14 +105,18 @@ const owners=window.PK_ADMIN_MAP.features.map(f=>enemyCodes.has(f.properties.cod
 let elevationGrid=null;
 const terrain=[];
 while(owners.length<regions.length)owners.push("neutral");
+function sampleElevation(lon,lat){
+ if(!elevationGrid||!Number.isFinite(lon)||!Number.isFinite(lat))return null;
+ const x=((((lon+180)%360)+360)%360)*2,y=Math.max(0,Math.min(359,(lat+90)*2));
+ const x0=Math.floor(x)%720,x1=(x0+1)%720,y0=Math.floor(y),y1=Math.min(359,y0+1),fx=x-Math.floor(x),fy=y-y0;
+ const a=elevationGrid[y0*720+x0],b=elevationGrid[y0*720+x1],c=elevationGrid[y1*720+x0],d=elevationGrid[y1*720+x1];
+ return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+}
 function regionElevation(index){
- if(!elevationGrid||index<0||!window.PK_ADMIN_MAP.features[index])return null;
+ if(index<0||!window.PK_ADMIN_MAP.features[index])return null;
  const label=window.PK_ADMIN_MAP.features[index].properties.label;
  if(!label||label.length<2)return null;
- const lon=((label[0]%360)+360)%360,lat=Math.max(-89.75,Math.min(89.75,label[1]));
- const col=Math.max(0,Math.min(719,Math.round(lon*2)));
- const row=Math.max(0,Math.min(359,Math.round((lat+90)*2)));
- return elevationGrid[row*720+col];
+ return sampleElevation(label[0],label[1]);
 }
 function terrainProfile(index){
  const h=regionElevation(index);
@@ -394,7 +398,7 @@ function buildElevationLayer(values){
   const dz=(heightAt(Math.min(rows-1,row+1),col)-heightAt(Math.max(0,row-1),col))*.5;
   const slope=Math.sqrt(dx*dx+dz*dz),shade=Math.max(.58,Math.min(1.34,1.18-slope/3000+dx*.000045-dz*.000035));
   const base=elevationColor(h);
-  positions[o]=(lon-45)*.55;positions[o+1]=Math.max(-3.2,Math.min(10.5,h/560));positions[o+2]=-(lat-30)*.55;
+  positions[o]=(lon-45)*.55;const lonWave=Math.sin(lon*1.7+Math.sin(lat*.8))*Math.cos(lat*2.1-lon*.5)*.11+Math.sin(lon*4.3+lat*2.7)*.055;\n  const microRelief=h>0?lonWave*Math.min(1,h/180):0;\n  positions[o+1]=Math.max(-4.5,Math.min(14.5,h/390+microRelief));positions[o+2]=-(lat-30)*.55;
   colors[o]=Math.min(1,base[0]*shade);colors[o+1]=Math.min(1,base[1]*shade);colors[o+2]=Math.min(1,base[2]*shade);
  }}
  for(let row=0;row<rows-1;row++)for(let col=0;col<cols-1;col++){const a=row*cols+col,b=a+1,c=a+cols,d=c+1;indices[indexOffset++]=a;indices[indexOffset++]=b;indices[indexOffset++]=d;indices[indexOffset++]=a;indices[indexOffset++]=d;indices[indexOffset++]=c;}
@@ -520,14 +524,15 @@ for(let i=0;i<data.features.length;i++){
   if(!poly[0]||poly[0].length<4)continue;
   const shape=makePath(poly[0],THREE.Shape);
   for(let r=1;r<poly.length;r++)if(poly[r].length>3)shape.holes.push(makePath(poly[r],THREE.Path));
+  const regionHeight=regionElevation(i),surfaceY=regionHeight===null?-.115:Math.max(-4.2,Math.min(14.5,regionHeight/390))+.09;
   const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),fill);
-  mesh.rotation.x=-Math.PI/2;mesh.position.y=-.115;mesh.userData.index=i;
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=surfaceY;mesh.renderOrder=2;mesh.userData.index=i;
   mesh.receiveShadow=false;worldGroup.add(mesh);regionMeshes.push(mesh);
   for(const ring of poly){
    if(ring.length<4)continue;
-   const points=ring.map(c=>{const q=project(c);return new THREE.Vector3(q[0],-.075,-q[1]);});
+   const points=ring.map(c=>{const q=project(c);return new THREE.Vector3(q[0],surfaceY+.035,-q[1]);});
    const border=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),lineMat);
-   border.renderOrder=4;worldGroup.add(border);
+   border.renderOrder=3;worldGroup.add(border);
   }
  }
  if(props.labelRank<=3||i<18)makeLabel(worldGroup,regions[i],regionPositions[i].x,regionPositions[i].z);
@@ -995,7 +1000,7 @@ clock=new THREE.Clock();
 addLights();
 worldGroup=group(scene);terrainGroup=group(scene);cityGroup=group(scene);battleGroup=group(scene);
 makeWorld()
-loadElevationGrid().then(values=>{elevationGrid=values;buildElevationLayer(values);const s=document.getElementById("terrainStatus");if(s)s.textContent=window.PK_ELEVATION_GRID?"عوارض واقعی داخلی فعال · آفلاین":"عوارض واقعی فعال · ۰٫۵ درجه";if(selected>=0)updateSelected();}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
+loadElevationGrid().then(values=>{elevationGrid=values;buildElevationLayer(values);makeWorld();const s=document.getElementById("terrainStatus");if(s)s.textContent=window.PK_ELEVATION_GRID?"عوارض واقعی داخلی فعال · آفلاین":"عوارض واقعی فعال · ۰٫۵ درجه";if(selected>=0)updateSelected();}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
 cityGroup.visible=false;battleGroup.visible=false;
 cameraSet();bindControls();
 
