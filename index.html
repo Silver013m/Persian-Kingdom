@@ -73,6 +73,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 
 <script src="./data/world-map.js"></script>
 <script src="./data/admin-regions.js"></script>
+<script src="./data/elevation-grid.js"></script>
 <script>
 (function(){
 "use strict";
@@ -365,7 +366,9 @@ m.position.set(x,.92,z);m.rotation.x=-Math.PI/2;m.userData.label=true;parent.add
 let terrainMesh=null,terrainVisible=true;
 const ETOPO_URL="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv0?z%5B0%3A30%3A10799%5D%5B0%3A30%3A21599%5D";
 async function loadElevationGrid(){
- const status=document.getElementById("terrainStatus");if(status)status.textContent="دریافت داده‌های ارتفاعی...";
+ const status=document.getElementById("terrainStatus");
+ if(window.PK_ELEVATION_GRID&&window.PK_ELEVATION_GRID.length===259200){if(status)status.textContent="داده ارتفاعی داخلی آماده است · بدون اینترنت";return window.PK_ELEVATION_GRID;}
+ if(status)status.textContent="دریافت داده‌های ارتفاعی...";
  const cache=window.caches?await caches.open("pk-etopo2022-terrain-v1"):null;
  let response=cache?await cache.match(ETOPO_URL):null;
  if(!response){response=await fetch(ETOPO_URL,{mode:"cors",cache:"force-cache"});if(!response.ok)throw new Error("NOAA ETOPO HTTP "+response.status);if(cache)try{await cache.put(ETOPO_URL,response.clone())}catch(e){}}
@@ -882,7 +885,7 @@ clock=new THREE.Clock();
 addLights();
 worldGroup=group(scene);terrainGroup=group(scene);cityGroup=group(scene);battleGroup=group(scene);
 makeWorld()
-loadElevationGrid().then(values=>{elevationGrid=values;buildElevationLayer(values);const s=document.getElementById("terrainStatus");if(s)s.textContent="عوارض واقعی فعال · ۰٫۵ درجه";if(selected>=0)updateSelected();}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
+loadElevationGrid().then(values=>{elevationGrid=values;buildElevationLayer(values);const s=document.getElementById("terrainStatus");if(s)s.textContent=window.PK_ELEVATION_GRID?"عوارض واقعی داخلی فعال · آفلاین":"عوارض واقعی فعال · ۰٫۵ درجه";if(selected>=0)updateSelected();}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
 cityGroup.visible=false;battleGroup.visible=false;
 cameraSet();bindControls();
 
