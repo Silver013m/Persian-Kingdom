@@ -274,6 +274,10 @@ function applyRealisticHorseModel(root){
  horse.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
  if(root.userData.horseVisual)root.userData.horseVisual.visible=false;
  root.add(horse);
+ const firstTrack=realisticHorseTemplate.animations?.[0]?.tracks?.[0]?.name||"";
+ const animatedNodeName=firstTrack.split(".")[0].split("/").pop();
+ const rideAnchor=animatedNodeName?horse.getObjectByName(animatedNodeName):null;
+ if(root.userData.riderGroup)(rideAnchor||horse).attach(root.userData.riderGroup);
  root.userData.realisticHorse=horse;
  root.userData.horseClips=realisticHorseTemplate.animations||[];
  root.userData.horseMixer=new THREE.AnimationMixer(horse);
@@ -1245,6 +1249,7 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
  const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skinTones=["#d29a70","#bd8059","#a96e4e","#c28a64","#9e684c","#d9a77d"],skin=skinTones[Math.abs(Math.floor(x*7+z*11))%skinTones.length],leather="#69452e";
  if(type==="cavalry"){
   const horseVisual=group(root);root.userData.horseVisual=horseVisual;
+  const riderGroup=group(root);root.userData.riderGroup=riderGroup;
   const coat=persian?"#98643d":"#55483e",mane=persian?"#38251b":"#282522";
   const horse=sphere(horseVisual,0,.78,-.08,.55,coat);horse.scale.set(1.32,.68,.70);
   const neck=sphere(horseVisual,.38,1.08,-.08,.28,coat);neck.scale.set(.55,1.25,.7);neck.rotation.z=-.42;
@@ -1268,15 +1273,16 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
    root.userData.horseLegs.push(pivot);legIndex++;
   }
   // Rider's legs, riding rug and layered saddle straps.
-  meshBox(root,0,1.22,-.08,.45,.12,.43,persian?"#a73e32":"#45546a");
-  meshBox(root,0,1.62,.02,.4,.48,.27,cloth);
-  sphere(root,0,1.98,.02,.16,skin);
-  addTroopFace(root,0,1.98,.02,skin,Math.abs(Math.floor(x*7+z*11)),true);
-  meshBox(root,0,1.78,-.17,.42,.42,.035,persian?"#963b2e":"#344e68");
-  addCavalryDetails(root,persian);
-  root.userData.weapon=cylinder(root,.34,1.75,0,.03,.03,1.05,"#8b633d",6);
-  cone(root,.34,2.31,0,.06,.18,"#c6c6b7",6);
-  root.userData.shield=makeDiscShield(root,-.3,1.58,.2,persian?"#8d332b":"#36516c");
+  meshBox(riderGroup,0,1.22,-.08,.45,.12,.43,persian?"#a73e32":"#45546a");
+  meshBox(riderGroup,0,1.62,.02,.4,.48,.27,cloth);
+  sphere(riderGroup,0,1.98,.02,.16,skin);
+  addTroopFace(riderGroup,0,1.98,.02,skin,Math.abs(Math.floor(x*7+z*11)),true);
+  meshBox(riderGroup,0,1.78,-.17,.42,.42,.035,persian?"#963b2e":"#344e68");
+  root.userData.faceGroup=riderGroup.userData.faceGroup;
+  addCavalryDetails(riderGroup,persian);
+  root.userData.weapon=cylinder(riderGroup,.34,1.75,0,.03,.03,1.05,"#8b633d",6);
+  cone(riderGroup,.34,2.31,0,.06,.18,"#c6c6b7",6);
+  root.userData.shield=makeDiscShield(riderGroup,-.3,1.58,.2,persian?"#8d332b":"#36516c");
   applyRealisticHorseModel(root);
   return root;
  }
