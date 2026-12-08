@@ -48,9 +48,9 @@ jobs:
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/Footman.glb' --output android/app/build/model-data/models/persian.glb
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/Archer.glb' --output android/app/build/model-data/models/archer.glb
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/HeavyWarrior.glb' --output android/app/build/model-data/models/heavy.glb
-          curl --fail --location --retry 3 'https://gobkit.com/freebies/human006/OrcLegionary.glb' --output android/app/build/model-data/models/enemy.glb
-          curl --fail --location --retry 3 'https://gobkit.com/freebies/human006/OrcLegionArcher.glb' --output android/app/build/model-data/models/enemyArcher.glb
-          curl --fail --location --retry 3 'https://gobkit.com/freebies/human006/OrcShieldBearer.glb' --output android/app/build/model-data/models/enemyHeavy.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/PalaceHalberdier.glb' --output android/app/build/model-data/models/enemy.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/CourtCrossbowman.glb' --output android/app/build/model-data/models/enemyArcher.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/LadyKnight.glb' --output android/app/build/model-data/models/enemyHeavy.glb
           for model in android/app/build/model-data/models/*.glb; do test -s "$model"; done
 
       - name: Build debug APK
