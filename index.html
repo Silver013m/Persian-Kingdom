@@ -573,21 +573,78 @@ cylinder(cityGroup,x,.45,-11,.1,.1,.9,"#d2b979",6);
 }
 }
 
-function makeSoldier(parent,x,z,color){
-meshBox(parent,x,1,z,.34,.65,.25,color);
-sphere(parent,x,1.47,z,.18,"#b58c63");
-cylinder(parent,x+.28,1.28,z,.035,.035,1.1,"#b9a06c",6);
-meshBox(parent,x-.24,1.05,z+.13,.37,.45,.08,"#a77b42");
+function makeBow(parent,x,y,z){
+ const pts=[new THREE.Vector3(x-.24,y-.36,z),new THREE.Vector3(x-.48,y-.12,z),new THREE.Vector3(x-.46,y+.2,z),new THREE.Vector3(x-.24,y+.38,z)];
+ const curve=new THREE.CatmullRomCurve3(pts);
+ parent.add(new THREE.Mesh(new THREE.TubeGeometry(curve,10,.028,5,false),material("#80552f")));
+ parent.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[0],pts[3]]),new THREE.LineBasicMaterial({color:"#e5d6b7"})));
+}
+function makeDiscShield(parent,x,y,z,color){
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.075,12),material(color));sh.rotation.x=Math.PI/2;sh.position.set(x,y,z);parent.add(sh);
+ sphere(parent,x,y,z+.05,.075,"#d4b568");
+}
+function makeTroop(parent,x,z,type,faction,scale=.82){
+ const root=new THREE.Group();root.position.set(x,0,z);root.scale.setScalar(scale);parent.add(root);
+ const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skin="#b9825c",leather="#69452e";
+ if(type==="cavalry"){
+  const horse=sphere(root,0,.78,-.08,.55,"#8b5a35");horse.scale.set(1.25,.68,.68);
+  const neck=sphere(root,.38,1.08,-.08,.28,"#9a6840");neck.scale.set(.55,1.25,.7);neck.rotation.z=-.42;
+  const head=sphere(root,.57,1.34,-.08,.17,"#9a6840");head.scale.set(.8,1.15,.7);
+  for(let side of [-1,1])for(let fore of [-1,1]){
+   const leg=cylinder(root,side*.22,.38,fore*.23,.05,.07,.68,"#69452e",6);leg.rotation.z=fore*.12;
+   sphere(root,side*.22,.06,fore*.23,.075,"#49352a");
+  }
+  meshBox(root,0,1.22,-.08,.45,.12,.43,"#a73e32");
+  meshBox(root,0,1.62,.02,.4,.48,.27,cloth);sphere(root,0,1.98,.02,.16,skin);
+  cylinder(root,0,2.16,.02,.15,.18,.22,trim,7);
+  cylinder(root,.34,1.75,0,.03,.03,1.05,"#8b633d",6);cone(root,.34,2.31,0,.06,.18,"#c6c6b7",6);
+  makeDiscShield(root,-.3,1.58,.2,persian?"#8d332b":"#36516c");
+  return root;
+ }
+ // پیاده‌نظام با جامه، شلوار و کلاه پارسی
+ meshBox(root,0,.92,0,.46,.66,.28,cloth);
+ meshBox(root,0,.58,.02,.48,.13,.3,trim);
+ for(const side of [-1,1]){
+  meshBox(root,side*.13,.27,0,.13,.48,.15,"#554638");
+  meshBox(root,side*.13,.055,.04,.18,.09,.26,leather);
+  cylinder(root,side*.28,1.08,0,.055,.055,.42,skin,6);
+ }
+ sphere(root,0,1.43,0,.19,skin);sphere(root,0,1.3,.15,.09,leather);
+ if(type==="immortal"){
+  meshBox(root,0,.98,.17,.5,.62,.07,"#a6a18f");
+  for(let r=0;r<3;r++)for(let c=-1;c<=1;c++)meshBox(root,c*.14,.78+r*.17,.215,.11,.08,.025,trim);
+  cylinder(root,0,1.68,0,.18,.21,.32,"#d0ad58",8);sphere(root,0,1.86,0,.12,"#d0ad58");
+  makeDiscShield(root,-.4,1.0,.13,"#8b302b");
+  cylinder(root,.34,1.25,0,.032,.032,1.65,"#c7a85b",7);cone(root,.34,2.1,0,.07,.2,"#e4c66d",6);
+ }else if(type==="sparabara"){
+  meshBox(root,-.4,.95,.16,.62,1.12,.1,"#a86d3e");
+  for(let k=0;k<6;k++)meshBox(root,-.4,.48+k*.16,.22,.54,.025,.018,k%2?"#d6b47a":"#76502e");
+  cylinder(root,.34,1.28,0,.032,.032,1.8,"#8a6a3d",7);cone(root,.34,2.22,0,.07,.22,"#b8b8ae",6);
+ }else if(type==="archer"){
+  makeBow(root,.4,1.42,.12);
+  meshBox(root,-.28,1.16,-.16,.17,.46,.14,leather);
+  for(let k=0;k<4;k++)cylinder(root,-.32+k*.045,1.45,-.17,.012,.012,.46,"#d5c18b",5);
+ }else if(type==="takabara"){
+  makeDiscShield(root,-.4,.96,.16,"#718d68");
+  cylinder(root,.34,1.12,0,.025,.025,1.08,"#795a36",6);cone(root,.34,1.72,0,.06,.18,"#b9b9ae",6);
+ }else{
+  cylinder(root,.32,1.2,0,.03,.03,.9,"#a17a45",6);
+ }
+ meshBox(root,0,.68,.17,.42,.05,.03,"#c5a15b");
+ return root;
 }
 function makeBattle(){
-clear(battleGroup);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(25,21),material("#9c895e"));
-floor.rotation.x=-Math.PI/2;floor.position.y=-.12;battleGroup.add(floor);
-for(let i=0;i<10;i++)makeMountain(battleGroup,-11+i*2.4,-8,.65,i);
-for(let r=0;r<4;r++)for(let c=0;c<7;c++){
-makeSoldier(battleGroup,-7+c*1.1,-3+r*.9,"#9c3e2e");
-makeSoldier(battleGroup,-7+c*1.1,3+r*.9,"#3d5d83");
-}
+ clear(battleGroup);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(25,21),material("#9c895e"));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.12;battleGroup.add(floor);
+ for(let i=0;i<10;i++)makeMountain(battleGroup,-11+i*2.4,-8,.65,i);
+ const types=["sparabara","archer","immortal","takabara","cavalry"],rows=[-5,-2.5,0,2.5,5];
+ for(let r=0;r<types.length;r++)for(let c=0;c<2;c++){
+  makeTroop(battleGroup,-6.8+c*1.35,rows[r],types[r],"persia",.82);
+  makeTroop(battleGroup,4.2+c*1.35,rows[r],types[r],"enemy",.82);
+ }
+ meshBox(battleGroup,-7.3,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,-7,2.65,0,.62,.42,.035,"#a83c2d");
+ meshBox(battleGroup,7.3,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,7,2.65,0,.62,.42,.035,"#31547c");
 }
 
 function cameraSet(){
@@ -628,7 +685,7 @@ yaw=.7;pitch=.88;cameraSet();
 document.getElementById("info").textContent=
 name==="world"?"نقشه جغرافیایی واقعی · قلمروهای قابل انتخاب":
 name==="city"?"پایتخت شاهنشاهی · معماری هخامنشی":
-"میدان نبرد · ارتش شاهنشاهی";
+"میدان نبرد · جاویدان‌ها، کمانداران، سپردارها، تکاوران و سواره‌نظام";
 }
 
 function updateSelected(){
