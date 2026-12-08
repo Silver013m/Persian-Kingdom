@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17251d">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Persian Kingdom Final Edition 1.3.0</title>
+<title>Persian Kingdom Final Edition 1.4.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111a16;color:#f2e5c3;font-family:Tahoma,Arial;overflow:hidden}
@@ -65,14 +65,14 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </div>
 </div>
 </div>
-<footer>Persian Kingdom Final Edition 1.3.0 · Natural Earth 3D Geography</footer>
+<footer>Persian Kingdom Final Edition 1.4.0 · Natural Earth Geography · Geographic Territories</footer>
 
 <script src="./data/world-map.js"></script>
 <script>
 (function(){
 "use strict";
 let THREE,renderer,scene,camera,worldGroup,cityGroup,battleGroup;
-let activeScene="world",selected=-1,tiles=[],raycaster,mouse,target;
+let activeScene="world",selected=-1,regionMeshes=[],raycaster,mouse,target;
 let yaw=.7,pitch=.88,distance=68,drag=false,lastX=0,lastY=0;
 let engineReady=false,labelsVisible=true,clock,selectionMarker=null;
 let animationId=0;
@@ -104,6 +104,11 @@ const regions=[
 "آمودریا","سیحون","ترمذ","مروالرود","غور","کابلستان","ملتان","سواحل هند",
 "گجرات","راجستان","کوه‌های هندوکش","دره فرغانه","دریای عمان","کوه‌های زاگرس","البرز","خلیج عمان"
 ];
+const regionCoordinates=[[29.6,52.5],[34.8,48.5],[32.5,44.4],[32.2,48.2],[38.5,28],[39,31],[40.2,44.5],[39.7,67],[36.7,66.9],[42,59],[28.6,77.2],[30,31.2],[33.9,35.5],[36.3,43.1],[38.7,34.5],[37.9,23.7],[36.2,57.5],[36.8,54.4],[30.3,57.1],[30.9,61.5],[34.3,62.2],[31.6,65.7],[37.2,55.2],[38.1,46.3],[24.7,46.7],[19,30],[25,17],[35.1,33.4],[42,44.5],[47,50],[41,28.5],[40.6,22.9],[29.9,51.7],[32.2,48.25],[30.2,53.2],[29.9,52.9],[34,63],[36.55,67.25],[37.6,61.8],[39.65,66.96],[24.9,67],[31.5,74.3],[39,32],[33.5,36.3],[31.8,35.2],[35,18],[41,51],[26,52],[36.3,59.6],[36.2,58.8],[36.5,59],[33.7,59.2],[33.6,56.9],[36.2,54.3],[35.6,51.4],[36.3,50],[36.7,48.5],[38.25,48.3],[37.5,45],[38.5,43.4],[36.3,43.1],[36.45,43.25],[37.9,40.2],[37.2,38.8],[36.2,36.2],[36.2,37.2],[33.5,36.3],[31.5,34.5],[29.5,33.8],[31.2,29.9],[29.8,31.3],[25.7,32.6],[36.85,10.3],[32.1,20.1],[26.5,14.3],[32.9,13.2],[15.4,44.2],[15.9,48.8],[12.8,45],[21.4,39.8],[24.5,39.6],[25.4,49.6],[26.2,50.6],[25.3,51.5],[23.6,58.5],[25.1,63.5],[27.1,56.5],[31.8,65.9],[33.5,68.4],[34.5,69.2],[34,71.5],[33.7,72.8],[34.1,74.8],[34.4,70],[40.4,71.8],[41.3,69.3],[39.8,64.4],[40.3,69.6],[39.5,67.5],[37.1,79.9],[39.5,75.9],[38.4,77.2],[48,88],[45,60],[42,60],[44,67],[37.2,67.3],[35.9,64.7],[34.3,65.3],[34.7,69.6],[30.2,71.5],[21,72],[22.3,72.6],[26.9,75.8],[36,68.2],[40.6,72],[22,60],[33,47],[36,52],[24,58]];
+const regionPolygons=[];
+const regionNeighbors=regions.map(()=>[]);
+function geoProject(lon,lat){return {x:(lon-45)*.55,z:-(lat-30)*.55};}
+
 
 const owners=[
 "persia","persia","enemy","enemy","enemy","neutral","neutral","neutral",
@@ -118,7 +123,7 @@ const owners=[
 const terrain=[];
 while(owners.length<regions.length)owners.push("neutral");
 function ownerOf(i){return state.owned.includes(i)?"persia":aiOwned.includes(i)?"enemy":owners[i]||"neutral";}
-function isAdjacent(a,b){if(a<0||b<0||a===b||!regionPositions[a]||!regionPositions[b])return false;const p=regionPositions[a],q=regionPositions[b];return Math.hypot(p.x-q.x,p.z-q.z)<3.35;}
+function isAdjacent(a,b){return a>=0&&b>=0&&a!==b&&!!regionNeighbors[a]?.includes(b);}
 function hasPersianNeighbor(i){return state.owned.some(j=>isAdjacent(i,j));}
 function hasEnemyNeighbor(i){return regions.some((_,j)=>ownerOf(j)==="enemy"&&isAdjacent(i,j));}
 const rnd=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -407,101 +412,90 @@ function makeGeoBackdrop(){
  }
 }
 
+function clipVoronoi(poly,p,q){
+ const nx=q.x-p.x,nz=q.z-p.z,mx=(p.x+q.x)*.5,mz=(p.z+q.z)*.5;
+ const out=[];
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length];
+  const da=nx*(a.x-mx)+nz*(a.z-mz),db=nx*(b.x-mx)+nz*(b.z-mz);
+  const ina=da<=1e-7,inb=db<=1e-7;
+  if(ina)out.push(a);
+  if(ina!==inb){const t=da/(da-db);out.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});}
+ }
+ return out;
+}
+function makeRegionGeometry(poly){
+ const shape=new THREE.Shape();
+ shape.moveTo(poly[0].x,-poly[0].z);
+ for(let i=1;i<poly.length;i++)shape.lineTo(poly[i].x,-poly[i].z);
+ shape.closePath();
+ const geo=new THREE.ShapeGeometry(shape,1);
+ geo.rotateX(-Math.PI/2);
+ return geo;
+}
+function buildRegionCells(){
+ const bounds=[{x:-43,z:-30},{x:43,z:-30},{x:43,z:30},{x:-43,z:30}];
+ regionPolygons.length=0;regionPositions.length=0;
+ for(let i=0;i<regions.length;i++){
+  const p=geoProject(regionCoordinates[i][0],regionCoordinates[i][1]);
+  regionPositions.push(p);
+  let poly=bounds.map(v=>({x:v.x,z:v.z}));
+  for(let j=0;j<regions.length&&poly.length>=3;j++){
+   if(i===j)continue;
+   const q=geoProject(regionCoordinates[j][0],regionCoordinates[j][1]);
+   if(Math.hypot(p.x-q.x,p.z-q.z)<.025)continue;
+   poly=clipVoronoi(poly,p,q);
+  }
+  regionPolygons.push(poly);
+ }
+ for(let a=0;a<regionPolygons.length;a++){
+  for(let b=a+1;b<regionPolygons.length;b++){
+   let shared=0;
+   for(const p of regionPolygons[a])for(const q of regionPolygons[b]){
+    if(Math.hypot(p.x-q.x,p.z-q.z)<.0005)shared++;
+   }
+   if(shared>=2){regionNeighbors[a].push(b);regionNeighbors[b].push(a);}
+  }
+ }
+}
+function markSelectedRegion(index){
+ if(selectionMarker){worldGroup.remove(selectionMarker);selectionMarker.geometry.dispose();selectionMarker.material.dispose();selectionMarker=null;}
+ const poly=regionPolygons[index];if(!poly||poly.length<3)return;
+ const points=poly.map(p=>new THREE.Vector3(p.x,-.075,p.z));
+ selectionMarker=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:"#fff0a6",transparent:true,opacity:1}));
+ worldGroup.add(selectionMarker);
+}
 function makeWorld(){
-clear(worldGroup);tiles=[];
-addGround();
-makeGeoBackdrop();
-
-const colors={
-plain:"#b9a879",desert:"#c9a16a",forest:"#59764d",
-mountain:"#777a78",wetland:"#718c70",coast:"#c2b58a"
-};
-
-for(let i=0;i<regions.length;i++){
-let local=i,cols=[6,8,10,10,8,6],cx=-2,cz=0;
-if(i>=48&&i<72){local=i-48;cols=[4,6,8,6];cx=12;cz=-4;}
-else if(i>=72&&i<96){local=i-72;cols=[4,6,8,6];cx=-10;cz=9;}
-else if(i>=96){local=i-96;cols=[4,6,8,6];cx=12;cz=9;}
-let row=0;while(row<cols.length-1&&local>=cols[row]){local-=cols[row];row++;}
-const col=local;
-const x=cx+(col-(cols[row]-1)/2)*2.65+(row%2)*.55+rand(-.22,.22,i+31);
-const z=cz+(row-(cols.length-1)/2)*2.55+rand(-.18,.18,i+61);
-regionPositions[i]={x,z};
-let type="plain";
-if([1,6,8,9,14,20,28,29,36,37].includes(i))type="mountain";
-if([4,7,15,22,30,39].includes(i))type="forest";
-if([18,19,24,25,26,40].includes(i))type="desert";
-if([2,3,10,11,12,13,16,17,21,23,27,32,33,34,35,38,41,42,43,44].includes(i))type="plain";
-if([45,46,47].includes(i))type="coast";
-terrain[i]=type;
-
-const tile=new THREE.Mesh(new THREE.CylinderGeometry(1.49,1.43,.34,6),new THREE.MeshStandardMaterial({color:colors[type],roughness:.88,metalness:.015}));
-tile.rotation.y=Math.PI/6;tile.position.set(x,0,z);tile.receiveShadow=true;tile.castShadow=true;
-tile.userData.index=i;worldGroup.add(tile);tiles.push(tile);
-const ownerTint=ownColor(ownerOf(i));
-const overlay=new THREE.Mesh(new THREE.CylinderGeometry(1.455,1.455,.018,6),new THREE.MeshBasicMaterial({color:ownerTint,transparent:true,opacity:ownerOf(i)==="neutral"?.035:.16,depthWrite:false}));
-overlay.rotation.y=Math.PI/6;overlay.position.set(x,.181,z);overlay.userData.ownerOverlay=true;worldGroup.add(overlay);
-const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(1.49,1.43,.34,6)),new THREE.LineBasicMaterial({color:ownerOf(i)==="persia"?"#f2d18a":ownerOf(i)==="enemy"?"#d47768":"#d8cba8",transparent:true,opacity:.88}));
-edge.rotation.y=Math.PI/6;edge.position.set(x,0,z);worldGroup.add(edge);
-
-const own=ownerOf(i);
-const borderColor=own==="persia"?"#e1bd62":own==="enemy"?"#a4473b":own==="ally"?"#7196a6":"#b9b08d";
-makeBorder(worldGroup,x,z,borderColor);
-
-const detail=group(worldGroup);
-if(type==="mountain"){
-makeSnowRidge(detail,x,z,rand(.72,1.05,i+400),i+40);
-for(let n=0;n<4;n++){
-makeMountain(detail,x+rand(-.9,.9,i*17+n),z+rand(-.9,.9,i*23+n),rand(.32,.68,i*31+n),i*9+n);
-}
-for(let n=0;n<5;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+8),.7);
-}else if(type==="forest"){
-for(let n=0;n<9;n++){
-makeTree(detail,x+rand(-1.12,1.12,i*12+n),z+rand(-1.12,1.12,i*15+n),rand(.42,.88,i*20+n),n+i);
-}
-}else if(type==="desert"){
-for(let n=0;n<6;n++)makeDune(detail,x+rand(-.9,.9,i*5+n),z+rand(-.9,.9,i*7+n),rand(.55,1.05,i+n),i+n);
-for(let n=0;n<4;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+4),.8);
-if(i%3===0)makeOasis(detail,x+.1,z-.1,.85);
-}else{
-for(let n=0;n<5;n++)makeHill(detail,x+rand(-1,1,i*6+n),z+rand(-1,1,i*8+n),rand(.4,1,i*9+n),n%2?"#a79a70":"#9d986b");
-for(let n=0;n<3;n++)makeGrass(detail,x+rand(-.9,.9,i*14+n),z+rand(-.9,.9,i*18+n),rand(.6,1,i+n),i*30+n);
-if(i%3===0)makeFarm(detail,x,z,.8);
-if(i%4===0){
-makeTree(detail,x-.65,z+.5,.55,1);
-makeTree(detail,x+.65,z-.5,.5,2);
-}
-}
-
-if([0,1,17,33,34,35,38].includes(i)){
-makeSettlement(worldGroup,x,z,i===35?1.5:1,i===35||i===0);
-if(i===35||i===0){
-const citadel=group(worldGroup);
-for(let k=0;k<8;k++){
-const a=k*Math.PI/4;
-const tx=x+Math.cos(a)*1.12,tz=z+Math.sin(a)*1.12;
-cylinder(citadel,tx,.56,tz,.14,.2,1.05,"#d9c49b",8);
-cone(citadel,tx,1.2,tz,.24,.35,"#a34d36",5);
-}
-}
-}
-if([5,12,20,28,31,42].includes(i))makeWatchtower(worldGroup,x+.75,z+.7);
-if(i%10===0)makeLabel(worldGroup,regions[i],x,z-1.05);
-
-if(own==="persia"){
-const flag=cylinder(worldGroup,x,.78,z,.035,.035,1.2,"#d8bd79",6);
-meshBox(worldGroup,x+.18,1.18,z,.42,.26,.055,"#9c332b");
-}
-}
-makeRiver(worldGroup);
-// شاخه‌های فرعی رودخانه و آبراهه‌های دره‌ای
-const tributaryA=new THREE.CatmullRomCurve3([[-8,-5],[-7,-1],[-5,2],[-4,5]].map(p=>new THREE.Vector3(p[0],.105,p[1])));
-worldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tributaryA,70,.105,6,false),new THREE.MeshStandardMaterial({color:"#5598aa",roughness:.22,metalness:.12})));
-const tributaryB=new THREE.CatmullRomCurve3([[3,2],[5,0],[7,-2],[9,-4]].map(p=>new THREE.Vector3(p[0],.105,p[1])));
-worldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tributaryB,70,.09,6,false),new THREE.MeshStandardMaterial({color:"#5598aa",roughness:.22,metalness:.12})));
-makeCoast(worldGroup);
-makeRoad(worldGroup,[[-9,-5],[-6,-3],[-3,-2],[0,0],[3,2],[6,4],[9,6]]);
-makeRoad(worldGroup,[[-8,4],[-5,2],[-2,1],[1,-1],[4,-3],[7,-5]],"#a68b60",.075);
+ clear(worldGroup);regionMeshes=[];selectionMarker=null;
+ addGround();makeGeoBackdrop();buildRegionCells();
+ const fills={
+  persia:new THREE.MeshBasicMaterial({color:"#e5b34f",transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),
+  enemy:new THREE.MeshBasicMaterial({color:"#a9433c",transparent:true,opacity:.23,side:THREE.DoubleSide,depthWrite:false}),
+  ally:new THREE.MeshBasicMaterial({color:"#568ba0",transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}),
+  neutral:new THREE.MeshBasicMaterial({color:"#d5c9a4",transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false})
+ };
+ const borderMats={
+  persia:new THREE.LineBasicMaterial({color:"#e8c36f",transparent:true,opacity:.9}),
+  enemy:new THREE.LineBasicMaterial({color:"#d47768",transparent:true,opacity:.82}),
+  ally:new THREE.LineBasicMaterial({color:"#8fc2d1",transparent:true,opacity:.8}),
+  neutral:new THREE.LineBasicMaterial({color:"#c8d0bd",transparent:true,opacity:.42})
+ };
+ for(let i=0;i<regions.length;i++){
+  const poly=regionPolygons[i];if(poly.length<3)continue;
+  const owner=ownerOf(i);
+  const mesh=new THREE.Mesh(makeRegionGeometry(poly),fills[owner]||fills.neutral);
+  mesh.position.y=-.105;mesh.userData.index=i;mesh.renderOrder=2;
+  worldGroup.add(mesh);regionMeshes.push(mesh);
+  const linePts=poly.map(p=>new THREE.Vector3(p.x,-.085,p.z));
+  const border=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(linePts),borderMats[owner]||borderMats.neutral);
+  border.renderOrder=3;worldGroup.add(border);
+  const p=regionPositions[i];
+  if([0,1,2,4,6,7,8,10,11,15,16,17,18,19,23,24,27,32,33,34,35,38,39,40,41,43,48,54,60,64,69,72,76,79,84,88,89,94,96,99,100,102,106,110,111,112,113,117,118].includes(i)){
+   makeSettlement(worldGroup,p.x,p.z,.48,false);
+  }
+  if(i%5===0)makeLabel(worldGroup,regions[i],p.x,p.z);
+ }
+ if(selected>=0)markSelectedRegion(selected);
 }
 
 function makePalace(parent){
@@ -572,7 +566,7 @@ camera.lookAt(target);
 
 function resetCamera(){
 yaw=.7;pitch=.88;
-distance=activeScene==="world"?68:18;
+distance=activeScene==="world"?58:18;
 if(target)cameraSet();
 }
 
@@ -585,10 +579,10 @@ worldGroup.visible=name==="world";
 cityGroup.visible=name==="city";
 battleGroup.visible=name==="battle";
 target.set(0,0,0);
-distance=name==="world"?68:18;
+distance=name==="world"?58:18;
 yaw=.7;pitch=.88;cameraSet();
 document.getElementById("info").textContent=
-name==="world"?"نقشه جهان تاریخی · مناطق قابل انتخاب":
+name==="world"?"نقشه جغرافیایی واقعی · قلمروهای قابل انتخاب":
 name==="city"?"پایتخت شاهنشاهی · معماری هخامنشی":
 "میدان نبرد · ارتش شاهنشاهی";
 }
@@ -699,13 +693,10 @@ const rect=renderer.domElement.getBoundingClientRect();
 mouse.x=(e.clientX-rect.left)/rect.width*2-1;
 mouse.y=-(e.clientY-rect.top)/rect.height*2+1;
 raycaster.setFromCamera(mouse,camera);
-const hits=raycaster.intersectObjects(tiles);
+const hits=raycaster.intersectObjects(regionMeshes);
 if(hits.length){
 selected=hits[0].object.userData.index;
-if(selectionMarker)worldGroup.remove(selectionMarker);
-const p=regionPositions[selected];
-selectionMarker=new THREE.Mesh(new THREE.TorusGeometry(1.13,.075,8,6),new THREE.MeshBasicMaterial({color:"#fff0a6",transparent:true,opacity:.98}));
-selectionMarker.rotation.x=-Math.PI/2;selectionMarker.rotation.z=Math.PI/6;selectionMarker.position.set(p.x,.235,p.z);worldGroup.add(selectionMarker);
+markSelectedRegion(selected);
 updateSelected();
 }
 }
