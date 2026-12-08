@@ -982,7 +982,7 @@ function updateBattleAnimations(time){
    const d=t.userData;
    let target=null,best=Infinity;
    for(const other of fighters){
-    if(other===t||other.userData.faction===d.faction)continue;
+    if(other===t||!other.visible||other.userData.hp<=0||other.userData.faction===d.faction)continue;
     const dx=other.position.x-t.position.x,dz=other.position.z-t.position.z,dist=dx*dx+dz*dz;
     if(dist<best){best=dist;target=other;}
    }
