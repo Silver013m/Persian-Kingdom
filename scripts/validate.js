@@ -21,4 +21,6 @@ const map = JSON.parse(geoScript.slice("window.PK_WORLD_MAP=".length).trim().rep
 if (map.type !== "FeatureCollection" || !Array.isArray(map.layers) || map.layers.length !== 3 || !html.includes("makeGeoBackdrop()") || !html.includes('<script src="./data/world-map.js"></script>')) {
   throw new Error("Natural Earth map data is invalid");
 }
-console.log("Validation passed: JavaScript syntax, 120 regions, local Three.js, offline assets and Natural Earth map data.");
+if (!html.includes('powerPreference:"low-power"') || !html.includes("renderer.shadowMap.enabled=false") || !html.includes("animatedWaterMaterials")) throw new Error("Mobile performance optimizations are missing");
+if (!html.includes('if(name==="city"&&!cityBuilt)') || !html.includes('if(name==="battle"&&!battleBuilt)')) throw new Error("Lazy scene construction is missing");
+console.log("Validation passed: JavaScript syntax, 120 regions, offline map assets, and mobile performance optimizations.");
