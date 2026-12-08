@@ -689,8 +689,12 @@ function makeCityOutskirts(){
   const side=i%4,slot=Math.floor(i/4),x=side===0?-14.2:side===1?14.2:-8+slot*8,z=side===2?-14.1:side===3?14.1:-7+slot*7;
   const plot=group(cityGroup);plot.position.set(x,cityRelief(x,z),z);
   makeFarm(plot,0,0,.9);
-  const boundary=new THREE.Mesh(new THREE.BoxGeometry(2.2,.035,1.65),material("#9b895d"));
-  boundary.position.y=.025;plot.add(boundary);
+  for(const edge of [-1,1]){
+   const long=new THREE.Mesh(new THREE.BoxGeometry(.045,.07,1.72),material("#9b895d"));
+   long.position.set(edge*1.08,.04,0);plot.add(long);
+   const cross=new THREE.Mesh(new THREE.BoxGeometry(2.2,.07,.045),material("#9b895d"));
+   cross.position.set(0,.04,edge*.82);plot.add(cross);
+  }
   for(let p=0;p<3;p++)makeGrass(plot,-.75+p*.7,.55,.65,i*3+p);
  }
  // Secondary lanes link residential courtyards to the main bazaar and gate
