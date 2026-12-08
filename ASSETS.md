@@ -8,7 +8,7 @@ The battle scene now supports three external CC0 GLB character assets:
 | Persian archers | Medieval Archer Character | 19,672 | CC0 1.0 | https://mint.gg/free-3d-models/medieval-archer-character |
 | Enemy infantry | Roman Legionary Soldier | 19,122 | CC0 1.0 | https://mint.gg/free-3d-models/roman-legionary-soldier |
 
-The GLB files include embedded textures. The game loads them through Three.js r150 GLTFLoader. The service worker caches successful model and loader responses, so once each model has loaded successfully while online it can be reused offline.
+The GLB files include embedded textures. The game uses the repository's local legacy GLTFLoader (Three.js r147 loader API) alongside the existing global Three.js build. The service worker precaches the loader and caches successful GLB responses from Mint, so after each model has loaded successfully once while online it can be reused offline.
 
 Important limitations:
 - These three source models are static meshes, not rigged characters. The existing game movement/combat logic still moves the whole character root, but does not animate individual limbs.
