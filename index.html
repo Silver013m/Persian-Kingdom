@@ -318,29 +318,50 @@ lake.rotation.x=-Math.PI/2;lake.position.set(8,-.08,-7);parent.add(lake);
 }
 
 function makeSettlement(parent,x,z,size=1,capital=false){
-const g=group(parent);
-if(parent===cityGroup)g.position.y=cityRelief(x,z);
-meshBox(g,x,.17,z,1.05*size,.3,.95*size,"#88734e");
-for(let i=0;i<(capital?7:4);i++){
-const bx=x+rand(-.48,.48,i+x*3)*size;
-const bz=z+rand(-.42,.42,i+z*4)*size;
-const w=rand(.23,.42,i+9)*size;
-const h=rand(.35,.8,i+15)*size;
-meshBox(g,bx,.32+h/2,bz,w,h,w,"#c4ad7e");
-cone(g,bx,.32+h+.12*size,bz,w*.72,.3*size,"#8d4936",4);
+ const g=group(parent);
+ if(parent===cityGroup)g.position.y=cityRelief(x,z);
+ const count=capital?3:2+Math.floor(rand(0,2.9,Math.round(x*37+z*19)));
+ for(let i=0;i<count;i++){
+  const ox=(i%2-.5)*.52*size,oz=(Math.floor(i/2)-.35)*.48*size;
+  const w=(.48+rand(0,.25,i+x*5))*size,d=(.42+rand(0,.24,i+z*7))*size;
+  const h=(.48+rand(0,.35,i+11))*size,bx=x+ox,bz=z+oz;
+  const wall=i%3===0?"#cbb58a":i%3===1?"#bba47a":"#d0bd96";
+  meshBox(g,bx,.08*size,bz,w+.12*size,.16*size,d+.12*size,"#806b4a");
+  meshBox(g,bx,.16*size+h/2,bz,w,h,d,wall);
+  meshBox(g,bx,.16*size+h+.035*size,bz,w+.12*size,.07*size,d+.12*size,"#9a815c");
+  // Flat roof with a low parapet, typical of many ancient Iranian settlements
+  for(const side of [-1,1]){
+   meshBox(g,bx+side*w*.48,.16*size+h+.14*size,bz,.045*size,.2*size,d+.08*size,"#b79e75");
+   meshBox(g,bx,.16*size+h+.14*size,bz+side*d*.48,w+.08*size,.2*size,.045*size,"#b79e75");
+  }
+  // Timber door and recessed window openings
+  meshBox(g,bx,.16*size+.2*size,bz+d*.505,.17*size,.4*size,.035*size,"#60442e");
+  for(const side of [-1,1]){
+   meshBox(g,bx+side*w*.27,.16*size+h*.62,bz+d*.51,.11*size,.13*size,.025*size,"#514333");
+   meshBox(g,bx+side*w*.27,.16*size+h*.62,bz+d*.53,.065*size,.09*size,.018*size,"#8aa0a0");
+  }
+  if(i===0&&size>.65){
+   meshBox(g,bx,.16*size+h+.22*size,bz-d*.15,.28*size,.08*size,.2*size,"#8d4936");
+   cylinder(g,bx+w*.31,.16*size+h+.2*size,bz-d*.28,.055*size,.055*size,.16*size,"#765332",6);
+  }
+ }
+ // Shared courtyard, low mud-brick enclosure and a small well
+ meshBox(g,x,.07*size,z,.95*size,.14*size,.82*size,"#a58c64");
+ for(const side of [-1,1]){
+  meshBox(g,x+side*.49*size,.22*size,z,.07*size,.3*size,.92*size,"#aa936d");
+  meshBox(g,x,.22*size,z+side*.47*size,.95*size,.3*size,.07*size,"#aa936d");
+ }
+ cylinder(g,x+.27*size,.27*size,z-.24*size,.13*size,.16*size,.24*size,"#8d8066",10);
+ cylinder(g,x+.27*size,.41*size,z-.24*size,.16*size,.16*size,.06*size,"#c0aa82",10);
+ if(capital){
+  meshBox(g,x,.16*size+1.1*size,z,2.1*size,.55*size,1.8*size,"#d3bd91");
+  for(let a=-1;a<=1;a+=2)for(let b=-1;b<=1;b+=2){
+   cylinder(g,x+a*.68*size,1.55*size,z+b*.55*size,.11*size,.15*size,1.1*size,"#e0cba0",12);
+  }
+  meshBox(g,x,2.16*size,z,2.2*size,.18*size,1.9*size,"#8d382d");
+ }
+ return g;
 }
-if(capital){
-meshBox(g,x,.8*size,z,2.1*size,.55*size,1.8*size,"#d3bd91");
-for(let a=-1;a<=1;a+=2){
-for(let b=-1;b<=1;b+=2){
-cylinder(g,x+a*.68*size,1.55*size,z+b*.55*size,.11*size,.15*size,1.1*size,"#e0cba0",12);
-}
-}
-meshBox(g,x,2.16*size,z,2.2*size,.18*size,1.9*size,"#8d382d");
-}
-return g;
-}
-
 function makeWatchtower(parent,x,z){
 cylinder(parent,x,.48,z,.25,.34,.95,"#bca77e",8);
 cone(parent,x,1.15,z,.48,.55,"#843d2d",4);
@@ -575,26 +596,37 @@ function makeCityRoad(points,width=.18,color="#c1aa7d"){
 }
 function makeCityWall(){
  const stone="#b7a17b",dark="#806746";
- const wallY=1.05;
+ // Build the curtain wall in short terrain-following sections instead of one floating slab
  for(const side of [-1,1]){
-  const a=meshBox(cityGroup,side*12,wallY,0,.72,2.1,25,stone);
-  const b=meshBox(cityGroup,0,wallY,side*12,25,2.1,.72,stone);
-  for(let p=-10;p<=10;p+=2){
-   meshBox(cityGroup,side*12,2.2,p,.9,.42,.9,dark);
-   meshBox(cityGroup,p,2.2,side*12,.9,.42,.9,dark);
+  for(let p=-12;p<12;p+=.8){
+   for(const axis of [0,1]){
+    const x=axis===0?side*12:p,z=axis===0?p:side*12;
+    if(axis===1&&Math.abs(p)<2.5)continue;
+    if(axis===0&&Math.abs(p)<2.5)continue;
+    const seg=group(cityGroup);seg.position.y=cityRelief(x,z);
+    meshBox(seg,0,1.02,0,axis===0?.78:.78,2.04,axis===0?.78:.78,stone);
+    meshBox(seg,0,2.12,0,.82,.22,.82,dark);
+    for(const slot of [-.22,.22])meshBox(seg,slot,2.31,0,.12,.18,.72,stone);
+   }
   }
  }
  for(const x of [-12,12])for(const z of [-12,12]){
-  cylinder(cityGroup,x,1.65,z,.9,.72,3.3,stone,10);
-  cone(cityGroup,x,3.55,z,1.05,.8,"#8d4936",8);
+  const tower=group(cityGroup);tower.position.set(x,cityRelief(x,z),z);
+  cylinder(tower,0,1.55,0,.9,.72,3.1,stone,10);
+  cone(tower,0,3.35,0,1.05,.8,"#8d4936",8);
+  for(let k=0;k<4;k++)meshBox(tower,Math.cos(k*Math.PI/2)*.78,2.55,Math.sin(k*Math.PI/2)*.78,.24,.34,.24,dark);
  }
- // Main monumental gate and flanking towers
- meshBox(cityGroup,0,1.15,-12,4.2,2.4,.95,"#d4bf96");
+ // Main monumental gate, with a vaulted opening and flanking towers
+ const gate=group(cityGroup);gate.position.set(0,cityRelief(0,-12),-12);
+ meshBox(gate,0,1.15,0,4.2,2.4,.95,"#d4bf96");
+ meshBox(gate,0,2.45,0,2.15,.42,1.12,"#8d4936");
  for(const x of [-2.35,2.35]){
-  cylinder(cityGroup,x,1.55,-12,.72,.82,3.1,"#c6b18a",10);
-  cone(cityGroup,x,3.35,-12,.86,.65,"#8d4936",8);
+  cylinder(gate,x,1.55,0,.72,.82,3.1,"#c6b18a",10);
+  cone(gate,x,3.35,0,.86,.65,"#8d4936",8);
+  meshBox(gate,x,2.2,.02,.82,.28,.82,dark);
  }
- meshBox(cityGroup,0,.9,-12.05,2.05,1.8,.12,"#513c2a");
+ meshBox(gate,0,.9,.5,2.05,1.8,.12,"#513c2a");
+ meshBox(gate,0,.12,.9,2.8,.18,2.2,"#b69c70");
 }
 function makeMarketStall(x,z,seed){
  const awning=seed%2?"#9b4937":"#c3a45f";
@@ -652,6 +684,57 @@ function makeCityTerrain(){
  }
 }
 
+function makeCityOutskirts(){
+ // Agricultural plots and irrigation ditches outside the defensive perimeter
+ for(let i=0;i<10;i++){
+  const side=i%4,slot=Math.floor(i/4),x=side===0?-14.2:side===1?14.2:-8+slot*8,z=side===2?-14.1:side===3?14.1:-7+slot*7;
+  const plot=group(cityGroup);plot.position.set(x,cityRelief(x,z),z);
+  makeFarm(plot,0,0,.9);
+  const boundary=new THREE.Mesh(new THREE.BoxGeometry(2.2,.035,1.65),material("#9b895d"));
+  boundary.position.y=.025;plot.add(boundary);
+  for(let p=0;p<3;p++)makeGrass(plot,-.75+p*.7,.55,.65,i*3+p);
+ }
+ // Secondary lanes link residential courtyards to the main bazaar and gate
+ const lanes=[
+  [[-10,-9],[-7,-8],[-5,-6]],[[8,-9],[7,-7],[5,-6]],
+  [[-10,7],[-7,6],[-5,5]],[[9,7],[7,6],[5,5]],
+  [[-7,-3],[-5,-2],[-3,-2]],[[3,-3],[5,-2],[8,-1]],
+  [[-8,5],[-6,4],[-4,3]],[[4,4],[7,4],[9,5]]
+ ];
+ for(let i=0;i<lanes.length;i++)makeCityRoad(lanes[i],.065,i%2?"#a89168":"#b9a47d");
+ // Small date-palm clusters and shade trees along the approaches
+ for(const p of [[-11,-5],[-10,5],[10,-5],[11,5],[-5,10],[5,10]]){
+  const g=group(cityGroup);g.position.set(p[0],cityRelief(p[0],p[1]),p[1]);
+  makePalm(g,0,0,.75);makePalm(g,.75,.25,.58);
+ }
+}
+function makeCityDetails(){
+ // Distinct workshop yards, kilns, pottery and timber stacks
+ for(let i=0;i<6;i++){
+  const x=-8+(i%3)*1.25,z=6.8+Math.floor(i/3)*1.25,g=group(cityGroup);
+  g.position.y=cityRelief(x,z);
+  meshBox(g,0,.12,0,1.05,.24,.95,"#9a8058");
+  cylinder(g,-.22,.42,-.12,.22,.28,.6,i%2?"#9a583b":"#8a6c4a",9);
+  cone(g,-.22,.82,-.12,.28,.25,"#76533a",8);
+  for(let k=0;k<3;k++)meshBox(g,.22+k*.13,.2,-.25,.08,.28,.36,"#765332");
+ }
+ // Public water points and stone basins
+ for(const p of [[-6,-6],[6,-6],[-6,7],[7,6]]){
+  const g=group(cityGroup);g.position.set(p[0],cityRelief(p[0],p[1]),p[1]);
+  cylinder(g,0,.16,0,.48,.52,.3,"#a99470",12);
+  cylinder(g,0,.33,0,.35,.37,.08,"#478da0",16);
+  cylinder(g,0,.55,0,.045,.045,.42,"#765332",6);
+  meshBox(g,0,.78,0,.72,.06,.08,"#765332");
+ }
+ // Market baskets, jars and loaded counters
+ for(let i=0;i<8;i++){
+  const x=-8.2+(i%4)*1.8,z=-2.5+Math.floor(i/4)*1.8;
+  sphere(cityGroup,x-.2,.28,z,.12,i%2?"#b77a3f":"#8d9a55");
+  sphere(cityGroup,x+.17,.28,z+.08,.11,i%3?"#b89b57":"#9d573c");
+  cylinder(cityGroup,x,.28,z-.2,.13,.15,.22,"#8c6845",8);
+ }
+}
+
 function makeCity(){
  clear(cityGroup);
  makeCityTerrain();
@@ -687,6 +770,8 @@ function makeCity(){
   cone(cityGroup,x,1.42,z,.62,.42,"#8b4937",8);
  }
  for(const p of [[-9,8],[9,8],[-9,-8],[9,-8]])makeWatchtower(cityGroup,p[0],p[1]);
+ makeCityDetails();
+ makeCityOutskirts();
  // Decorative irrigation channels
  for(let z=-8;z<=8;z+=8){
   const canal=new THREE.Mesh(new THREE.BoxGeometry(18,.045,.22),new THREE.MeshStandardMaterial({color:"#4c9eaa",roughness:.2}));
