@@ -46,7 +46,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 <button onclick="nextTurn()">⏳ نوبت بعد</button>
 <button onclick="saveGame()">💾 ذخیره</button>
 <button onclick="resetCamera()">🎥 دوربین</button>
-<button onclick="toggleLabels()">📍 نام مناطق</button>
+<button onclick="toggleLabels()">📍 نام مناطق</button><button onclick="toggleTerrain()">⛰ عوارض واقعی</button>
 </div>
 
 <div id="stage">
@@ -65,7 +65,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </div>
 </div>
 </div>
-<footer>Persian Kingdom Final Edition 1.4.0 · Natural Earth Geography · Geographic Territories</footer>
+<footer>Persian Kingdom Final Edition 1.4.0 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories</footer>
 
 <script src="./data/world-map.js"></script>
 <script src="./data/admin-regions.js"></script>
@@ -176,8 +176,8 @@ fill.position.set(15,9,-15);scene.add(fill);
 }
 
 function addGround(){
-const g=new THREE.Mesh(new THREE.PlaneGeometry(180,140),new THREE.MeshStandardMaterial({color:"#234f61",roughness:.72,metalness:.08}));
-g.rotation.x=-Math.PI/2;g.position.y=-.3;g.receiveShadow=true;worldGroup.add(g);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(205,105),new THREE.MeshStandardMaterial({color:"#234f61",roughness:.72,metalness:.08}));
+g.rotation.x=-Math.PI/2;g.position.set(-24.75,-.3,16.5);g.receiveShadow=true;worldGroup.add(g);
 }
 
 function makeTree(parent,x,z,s=1,variant=0){
@@ -335,6 +335,37 @@ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.25,.63),new THREE.MeshBasicMate
 m.position.set(x,.92,z);m.rotation.x=-Math.PI/2;m.userData.label=true;parent.add(m);
 }
 
+
+
+let terrainMesh=null,terrainVisible=true;
+const ETOPO_URL="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv0?z%5B0%3A60%3A10799%5D%5B0%3A60%3A21599%5D";
+async function loadElevationGrid(){
+ const cache=window.caches?await caches.open("pk-etopo2022-terrain-v1"):null;
+ let response=cache?await cache.match(ETOPO_URL):null;
+ if(!response){response=await fetch(ETOPO_URL,{mode:"cors",cache:"force-cache"});if(!response.ok)throw new Error("NOAA ETOPO HTTP "+response.status);if(cache)try{await cache.put(ETOPO_URL,response.clone())}catch(e){}}
+ const csv=await response.text(),values=[];
+ for(const line of csv.split(/\r?\n/)){if(!line||line[0]==="#")continue;const p=line.split(",");const v=Number(p[p.length-1]);if(Number.isFinite(v))values.push(v);}
+ if(values.length!==64800)throw new Error("ETOPO grid size mismatch: "+values.length);
+ return values;
+}
+function elevationColor(h){
+ if(h < -3500)return [0.025,0.095,0.17];if(h < -1000)return [0.035,0.18,0.27];if(h < 0)return [0.10,0.31,0.37];
+ if(h < 250)return [0.27,0.39,0.25];if(h < 900)return [0.37,0.43,0.25];if(h < 1800)return [0.49,0.43,0.30];
+ if(h < 3000)return [0.43,0.42,0.38];if(h < 4500)return [0.62,0.61,0.55];return [0.83,0.82,0.76];
+}
+function buildElevationLayer(values){
+ const cols=360,rows=180,positions=new Float32Array(cols*rows*3),colors=new Float32Array(cols*rows*3),indices=[];
+ for(let row=0;row<rows;row++){const lat=-89.9916667+row;for(let col=0;col<cols;col++){
+  const lon=-179.9916667+col,sourceCol=(col+180)%360,h=values[row*cols+sourceCol],k=row*cols+col,o=k*3,c=elevationColor(h);
+  positions[o]=(lon-45)*.55;positions[o+1]=Math.max(-2.6,Math.min(7.4,h/1200));positions[o+2]=-(lat-30)*.55;
+  colors[o]=c[0];colors[o+1]=c[1];colors[o+2]=c[2];
+ }}
+ for(let row=0;row<rows-1;row++)for(let col=0;col<cols-1;col++){const a=row*cols+col,b=a+1,c=a+cols,d=c+1;indices.push(a,b,d,a,d,c);}
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+ terrainMesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,side:THREE.DoubleSide,transparent:true,opacity:.98,depthWrite:false}));
+ terrainMesh.renderOrder=-5;terrainMesh.visible=terrainVisible;worldGroup.add(terrainMesh);
+}
+function toggleTerrain(){terrainVisible=!terrainVisible;if(terrainMesh)terrainMesh.visible=terrainVisible;}
 
 function makeGeoBackdrop(){
  const data=window.PK_WORLD_MAP;
@@ -671,7 +702,8 @@ clock=new THREE.Clock();
 
 addLights();
 worldGroup=group(scene);cityGroup=group(scene);battleGroup=group(scene);
-makeWorld();
+makeWorld()
+loadElevationGrid().then(buildElevationLayer).catch(err=>console.warn('ETOPO terrain unavailable:',err));;
 cityGroup.visible=false;battleGroup.visible=false;
 cameraSet();bindControls();
 
@@ -704,6 +736,7 @@ window.build=build;
 window.nextTurn=nextTurn;
 window.saveGame=saveGame;
 window.toggleLabels=toggleLabels;
+window.toggleTerrain=toggleTerrain;
 
 window.addEventListener("error",e=>{
 if(!engineReady)showError(e.message||"خطای جاوااسکریپت");
