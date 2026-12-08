@@ -73,7 +73,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 let THREE,renderer,scene,camera,worldGroup,cityGroup,battleGroup;
 let activeScene="world",selected=-1,tiles=[],raycaster,mouse,target;
 let yaw=.7,pitch=.88,distance=68,drag=false,lastX=0,lastY=0;
-let engineReady=false,labelsVisible=true,clock;
+let engineReady=false,labelsVisible=true,clock,selectionMarker=null;
 let animationId=0;
 const regionPositions=[];
 const aiOwned=[];
@@ -179,8 +179,10 @@ else v.material.dispose();
 }
 }
 
+function ownColor(owner){return owner==="persia"?"#e0ad4d":owner==="enemy"?"#a9433c":owner==="ally"?"#568ba0":"#d5c9a4";}
+
 function addLights(){
-scene.add(new THREE.HemisphereLight(0xe4f0e2,0x55432c,2.0));
+scene.add(new THREE.HemisphereLight(0xe4f0e2,0x55432c,1.8));
 const sun=new THREE.DirectionalLight(0xffe6bc,2.4);
 sun.position.set(-15,25,14);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
@@ -192,7 +194,7 @@ fill.position.set(15,9,-15);scene.add(fill);
 }
 
 function addGround(){
-const g=new THREE.Mesh(new THREE.PlaneGeometry(150,115),material("#477d8b"));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(180,140),new THREE.MeshStandardMaterial({color:"#234f61",roughness:.72,metalness:.08}));
 g.rotation.x=-Math.PI/2;g.position.y=-.3;g.receiveShadow=true;worldGroup.add(g);
 }
 
@@ -302,24 +304,23 @@ cone(parent,x,1.15,z,.48,.55,"#843d2d",4);
 }
 
 function makeBorder(parent,x,z,color){
-const points=[];for(let k=0;k<=6;k++){const a=Math.PI/3*k+Math.PI/6;points.push([x+1.32*Math.cos(a),z+1.32*Math.sin(a)]);}
-const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.17,p[1])));
-const geo=new THREE.TubeGeometry(curve,48,.025,4,false);
-parent.add(new THREE.Mesh(geo,material(color)));
+const points=[];for(let k=0;k<=6;k++){const a=Math.PI/3*k+Math.PI/6;points.push([x+1.34*Math.cos(a),z+1.34*Math.sin(a)]);}
+const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.205,p[1])));
+const geo=new THREE.TubeGeometry(curve,48,.038,5,false);
+const line=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.12,emissive:color,emissiveIntensity:.08}));
+parent.add(line);
 }
 
 function makeLabel(parent,text,x,z){
-const canvas=document.createElement("canvas");
-canvas.width=512;canvas.height=128;
+const canvas=document.createElement("canvas");canvas.width=512;canvas.height=144;
 const ctx=canvas.getContext("2d");
-ctx.fillStyle="rgba(20,29,23,.78)";
-ctx.beginPath();ctx.roundRect(8,8,496,112,22);ctx.fill();
-ctx.font="bold 44px Tahoma";ctx.textAlign="center";ctx.textBaseline="middle";
-ctx.fillStyle="#f5e1b4";ctx.fillText(text,256,64);
-const tex=new THREE.CanvasTexture(canvas);
-const m=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.53),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
-m.position.set(x,.8,z);m.rotation.x=-Math.PI/2;m.userData.label=true;
-parent.add(m);
+ctx.fillStyle="rgba(15,29,31,.88)";ctx.strokeStyle="rgba(231,195,119,.9)";ctx.lineWidth=7;
+ctx.beginPath();ctx.roundRect(8,8,496,128,24);ctx.fill();ctx.stroke();
+ctx.font="bold 43px Tahoma";ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillStyle="#fff0c9";ctx.fillText(text,256,72);
+const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+const m=new THREE.Mesh(new THREE.PlaneGeometry(2.25,.63),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+m.position.set(x,.92,z);m.rotation.x=-Math.PI/2;m.userData.label=true;parent.add(m);
 }
 
 function makeWorld(){
@@ -327,8 +328,8 @@ clear(worldGroup);tiles=[];
 addGround();
 
 const colors={
-plain:"#b3a078",desert:"#c4a06c",forest:"#668052",
-mountain:"#77786d",wetland:"#81936c",coast:"#b5a77d"
+plain:"#b9a879",desert:"#c9a16a",forest:"#59764d",
+mountain:"#777a78",wetland:"#718c70",coast:"#c2b58a"
 };
 
 for(let i=0;i<regions.length;i++){
@@ -349,9 +350,14 @@ if([2,3,10,11,12,13,16,17,21,23,27,32,33,34,35,38,41,42,43,44].includes(i))type=
 if([45,46,47].includes(i))type="coast";
 terrain[i]=type;
 
-const tile=new THREE.Mesh(new THREE.CylinderGeometry(1.49,1.49,.28,6),material(colors[type]));
+const tile=new THREE.Mesh(new THREE.CylinderGeometry(1.49,1.43,.34,6),new THREE.MeshStandardMaterial({color:colors[type],roughness:.88,metalness:.015}));
 tile.rotation.y=Math.PI/6;tile.position.set(x,0,z);tile.receiveShadow=true;tile.castShadow=true;
 tile.userData.index=i;worldGroup.add(tile);tiles.push(tile);
+const ownerTint=ownColor(ownerOf(i));
+const overlay=new THREE.Mesh(new THREE.CylinderGeometry(1.455,1.455,.018,6),new THREE.MeshBasicMaterial({color:ownerTint,transparent:true,opacity:ownerOf(i)==="neutral"?.035:.16,depthWrite:false}));
+overlay.rotation.y=Math.PI/6;overlay.position.set(x,.181,z);overlay.userData.ownerOverlay=true;worldGroup.add(overlay);
+const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(1.49,1.43,.34,6)),new THREE.LineBasicMaterial({color:ownerOf(i)==="persia"?"#f2d18a":ownerOf(i)==="enemy"?"#d47768":"#d8cba8",transparent:true,opacity:.88}));
+edge.rotation.y=Math.PI/6;edge.position.set(x,0,z);worldGroup.add(edge);
 
 const own=ownerOf(i);
 const borderColor=own==="persia"?"#e1bd62":own==="enemy"?"#a4473b":own==="ally"?"#7196a6":"#b9b08d";
@@ -594,6 +600,10 @@ raycaster.setFromCamera(mouse,camera);
 const hits=raycaster.intersectObjects(tiles);
 if(hits.length){
 selected=hits[0].object.userData.index;
+if(selectionMarker)worldGroup.remove(selectionMarker);
+const p=regionPositions[selected];
+selectionMarker=new THREE.Mesh(new THREE.TorusGeometry(1.13,.075,8,6),new THREE.MeshBasicMaterial({color:"#fff0a6",transparent:true,opacity:.98}));
+selectionMarker.rotation.x=-Math.PI/2;selectionMarker.rotation.z=Math.PI/6;selectionMarker.position.set(p.x,.235,p.z);worldGroup.add(selectionMarker);
 updateSelected();
 }
 }
@@ -611,8 +621,8 @@ renderer.toneMappingExposure=1.1;
 stage.insertBefore(renderer.domElement,document.getElementById("panel"));
 
 scene=new THREE.Scene();
-scene.background=new THREE.Color("#a8b7ae");
-scene.fog=new THREE.Fog("#a8b7ae",55,125);
+scene.background=new THREE.Color("#173b4c");
+scene.fog=new THREE.Fog("#315b68",72,155);
 camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,260);
 target=new THREE.Vector3(0,0,0);
 raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
