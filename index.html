@@ -338,14 +338,14 @@ m.position.set(x,.92,z);m.rotation.x=-Math.PI/2;m.userData.label=true;parent.add
 
 
 let terrainMesh=null,terrainVisible=true;
-const ETOPO_URL="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv0?z%5B0%3A60%3A10799%5D%5B0%3A60%3A21599%5D";
+const ETOPO_URL="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv0?z%5B0%3A30%3A10799%5D%5B0%3A30%3A21599%5D";
 async function loadElevationGrid(){
  const cache=window.caches?await caches.open("pk-etopo2022-terrain-v1"):null;
  let response=cache?await cache.match(ETOPO_URL):null;
  if(!response){response=await fetch(ETOPO_URL,{mode:"cors",cache:"force-cache"});if(!response.ok)throw new Error("NOAA ETOPO HTTP "+response.status);if(cache)try{await cache.put(ETOPO_URL,response.clone())}catch(e){}}
  const csv=await response.text(),values=[];
  for(const line of csv.split(/\r?\n/)){if(!line||line[0]==="#")continue;const p=line.split(",");const v=Number(p[p.length-1]);if(Number.isFinite(v))values.push(v);}
- if(values.length!==64800)throw new Error("ETOPO grid size mismatch: "+values.length);
+ if(values.length!==259200)throw new Error("ETOPO grid size mismatch: "+values.length);
  return values;
 }
 function elevationColor(h){
@@ -354,9 +354,9 @@ function elevationColor(h){
  if(h < 3000)return [0.43,0.42,0.38];if(h < 4500)return [0.62,0.61,0.55];return [0.83,0.82,0.76];
 }
 function buildElevationLayer(values){
- const cols=360,rows=180,positions=new Float32Array(cols*rows*3),colors=new Float32Array(cols*rows*3),indices=[];
- for(let row=0;row<rows;row++){const lat=-89.9916667+row;for(let col=0;col<cols;col++){
-  const lon=-179.9916667+col,sourceCol=(col+180)%360,h=values[row*cols+sourceCol],k=row*cols+col,o=k*3,c=elevationColor(h);
+ const cols=720,rows=360,positions=new Float32Array(cols*rows*3),colors=new Float32Array(cols*rows*3),indices=[];
+ for(let row=0;row<rows;row++){const lat=-89.9916667+row*.5;for(let col=0;col<cols;col++){
+  const lon=-179.9916667+col*.5,sourceCol=(col+360)%720,h=values[row*cols+sourceCol],k=row*cols+col,o=k*3,c=elevationColor(h);
   positions[o]=(lon-45)*.55;positions[o+1]=Math.max(-2.6,Math.min(7.4,h/1200));positions[o+2]=-(lat-30)*.55;
   colors[o]=c[0];colors[o+1]=c[1];colors[o+2]=c[2];
  }}
