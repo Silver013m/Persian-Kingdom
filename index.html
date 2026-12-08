@@ -86,6 +86,7 @@ let engineReady=false,labelsVisible=true,clock,selectionMarker=null;
 let animationId=0;
 const animatedWaterMaterials=[];
 const animatedTroops=[];
+let battleLastTime=0,battleFinished=false,battleResultText="";
 let cityBuilt=false,battleBuilt=false;
 const regionPositions=[];
 const aiOwned=[];
@@ -849,7 +850,7 @@ function makeDiscShield(parent,x,y,z,color){
 }
 function makeTroop(parent,x,z,type,faction,scale=.82){
  const root=new THREE.Group();root.position.set(x,battleRelief(x,z)-.12,z);root.scale.setScalar(scale);parent.add(root);
- root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null};animatedTroops.push(root);
+ root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null,combatant:parent===battleGroup,hp:60,maxHp:60,attackCooldown:rand(0,.7,x*7+z*3)};animatedTroops.push(root);
  const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skin="#b9825c",leather="#69452e";
  if(type==="cavalry"){
   const horse=sphere(root,0,.78,-.08,.55,"#8b5a35");horse.scale.set(1.25,.68,.68);
@@ -923,7 +924,7 @@ function makeBattleTerrain(){
  battleGroup.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})));
 }
 function makeBattle(){
- clear(battleGroup);animatedTroops.length=0;makeBattleTerrain();
+ clear(battleGroup);animatedTroops.length=0;battleLastTime=0;battleFinished=false;battleResultText="";makeBattleTerrain();
  // Natural cover and a shallow stream through the central valley
  for(let i=0;i<8;i++){
   const x=-11+i*3.1,z=-8+Math.sin(i*1.7)*.8,h=battleRelief(x,z);
@@ -973,41 +974,69 @@ function makeBattle(){
 
 function updateBattleAnimations(time){
  if(activeScene!=="battle"||!animatedTroops.length)return;
+ const dt=battleLastTime?Math.min(.05,Math.max(0,time-battleLastTime)):0;
+ battleLastTime=time;
+ const fighters=animatedTroops.filter(t=>t.visible&&t.userData.combatant&&t.userData.hp>0);
+ if(!battleFinished){
+  for(const t of fighters){
+   const d=t.userData;
+   let target=null,best=Infinity;
+   for(const other of fighters){
+    if(other===t||other.userData.faction===d.faction)continue;
+    const dx=other.position.x-t.position.x,dz=other.position.z-t.position.z,dist=dx*dx+dz*dz;
+    if(dist<best){best=dist;target=other;}
+   }
+   if(!target)continue;
+   const td=target.userData,dist=Math.sqrt(best);
+   const range=d.type==="archer"?5.1:d.type==="takabara"?2.0:1.35;
+   const speed=d.type==="cavalry"?1.65:d.type==="takabara"?1.05:.72;
+   if(dist>range){
+    const step=Math.min(dist-range,speed*dt),dx=(target.position.x-t.position.x)/dist,dz=(target.position.z-t.position.z)/dist;
+    t.position.x+=dx*step;t.position.z+=dz*step;
+    t.position.y=battleRelief(t.position.x,t.position.z)-.12;
+    t.rotation.y=Math.atan2(dx,dz);
+   }else{
+    d.attackCooldown-=dt;
+    if(d.attackCooldown<=0){
+     const damage=d.type==="cavalry"?15:d.type==="immortal"?12:d.type==="archer"?10:d.type==="takabara"?9:8;
+     td.hp=Math.max(0,td.hp-damage);
+     d.attackCooldown=d.type==="archer"?1.45:d.type==="cavalry"?1.05:1.2;
+     t.rotation.z=-.12;
+     if(td.hp===0){target.visible=false;target.userData.combatant=false;}
+    }
+   }
+  }
+  const persia=fighters.filter(t=>t.visible&&t.userData.faction==="persia").length;
+  const enemy=fighters.filter(t=>t.visible&&t.userData.faction==="enemy").length;
+  if(persia===0||enemy===0){
+   battleFinished=true;
+   battleResultText=persia===enemy?"نبرد بدون برنده پایان یافت":persia>0?"پیروزی ارتش پارس":"پیروزی ارتش دشمن";
+   const info=document.getElementById("info");
+   if(info)info.textContent="پایان نبرد · "+battleResultText+" · پارس: "+persia+" · دشمن: "+enemy;
+  }
+ }
  for(let i=0;i<animatedTroops.length;i++){
-  const t=animatedTroops[i],d=t.userData,phase=time*1.35+d.phase;
-  const wave=(Math.sin(phase)+1)*.5;
-  const advance=Math.max(0,Math.sin(phase*.42));
-  const direction=d.faction==="persia"?1:-1;
-  const step=d.type==="cavalry"?.78:.19;
-  const moveX=d.homeX+direction*advance*step;
-  const bob=d.type==="cavalry"?Math.abs(Math.sin(phase*1.7))*.06:Math.sin(phase*1.2)*.018;
-  t.position.set(moveX,battleRelief(moveX,d.homeZ)-.12+bob,d.homeZ);
-  t.rotation.set(0,0,0);
+  const t=animatedTroops[i],d=t.userData;
+  if(!t.visible||!d.combatant)continue;
+  const phase=time*1.35+d.phase;
   if(d.type==="archer"){
    const draw=Math.max(0,Math.sin(phase*1.65));
-   t.rotation.z=-.035+draw*.11;
    if(d.bowRig){d.bowRig.rotation.z=-.08+draw*.2;d.bowRig.rotation.y=Math.sin(phase*.8)*.025;}
   }else if(d.type==="sparabara"){
    const brace=Math.max(0,Math.sin(phase*1.1));
-   t.rotation.z=.025+brace*.055;
    if(d.weapon)d.weapon.rotation.z=-.08+Math.sin(phase*1.1)*.22;
    if(d.shield)d.shield.rotation.x=Math.PI/2+brace*.08;
   }else if(d.type==="immortal"){
    const guard=Math.max(0,Math.sin(phase*.72));
-   t.rotation.z=-.018+guard*.045;
    if(d.shield)d.shield.rotation.x=Math.PI/2-guard*.13;
    if(d.weapon)d.weapon.rotation.z=-.035+Math.sin(phase*.72)*.08;
   }else if(d.type==="takabara"){
    const throwPhase=Math.sin(phase*1.8);
-   t.rotation.z=throwPhase>.35?-.13:Math.max(0,throwPhase)*.035;
    if(d.weapon)d.weapon.rotation.z=-.18+Math.max(0,throwPhase)*.48;
    if(d.shield)d.shield.rotation.x=Math.PI/2+Math.max(0,throwPhase)*.06;
   }else if(d.type==="cavalry"){
-   const charge=Math.max(0,Math.sin(phase*.62));
-   t.position.x=d.homeX+direction*(advance*.35+charge*.55);
-   t.position.y=battleRelief(t.position.x,d.homeZ)-.12+Math.abs(Math.sin(phase*1.7))*.06;
-   t.rotation.z=Math.sin(phase*1.7)*.035;
-   if(d.weapon)d.weapon.rotation.z=-.08+charge*.16;
+   t.position.y=battleRelief(t.position.x,t.position.z)-.12+Math.abs(Math.sin(phase*1.7))*.045;
+   if(d.weapon)d.weapon.rotation.z=-.08+Math.max(0,Math.sin(phase*.62))*.16;
   }
  }
 }
