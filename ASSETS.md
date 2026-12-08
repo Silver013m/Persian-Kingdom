@@ -55,8 +55,8 @@ The game uses the repository's local legacy GLTFLoader (Three.js r147 loader API
 Gobkit's public asset catalogue identifies the selected models as CC0 1.0 (public domain dedication), free for commercial and personal use without required attribution. Source catalogue: https://gobkit.com/api/free
 
 
-## Current troop-completion status (1.8.4 workstream)
+## Current troop-completion status (1.8.5 workstream)
 
-The current procedural equipment pass has been expanded to distinguish archers from melee troops, elite armour from lighter tunics, wicker-shield formations from sword-and-shield troops, and Persian bronze/red details from opposing iron/blue-grey details. The current base humanoid GLBs remain stylized rigged models; procedural faces now vary across six skin tones and face detail is distance-culled, but this is an interim integration stage, not the final photoreal character set.
+The current procedural equipment pass has been expanded to distinguish archers from melee troops, elite armour from lighter tunics, wicker-shield formations from sword-and-shield troops, and Persian bronze/red details from opposing iron/blue-grey details. The current base humanoid GLBs remain stylized rigged models; procedural faces now use layered 3D geometry for the head, jaw, cheeks, ears, eyes, eyelids, brows, nose, lips, moustache, beard and age marks. Skin, hair and beard variants are assigned per troop, and face detail is distance-culled. This is a substantial upgrade from the previous flat facial card, but it is still procedural rather than scanned photoreal head art and awaits close-up runtime review.
 
 See [TROOP_COMPLETION.md](TROOP_COMPLETION.md) for the parallel workstreams, acceptance criteria and APK release gate.
