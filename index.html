@@ -329,9 +329,9 @@ mountain:"#77786d",wetland:"#81936c",coast:"#b5a77d"
 
 for(let i=0;i<regions.length;i++){
 let local=i,cols=[6,8,10,10,8,6],cx=-2,cz=0;
-if(i>=48&&i<72){local=i-48;cols=[4,6,8,6];cx=18;cz=-13;}
-else if(i>=72&&i<96){local=i-72;cols=[4,6,8,6];cx=-19;cz=14;}
-else if(i>=96){local=i-96;cols=[4,6,8,6];cx=18;cz=15;}
+if(i>=48&&i<72){local=i-48;cols=[4,6,8,6];cx=12;cz=-4;}
+else if(i>=72&&i<96){local=i-72;cols=[4,6,8,6];cx=-10;cz=9;}
+else if(i>=96){local=i-96;cols=[4,6,8,6];cx=12;cz=9;}
 let row=0;while(row<cols.length-1&&local>=cols[row]){local-=cols[row];row++;}
 const col=local;
 const x=cx+(col-(cols[row]-1)/2)*2.65+(row%2)*.55+rand(-.22,.22,i+31);
