@@ -13,8 +13,8 @@ checks = {
     "battle animation update": r"function\s+updateBattleAnimations\s*\(",
     "distance-based animation LOD": r"distanceSq>900\?\.12:distanceSq>400\?\.06:0",
     "per-unit skin tone variation": r"skinTones=\[",
-    "animated cavalry asset integration": r"function\\s+applyRealisticHorseModel\\s*\\(",
-    "horse animation mixer": r"function\\s+playHorseAnimation\\s*\\(",
+    "animated cavalry asset integration": r"function\s+applyRealisticHorseModel\s*\(",
+    "horse animation mixer": r"function\s+playHorseAnimation\s*\(",
 }
 for label, pattern in checks.items():
     if not re.search(pattern, html):
