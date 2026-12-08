@@ -1,19 +1,7 @@
 name: Build Persian Kingdom APK
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'three.min.js'
-      - 'gltf-loader.js'
-      - 'sw.js'
-      - 'manifest.webmanifest'
-      - 'icon.svg'
-      - 'data/**'
-      - 'scripts/**'
-      - 'android/**'
-      - '.github/workflows/build-apk.yml'
+  # APK builds are deliberately manual while troop art, equipment and animation are being completed.
   workflow_dispatch:
 
 permissions:
