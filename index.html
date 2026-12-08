@@ -1421,7 +1421,7 @@ function updateBattleAnimations(time){
    if(!target)continue;
    const td=target.userData,dist=Math.sqrt(best);
    const range=d.type==="archer"?5.1:d.type==="takabara"?2.0:1.35;
-   const speed=d.type==="cavalry"?1.65:d.type==="takabara"?1.05:.72;
+   const speed=d.type==="cavalry"?2.4:d.type==="takabara"?1.05:.72;
    if(dist>range){
     const step=Math.min(dist-range,speed*dt),dx=(target.position.x-t.position.x)/dist,dz=(target.position.z-t.position.z)/dist;
     t.position.x+=dx*step;t.position.z+=dz*step;
@@ -1535,7 +1535,7 @@ function updateBattleAnimations(time){
   }else if(d.type==="cavalry"){
    t.position.y=battleRelief(t.position.x,t.position.z)-.12+(d.realisticHorseApplied?0:Math.abs(Math.sin(phase*1.7))*.045);
    if(d.weapon)d.weapon.rotation.z=-.08+Math.max(0,Math.sin(phase*.62))*.16;
-   if(d.realisticHorseApplied)playHorseAnimation(t,d.isMoving?"Walk":"Idle",true);
+   if(d.realisticHorseApplied)playHorseAnimation(t,d.isMoving?"Run":"Idle",true);
    else{
     if(d.horseLegs)d.horseLegs.forEach((leg,i)=>{leg.rotation.x=d.isMoving?Math.sin(phase*2.7+i*Math.PI)*.48:Math.sin(phase*.7+i)*.025;});
     if(d.horseTail)d.horseTail.rotation.y=Math.sin(phase*.9)*.14;
