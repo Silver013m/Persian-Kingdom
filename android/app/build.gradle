@@ -10,8 +10,8 @@ android {
         applicationId 'org.persiankingdom.game'
         minSdk 23
         targetSdk 35
-        versionCode 7
-        versionName '1.6.0'
+        versionCode 8
+        versionName '1.7.0'
     }
 
     sourceSets {
@@ -31,6 +31,9 @@ def copyGameAssets = tasks.register('copyGameAssets', Copy) {
     }
     from("$buildDir/elevation-data") {
         include "data/elevation-grid.js"
+    }
+    from("$buildDir/model-data") {
+        include "models/*.glb"
     }
     into("$buildDir/generated/gameAssets")
 }
