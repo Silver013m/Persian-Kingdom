@@ -163,9 +163,12 @@ document.head.appendChild(s);
 let realisticGLTFLoader=null;
 const realisticTroopTemplates={};
 const REALISTIC_TROOP_ASSETS={
- persian:"https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e",
- archer:"https://cdn.mint.gg/owned-artifacts/bc7dabf5d5273aa4b305ed54fa9ca89d88e64e7422abc5f5b81c173da12d34cf",
- enemy:"https://cdn.mint.gg/owned-artifacts/d6315e8b016568a81e8b6f0dff0ab9ce4f4597b7eb7b04579d83f62fb4210fe5"
+ persian:"https://gobkit.com/freebies/human003/Footman.glb",
+ archer:"https://gobkit.com/freebies/human003/Archer.glb",
+ heavy:"https://gobkit.com/freebies/human003/HeavyWarrior.glb",
+ enemy:"https://gobkit.com/freebies/human006/OrcLegionary.glb",
+ enemyArcher:"https://gobkit.com/freebies/human006/OrcLegionArcher.glb",
+ enemyHeavy:"https://gobkit.com/freebies/human006/OrcShieldBearer.glb"
 };
 function loadGLTFSupport(done){
  if(THREE.GLTFLoader){realisticGLTFLoader=new THREE.GLTFLoader();done();return;}
@@ -178,15 +181,47 @@ function loadGLTFSupport(done){
 function troopAssetKey(root){
  const d=root.userData;
  if(d.type==="cavalry")return null;
- if(d.faction==="enemy")return "enemy";
+ if(d.faction==="enemy")return d.type==="archer"?"enemyArcher":(d.type==="immortal"||d.type==="sparabara"?"enemyHeavy":"enemy");
  if(d.type==="archer")return "archer";
+ if(d.type==="immortal")return "heavy";
  return "persian";
+}
+function cloneRiggedModel(source){
+ const cloned=source.clone(true),sourceLookup=new Map(),cloneLookup=new Map();
+ const pair=(a,b)=>{sourceLookup.set(b,a);cloneLookup.set(a,b);for(let i=0;i<a.children.length;i++)pair(a.children[i],b.children[i]);};
+ pair(source,cloned);
+ cloned.traverse(node=>{
+  if(!node.isSkinnedMesh)return;
+  const original=sourceLookup.get(node);
+  if(!original||!original.skeleton)return;
+  const skeleton=original.skeleton.clone();
+  skeleton.bones=original.skeleton.bones.map(bone=>cloneLookup.get(bone));
+  node.bind(skeleton,original.bindMatrix);
+ });
+ return cloned;
+}
+function playTroopAnimation(root,name,loop){
+ const d=root.userData,clips=d.realisticClips,mixer=d.animationMixer;
+ if(!clips||!mixer)return false;
+ const clip=clips.find(c=>c.name.toLowerCase()===name.toLowerCase());
+ if(!clip)return false;
+ if(d.currentAnimation===clip.name&&d.currentAction)return true;
+ const action=mixer.clipAction(clip);
+ action.reset();
+ action.enabled=true;
+ action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);
+ action.clampWhenFinished=!loop;
+ action.fadeIn(.12).play();
+ if(d.currentAction&&d.currentAction!==action)d.currentAction.fadeOut(.12);
+ d.currentAction=action;
+ d.currentAnimation=clip.name;
+ return true;
 }
 function applyRealisticTroopModel(root){
  if(!realisticGLTFLoader||!root||root.userData.realisticModelApplied)return;
  const key=troopAssetKey(root),template=key&&realisticTroopTemplates[key];
  if(!template)return;
- const model=template.clone(true);
+ const model=cloneRiggedModel(template.scene);
  const bounds=new THREE.Box3().setFromObject(model),size=new THREE.Vector3();
  bounds.getSize(size);
  if(!Number.isFinite(size.y)||size.y<=0)return;
@@ -198,17 +233,22 @@ function applyRealisticTroopModel(root){
  root.add(model);
  root.userData.realisticModelApplied=true;
  root.userData.realisticModelKey=key;
+ root.userData.realisticClips=template.animations||[];
+ root.userData.animationMixer=new THREE.AnimationMixer(model);
+ playTroopAnimation(root,"Idle",true);
 }
 function loadRealisticTroopModels(){
  if(!realisticGLTFLoader)return;
  const keys=Object.keys(REALISTIC_TROOP_ASSETS);
  keys.forEach(key=>{
-  realisticGLTFLoader.load(REALISTIC_TROOP_ASSETS[key],gltf=>{
-   realisticTroopTemplates[key]=gltf.scene;
+  const remote=REALISTIC_TROOP_ASSETS[key],local="./models/"+key+".glb";
+  realisticGLTFLoader.load(local,gltf=>finish(gltf),undefined,()=>realisticGLTFLoader.load(remote,finish,undefined,error=>console.warn("Rigged troop load failed:",key,error)));
+  function finish(gltf){
+   realisticTroopTemplates[key]=gltf;
    animatedTroops.forEach(applyRealisticTroopModel);
    const info=document.getElementById("info");
-   if(info&&activeScene==="battle")info.textContent="مدل‌های واقع‌گرای جنگجویان بارگذاری شدند · "+(Object.keys(realisticTroopTemplates).length)+"/3";
-  },undefined,error=>console.warn("Troop model load failed:",key,error));
+   if(info&&activeScene==="battle")info.textContent="انیمیشن‌های اسکلتی نیروها بارگذاری شدند · "+Object.keys(realisticTroopTemplates).length+"/"+keys.length;
+  }
  });
 }
 function registerTroopVisuals(root){
