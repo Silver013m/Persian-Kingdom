@@ -34,7 +34,7 @@ if 'models.vinish.dev/animals/horse.glb' not in html or 'models.vinish.dev' not 
     raise SystemExit("FAIL: animated horse must be available to the PWA loader and cache")
 print("PASS: faction, troop roles and animated cavalry asset are represented")
 sw = Path("sw.js").read_text(encoding="utf-8")
-if "persian-kingdom-v33" not in sw:
+if "persian-kingdom-v34" not in sw:
     raise SystemExit("FAIL: service-worker cache version was not bumped")
 if 'k!=="pk-etopo2022-terrain-v1"' not in sw:
     raise SystemExit("FAIL: service-worker activation must preserve the offline elevation cache")
