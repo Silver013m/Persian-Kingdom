@@ -170,7 +170,7 @@ const REALISTIC_TROOP_ASSETS={
 function loadGLTFSupport(done){
  if(THREE.GLTFLoader){realisticGLTFLoader=new THREE.GLTFLoader();done();return;}
  const script=document.createElement("script");
- script.src="https://cdn.jsdelivr.net/npm/three@0.150.1/examples/js/loaders/GLTFLoader.js";
+ script.src="./gltf-loader.js";
  script.onload=()=>{if(THREE.GLTFLoader)realisticGLTFLoader=new THREE.GLTFLoader();done();};
  script.onerror=()=>{console.warn("GLTFLoader unavailable; using built-in troops");done();};
  document.head.appendChild(script);
