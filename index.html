@@ -22,6 +22,9 @@ button:active{background:#a17b3d}
 #loading,#error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:#111b16;color:#f5d994;z-index:5;line-height:2}
 #error{display:none;color:#ffd0b9;white-space:pre-wrap}
 #hint{position:absolute;top:8px;left:8px;background:#142018df;padding:8px;border-radius:7px;font-size:10px;z-index:2;pointer-events:none}
+#zoomControls{position:absolute;top:50%;right:10px;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:7px}
+#zoomControls button{width:42px;height:42px;padding:0;font-size:22px;font-weight:bold;background:#142018ef;border-color:#d0ad63;box-shadow:0 2px 8px #0007}
+#zoomControls button:active{background:#a17b3d}
 #panel{position:absolute;bottom:9px;right:9px;left:9px;background:#142018ed;border:1px solid #9b804b;border-radius:10px;padding:9px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:11px;pointer-events:none}
 #panel button{pointer-events:auto;padding:8px}
 #info{line-height:1.9;max-width:42%}
@@ -53,6 +56,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 <div id="loading">در حال ساخت جهان سه‌بعدی پرجزئیات...<br>لطفاً چند لحظه صبر کن</div>
 <div id="error"></div>
 <div id="hint">کشیدن انگشت: چرخش دوربین<br>دو انگشت: بزرگ‌نمایی<br>لمس منطقه: انتخاب قلمرو</div>
+<div id="zoomControls" aria-label="کنترل بزرگ‌نمایی"><button type="button" onclick="zoomIn()" aria-label="بزرگ‌نمایی">+</button><button type="button" onclick="zoomOut()" aria-label="کوچک‌نمایی">−</button></div>
 <div id="panel">
 <div id="info">جهان باستان<br>یک منطقه را انتخاب کن</div>
 <div>
@@ -75,6 +79,8 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 let THREE,renderer,scene,camera,worldGroup,cityGroup,battleGroup;
 let activeScene="world",selected=-1,regionMeshes=[],raycaster,mouse,target;
 let yaw=.7,pitch=.88,distance=68,drag=false,lastX=0,lastY=0;
+const activePointers=new Map();
+let pinchDistance=0,downX=0,downY=0,pointerMoved=false;
 let engineReady=false,labelsVisible=true,clock,selectionMarker=null;
 let animationId=0;
 const animatedWaterMaterials=[];
@@ -94,8 +100,26 @@ const regions=window.PK_ADMIN_MAP.features.map(f=>f.properties.name_fa||f.proper
 const enemyCodes=new Set(["IRQ","TUR","SAU","SYR"]);
 const owners=window.PK_ADMIN_MAP.features.map(f=>enemyCodes.has(f.properties.code)?"enemy":"neutral");
 
+let elevationGrid=null;
 const terrain=[];
 while(owners.length<regions.length)owners.push("neutral");
+function regionElevation(index){
+ if(!elevationGrid||index<0||!window.PK_ADMIN_MAP.features[index])return null;
+ const label=window.PK_ADMIN_MAP.features[index].properties.label;
+ if(!label||label.length<2)return null;
+ const lon=((label[0]%360)+360)%360,lat=Math.max(-89.75,Math.min(89.75,label[1]));
+ const col=Math.max(0,Math.min(719,Math.round(lon*2)));
+ const row=Math.max(0,Math.min(359,Math.round((lat+90)*2)));
+ return elevationGrid[row*720+col];
+}
+function terrainProfile(index){
+ const h=regionElevation(index);
+ if(h===null||!Number.isFinite(h))return {name:"نامشخص",defense:1,elevation:null};
+ if(h>=1800)return {name:"کوهستانی",defense:1.38,elevation:Math.round(h)};
+ if(h>=900)return {name:"ارتفاعات",defense:1.25,elevation:Math.round(h)};
+ if(h>=300)return {name:"تپه‌ماهوری",defense:1.12,elevation:Math.round(h)};
+ return {name:"دشت و جلگه",defense:1,elevation:Math.round(h)};
+}
 function ownerOf(i){return state.owned.includes(i)?"persia":aiOwned.includes(i)?"enemy":owners[i]||"neutral";}
 function isAdjacent(a,b){if(a<0||b<0||a===b)return false;const f=window.PK_ADMIN_MAP.features[a];return !!(f&&f.properties.neighbors.includes(b));}
 function hasPersianNeighbor(i){return state.owned.some(j=>isAdjacent(i,j));}
@@ -576,6 +600,13 @@ target.z+distance*cp*Math.cos(yaw)
 camera.lookAt(target);
 }
 
+function zoomCamera(factor){
+ if(!Number.isFinite(factor)||factor<=0)return;
+ distance=Math.max(activeScene==="world"?10:6,Math.min(activeScene==="world"?180:55,distance*factor));
+ cameraSet();
+}
+function zoomIn(){zoomCamera(.78)}
+function zoomOut(){zoomCamera(1.28)}
 function resetCamera(){
 yaw=.7;pitch=.88;
 distance=activeScene==="world"?58:18;
@@ -604,7 +635,9 @@ if(selected<0)return;
 const owner=ownerOf(selected);
 const own=owner==="persia"?"قلمرو تو":owner==="enemy"?"قلمرو رقیب":"منطقه بی‌طرف";
 const code=window.PK_ADMIN_MAP.features[selected].properties.code;
-document.getElementById("info").innerHTML="<b>"+regions[selected]+"</b><br>"+own+" · "+code+(hasPersianNeighbor(selected)?" · هم‌مرز با قلمرو تو":"");
+const profile=terrainProfile(selected);
+const height=profile.elevation===null?"در انتظار داده":profile.elevation.toLocaleString("fa-IR")+" متر";
+document.getElementById("info").innerHTML="<b>"+regions[selected]+"</b><br>"+own+" · "+code+"<br>زمین: "+profile.name+" · ارتفاع: "+height+(hasPersianNeighbor(selected)?" · هم‌مرز با قلمرو تو":"");
 }
 
 function claimSelected(){
@@ -620,11 +653,13 @@ if(selected<0){alert("ابتدا یک منطقه را انتخاب کن");return
 if(!hasPersianNeighbor(selected)){alert("برای حمله باید منطقه هم‌مرز با قلمروت باشد.");return}
 if(ownerOf(selected)!=="enemy"){alert("این منطقه متعلق به دشمن نیست؛ برای مناطق بی‌طرف از تصرف استفاده کن.");return}
 if(state.army<70){alert("برای حمله حداقل ۷۰ سرباز لازم داری.");return}
-const defenders=90+Math.floor(rnd(selected+state.turn*19)*180);
+const baseDefenders=90+Math.floor(rnd(selected+state.turn*19)*180);
+const profile=terrainProfile(selected);
+const defenders=Math.round(baseDefenders*profile.defense);
 const power=state.army+Math.floor(rnd(state.turn+selected*3)*100);
 state.army=Math.max(0,state.army-Math.floor(defenders*.55));
-if(power>=defenders){const aiIndex=aiOwned.indexOf(selected);if(aiIndex>=0)aiOwned.splice(aiIndex,1);state.owned.push(selected);state.gold=Math.max(0,state.gold-40);alert("پیروزی! "+regions[selected]+" تصرف شد.");}
-else{alert("حمله ناموفق بود؛ نیروهای تو عقب‌نشینی کردند.");}
+if(power>=defenders){const aiIndex=aiOwned.indexOf(selected);if(aiIndex>=0)aiOwned.splice(aiIndex,1);state.owned.push(selected);state.gold=Math.max(0,state.gold-40);alert("پیروزی! "+regions[selected]+" تصرف شد. ضریب دفاع زمین: ×"+profile.defense.toFixed(2));}
+else{alert("حمله ناموفق بود؛ نیروهای تو عقب‌نشینی کردند.\nنوع زمین مدافع: "+profile.name+" · ضریب دفاع: ×"+profile.defense.toFixed(2));}
 makeWorld();ui();updateSelected();
 }
 function tradeResources(){
@@ -675,29 +710,44 @@ if(s){Object.assign(state,s);if(Array.isArray(s.aiOwned))aiOwned.push(...s.aiOwn
 
 function bindControls(){
 const el=renderer.domElement;
+const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 el.addEventListener("pointerdown",e=>{
-drag=true;lastX=e.clientX;lastY=e.clientY;
-el.setPointerCapture(e.pointerId);
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{el.setPointerCapture(e.pointerId)}catch(err){}
+ if(activePointers.size===1){
+  drag=true;lastX=e.clientX;lastY=e.clientY;downX=e.clientX;downY=e.clientY;pointerMoved=false;
+ }else if(activePointers.size===2){
+  drag=false;const pts=Array.from(activePointers.values());pinchDistance=pointDistance(pts[0],pts[1]);
+ }
 });
 el.addEventListener("pointermove",e=>{
-if(!drag)return;
-const dx=e.clientX-lastX,dy=e.clientY-lastY;
-lastX=e.clientX;lastY=e.clientY;
-yaw-=dx*.006;
-pitch=Math.max(.2,Math.min(1.48,pitch+dy*.006));
-cameraSet();
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(activePointers.size>=2){
+  const pts=Array.from(activePointers.values()).slice(0,2),next=pointDistance(pts[0],pts[1]);
+  if(pinchDistance>0&&next>0)zoomCamera(pinchDistance/next);
+  pinchDistance=next;drag=false;return;
+ }
+ if(!drag)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>7)pointerMoved=true;
+ lastX=e.clientX;lastY=e.clientY;
+ yaw-=dx*.006;
+ pitch=Math.max(.2,Math.min(1.48,pitch+dy*.006));
+ cameraSet();
 });
-el.addEventListener("pointerup",e=>{
-if(!drag)return;
-const dx=Math.abs(e.clientX-lastX),dy=Math.abs(e.clientY-lastY);
-drag=false;
-if(dx<5&&dy<5)pick(e);
-});
-el.addEventListener("pointercancel",()=>drag=false);
-el.addEventListener("wheel",e=>{
-distance=Math.max(8,Math.min(145,distance+e.deltaY*.035));
-cameraSet();
-},{passive:true});
+const finishPointer=e=>{
+ const shouldPick=activePointers.size===1&&!pointerMoved&&Math.abs(e.clientX-downX)<7&&Math.abs(e.clientY-downY)<7;
+ activePointers.delete(e.pointerId);
+ if(activePointers.size===1){
+  const remaining=Array.from(activePointers.values())[0];
+  lastX=remaining.x;lastY=remaining.y;downX=remaining.x;downY=remaining.y;pointerMoved=true;drag=true;
+ }else{drag=false;pinchDistance=0;}
+ if(shouldPick)pick(e);
+};
+el.addEventListener("pointerup",finishPointer);
+el.addEventListener("pointercancel",e=>{activePointers.delete(e.pointerId);drag=false;pinchDistance=0;});
+el.addEventListener("wheel",e=>{e.preventDefault();zoomCamera(Math.exp(e.deltaY*.0012));},{passive:false});
 }
 
 function pick(e){
@@ -737,7 +787,7 @@ clock=new THREE.Clock();
 addLights();
 worldGroup=group(scene);cityGroup=group(scene);battleGroup=group(scene);
 makeWorld()
-loadElevationGrid().then(values=>{buildElevationLayer(values);const s=document.getElementById("terrainStatus");if(s)s.textContent="عوارض واقعی فعال · ۰٫۵ درجه";}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
+loadElevationGrid().then(values=>{elevationGrid=values;buildElevationLayer(values);const s=document.getElementById("terrainStatus");if(s)s.textContent="عوارض واقعی فعال · ۰٫۵ درجه";if(selected>=0)updateSelected();}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
 cityGroup.visible=false;battleGroup.visible=false;
 cameraSet();bindControls();
 
@@ -761,6 +811,8 @@ render();
 
 window.showScene=showScene;
 window.resetCamera=resetCamera;
+window.zoomIn=zoomIn;
+window.zoomOut=zoomOut;
 window.claimSelected=claimSelected;
 window.attackSelected=attackSelected;
 window.negotiate=negotiate;
