@@ -27,6 +27,7 @@ def copyGameAssets = tasks.register('copyGameAssets', Copy) {
         include 'manifest.webmanifest'
         include 'icon.svg'
         include 'data/world-map.js'
+        include 'data/admin-regions.js'
     }
     into("$buildDir/generated/gameAssets")
 }
