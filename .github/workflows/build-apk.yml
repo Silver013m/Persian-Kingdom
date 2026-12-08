@@ -36,6 +36,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Download and package NOAA ETOPO elevation grid
+        run: |
+          mkdir -p android/app/build/elevation-data/data
+          curl --fail --location --retry 3 --retry-delay 2 'https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv0?z%5B0%3A30%3A10799%5D%5B0%3A30%3A21599%5D' --output "$RUNNER_TEMP/etopo-grid.csv"
+          python3 scripts/pack_elevation.py "$RUNNER_TEMP/etopo-grid.csv" android/app/build/elevation-data/data/elevation-grid.js
+
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
@@ -48,6 +54,7 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/three.min.js'
           unzip -l "$APK" | grep -q 'assets/data/world-map.js'
           unzip -l "$APK" | grep -q 'assets/data/admin-regions.js'
+          unzip -l "$APK" | grep -q 'assets/data/elevation-grid.js'
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
