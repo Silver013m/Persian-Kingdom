@@ -13,6 +13,8 @@ checks = {
     "battle animation update": r"function\s+updateBattleAnimations\s*\(",
     "distance-based animation LOD": r"distanceSq>900\?\.12:distanceSq>400\?\.06:0",
     "per-unit skin tone variation": r"skinTones=\[",
+    "faction insignia": r"function\s+addFactionMark\s*\(",
+    "face detail LOD": r"faceGroup\.visible=distanceSq<625",
     "animated cavalry asset integration": r"function\s+applyRealisticHorseModel\s*\(",
     "horse animation mixer": r"function\s+playHorseAnimation\s*\(",
 }
