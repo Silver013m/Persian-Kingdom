@@ -761,6 +761,36 @@ function makeCityDetails(){
  }
 }
 
+function makeCityMilitaryQuarter(){
+ // Military quarter: barracks, stables, archery yard and compact training ground
+ const sites=[[-8,7,"barracks"],[8,7,"stable"],[8,-8,"archery"],[-8,-8,"store"]];
+ for(let i=0;i<sites.length;i++){
+  const [x,z,kind]=sites[i],g=group(cityGroup);g.position.set(x,cityRelief(x,z),z);
+  meshBox(g,0,.62,0,2.25,1.15,1.65,kind==="stable"?"#ad956f":"#b9a17a");
+  meshBox(g,0,1.24,0,2.42,.16,1.82,"#765b3b");
+  meshBox(g,0,1.42,0,2.5,.18,1.95,kind==="archery"?"#8b4937":"#9b7950");
+  for(const dx of [-.78,.78])cylinder(g,dx,.55,.95,.07,.08,1.05,"#765332",6);
+  meshBox(g,0,.48,.84,.62,.82,.08,"#60442e");
+  if(kind==="stable"){
+   for(let h=-1;h<=1;h++)meshBox(g,h*.55,.36,-.25,.06,.65,1.05,"#765332");
+   for(let h=-1;h<=1;h++)sphere(g,h*.55,.55,-.48,.19,"#8a5a35");
+  }else if(kind==="archery"){
+   for(let h=0;h<3;h++){cylinder(g,-.62+h*.62,.58,-1.15,.22,.22,.08,"#d7c18d",12);sphere(g,-.62+h*.62,.58,-1.2,.055,"#9b4937");}
+  }else if(kind==="barracks"){
+   for(let h=0;h<3;h++)meshBox(g,-.7+h*.7,.35,-.18,.12,.7,.12,"#c6a85b");
+  }else{
+   for(let h=0;h<4;h++)meshBox(g,-.72+h*.48,.32,-.2,.32,.5,.32,"#9b8058");
+  }
+ }
+ // Small settlement outside the eastern approach
+ for(let i=0;i<5;i++){
+  const x=13.5+(i%2)*.8,z=-5.5+i*2.35;
+  const hamlet=makeSettlement(cityGroup,x,z,.48,false);
+  hamlet.rotation.y=rand(-.2,.2,i+41);
+  if(i%2===0){const field=group(cityGroup);field.position.set(x+1.05,cityRelief(x+1.05,z),z);makeFarm(field,0,0,.62);}
+ }
+}
+
 function makeCity(){
  clear(cityGroup);
  makeCityTerrain();
@@ -797,6 +827,7 @@ function makeCity(){
  }
  for(const p of [[-9,8],[9,8],[-9,-8],[9,-8]])makeWatchtower(cityGroup,p[0],p[1]);
  makeCityDetails();
+ makeCityMilitaryQuarter();
  makeCityOutskirts();
  // Decorative irrigation channels
  for(let z=-8;z<=8;z+=8){
@@ -866,18 +897,74 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
  meshBox(root,0,.68,.17,.42,.05,.03,"#c5a15b");
  return root;
 }
-function makeBattle(){
- clear(battleGroup);animatedTroops.length=0;
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(25,21),material("#9c895e"));
- floor.rotation.x=-Math.PI/2;floor.position.y=-.12;battleGroup.add(floor);
- for(let i=0;i<10;i++)makeMountain(battleGroup,-11+i*2.4,-8,.65,i);
- const types=["sparabara","archer","immortal","takabara","cavalry"],rows=[-5,-2.5,0,2.5,5];
- for(let r=0;r<types.length;r++)for(let c=0;c<2;c++){
-  makeTroop(battleGroup,-6.8+c*1.35,rows[r],types[r],"persia",.82);
-  makeTroop(battleGroup,4.2+c*1.35,rows[r],types[r],"enemy",.82);
+function battleRelief(x,z){
+ const ridge=Math.sin(x*.31+z*.17)*Math.cos(z*.27-x*.11);
+ const folds=Math.sin(x*.82-z*.46)*Math.cos(z*.71+x*.24);
+ const valley=-.22*Math.exp(-Math.pow((z-1.1)/1.8,2));
+ return ridge*.32+folds*.12+valley;
+}
+function makeBattleTerrain(){
+ const nx=36,nz=30,w=25,d=21,positions=[],colors=[],indices=[];
+ for(let iz=0;iz<=nz;iz++)for(let ix=0;ix<=nx;ix++){
+  const x=-w/2+w*ix/nx,z=-d/2+d*iz/nz,h=battleRelief(x,z);
+  positions.push(x,h-.12,z);
+  const shade=.92+Math.sin(x*.6+z*.4)*.045;
+  colors.push(.55*shade,.47*shade,.34*shade);
  }
- meshBox(battleGroup,-7.3,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,-7,2.65,0,.62,.42,.035,"#a83c2d");
- meshBox(battleGroup,7.3,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,7,2.65,0,.62,.42,.035,"#31547c");
+ for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){
+  const a=z*(nx+1)+x,b=a+1,c=a+nx+1,d0=c+1;
+  indices.push(a,c,b,b,c,d0);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ battleGroup.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})));
+}
+function makeBattle(){
+ clear(battleGroup);animatedTroops.length=0;makeBattleTerrain();
+ // Natural cover and a shallow stream through the central valley
+ for(let i=0;i<8;i++){
+  const x=-11+i*3.1,z=-8+Math.sin(i*1.7)*.8,h=battleRelief(x,z);
+  const ridge=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),material(i%3?"#777462":"#8b8064"));
+  ridge.scale.set(1.05,.34,.72);ridge.position.set(x,h+.02,z);battleGroup.add(ridge);
+  if(i%2===0)makeRocks(battleGroup,x+.6,z+.5,.8);
+ }
+ const streamPts=[[-12,1.5],[-8,.9],[-4,.4],[0,.2],[4,-.25],[8,-.7],[12,-1.2]];
+ const streamCurve=new THREE.CatmullRomCurve3(streamPts.map(p=>new THREE.Vector3(p[0],battleRelief(p[0],p[1])+.025,p[1])));
+ battleGroup.add(new THREE.Mesh(new THREE.TubeGeometry(streamCurve,90,.16,7,false),new THREE.MeshStandardMaterial({color:"#478da0",roughness:.2})));
+ // Timber bridge and defensive earthworks
+ const bridge=group(battleGroup);bridge.position.set(0,.12,.25);
+ meshBox(bridge,0,.08,0,3.2,.16,.82,"#80613e");
+ for(let x=-1.35;x<=1.36;x+=.45)meshBox(bridge,x,.19,0,.08,.08,.88,"#b49462");
+ for(const x of [-9,9])for(let z=-7;z<=7;z+=2.8){
+  const mound=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),material("#897653"));
+  mound.scale.set(.9,.25,1.35);mound.position.set(x,battleRelief(x,z),z);battleGroup.add(mound);
+ }
+ // Enemy palisade and gate
+ for(let z=-8;z<=8;z+=.75)cone(battleGroup,8.7,battleRelief(8.7,z)+.75,z,.16,1.5,"#765332",5);
+ meshBox(battleGroup,8.7,1.05,0,.28,1.9,3.1,"#80613e");
+ meshBox(battleGroup,8.7,2.08,0,.5,.18,3.35,"#b79a68");
+ for(const z of [-6.2,6.2]){
+  const tower=group(battleGroup);tower.position.set(8.5,battleRelief(8.5,z),z);
+  meshBox(tower,0,1.25,0,1.35,2.5,1.35,"#9c895e");
+  meshBox(tower,0,2.58,0,1.6,.2,1.6,"#765332");
+  for(let k=0;k<2;k++)makeTroop(tower,-.25+k*.5,0,"archer","enemy",.48);
+ }
+ // Siege ram with canopy and wheels
+ const ram=group(battleGroup);ram.position.set(-1.8,battleRelief(-1.8,0),0);
+ meshBox(ram,0,.62,0,2.3,.22,1.15,"#765332");
+ for(const x of [-.9,.9])for(const z of [-.42,.42])cylinder(ram,x,.3,z,.25,.25,.16,"#49352a",10).rotation.x=Math.PI/2;
+ for(const x of [-.8,.8])for(const z of [-.35,.35])meshBox(ram,x,1.15,z,.12,1.1,.12,"#8a6840");
+ meshBox(ram,0,1.72,0,2.1,.16,1.05,"#9b7950");
+ const types=["sparabara","archer","immortal","takabara","cavalry"],rows=[-5,-2.5,0,2.5,5];
+ for(let r=0;r<types.length;r++)for(let c=0;c<3;c++){
+  const z=rows[r]+(c-1)*.52;
+  makeTroop(battleGroup,-7.2+c*1.05,z,types[r],"persia",.76);
+  makeTroop(battleGroup,4.3+c*.92,z,types[r],"enemy",.76);
+ }
+ meshBox(battleGroup,-10.2,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,-10,2.65,0,.62,.42,.035,"#a83c2d");
+ meshBox(battleGroup,10.2,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,10,2.65,0,.62,.42,.035,"#31547c");
 }
 
 function updateBattleAnimations(time){
@@ -885,7 +972,10 @@ function updateBattleAnimations(time){
  for(let i=0;i<animatedTroops.length;i++){
   const t=animatedTroops[i],d=t.userData,phase=time*1.35+d.phase;
   const wave=(Math.sin(phase)+1)*.5;
-  t.position.set(d.homeX,d.type==="cavalry"?Math.abs(Math.sin(phase*1.7))*.045:Math.sin(phase*1.2)*.012,d.homeZ);
+  const advance=Math.max(0,Math.sin(phase*.42));
+  const direction=d.faction==="persia"?1:-1;
+  const step=d.type==="cavalry"?.78:.19;
+  t.position.set(d.homeX+direction*advance*step,d.type==="cavalry"?Math.abs(Math.sin(phase*1.7))*.06:Math.sin(phase*1.2)*.018,d.homeZ);
   t.rotation.set(0,0,0);
   if(d.type==="archer"){
    const draw=Math.max(0,Math.sin(phase*1.65));
@@ -908,8 +998,7 @@ function updateBattleAnimations(time){
    if(d.shield)d.shield.rotation.x=Math.PI/2+Math.max(0,throwPhase)*.06;
   }else if(d.type==="cavalry"){
    const charge=Math.max(0,Math.sin(phase*.62));
-   const direction=d.faction==="persia"?1:-1;
-   t.position.x=d.homeX+direction*charge*.48;
+   t.position.x=d.homeX+direction*(advance*.35+charge*.55);
    t.rotation.z=Math.sin(phase*1.7)*.035;
    if(d.weapon)d.weapon.rotation.z=-.08+charge*.16;
   }
