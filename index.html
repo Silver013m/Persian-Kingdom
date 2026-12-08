@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17251d">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Persian Kingdom Final Edition 1.8.4</title>
+<title>Persian Kingdom Final Edition 1.8.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111a16;color:#f2e5c3;font-family:Tahoma,Arial;overflow:hidden}
@@ -69,7 +69,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </div>
 </div>
 </div>
-<footer>Persian Kingdom Final Edition 1.8.4 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories · مدل اسب: vinish.dev (CC BY 4.0)</footer>
+<footer>Persian Kingdom Final Edition 1.8.5 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories · مدل اسب: vinish.dev (CC BY 4.0)</footer>
 
 <script src="./data/world-map.js"></script>
 <script src="./data/admin-regions.js"></script>
@@ -1167,79 +1167,101 @@ function makeDiscShield(parent,x,y,z,color){
  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.075,12),material(color));sh.rotation.x=Math.PI/2;sh.position.set(x,y,z);parent.add(sh);
  sphere(parent,x,y,z+.05,.075,"#d4b568");return sh;
 }
-function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
+function addFaceTube(parent,points,radius,color){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,14,radius,7,false),new THREE.MeshStandardMaterial({color,roughness:.86}));
+ mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function addThreeDimensionalFaceDetails(parent,cx,cy,cz,skinTone,variant,beard){
  const hair=["#211915","#38271f","#4a3023","#171717","#30251f","#5a3929"][variant%6];
  const beardTone=["#211915","#493126","#65432e","#29201c","#352820","#70472f"][variant%6];
- const faceGroup=new THREE.Group();faceGroup.userData.keepWhenRealistic=true;
- const light=variant%3===0?"#d39b72":variant%3===1?"#bd8059":"#a96e4e";
- const shadow=variant%3===0?"#89553e":variant%3===1?"#78452f":"#70432f";
- // Layered head silhouette, cheekbones and ears make faces readable at close zoom.
+ const skinLight=["#d9a27e","#cc916d","#bd805f","#d19a73","#b77b59","#e0ad85"][variant%6];
+ const skinShadow=["#87543e","#75442f","#6e3f2d","#805039","#673b2a","#8d5b40"][variant%6];
+ const standard=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
+ const ellipsoid=(x,y,z,rx,ry,rz,color,segments=18)=>{
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,segments,Math.max(10,Math.floor(segments*.72))),standard(color));
+  mesh.position.set(x,y,z);mesh.scale.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ };
+ // Anatomical head volume: broad temples, narrower jaw and a defined chin.
+ const skull=ellipsoid(cx,cy,cz,.151,.181,.137,skinTone,24);
+ skull.scale.set(.151,.181,.137);
+ ellipsoid(cx,cy-.085,cz+.012,.119,.092,.128,skinTone,20);
+ ellipsoid(cx,cy-.145,cz+.025,.074,.047,.096,skinLight,18);
  for(const side of [-1,1]){
-  const ear=sphere(faceGroup,cx+side*.151,cy-.005,cz+.012,.052,skinTone);ear.scale.set(.72,1.08,.72);
-  const sideburn=sphere(faceGroup,cx+side*.125,cy+.075,cz+.105,.052,hair);sideburn.scale.set(.55,1.25,.42);
-  const cheek=sphere(faceGroup,cx+side*.083,cy-.055,cz+.118,.072,light);cheek.scale.set(.9,.62,.34);
+  ellipsoid(cx+side*.151,cy-.006,cz+.006,.037,.057,.035,skinTone,16);
+  ellipsoid(cx+side*.083,cy-.048,cz+.091,.064,.048,.045,skinLight,18);
+  ellipsoid(cx+side*.117,cy+.075,cz+.035,.028,.075,.035,hair,14);
  }
- const head=sphere(faceGroup,cx,cy,cz,.18,skinTone);head.scale.set(.91,1.12,.86);
- const hairCap=sphere(faceGroup,cx,cy+.112,cz-.012,.16,hair);hairCap.scale.set(1.02,.52,.9);
- // Individual hairline silhouette varies between close-cropped, swept and tied-back styles.
+ // Hair cap and individual silhouette variations.
+ const cap=ellipsoid(cx,cy+.105,cz-.012,.157,.088,.14,hair,22);
+ cap.rotation.z=variant%2?.07:-.035;
  if(variant%3===1){
-  const lock=sphere(faceGroup,cx-.105,cy+.075,cz-.005,.065,hair);lock.scale.set(.55,1.5,.7);lock.rotation.z=-.28;
+  const lock=ellipsoid(cx-.105,cy+.067,cz+.015,.035,.092,.045,hair,14);lock.rotation.z=-.34;
  }else if(variant%3===2){
-  const knot=sphere(faceGroup,cx,cy+.205,cz-.025,.052,hair);knot.scale.set(.8,1.15,.8);
+  ellipsoid(cx,cy+.187,cz-.025,.043,.052,.045,hair,14);
  }
- const canvas=document.createElement("canvas");canvas.width=256;canvas.height=320;
- const c=canvas.getContext("2d");
- c.clearRect(0,0,256,320);
- const grad=c.createLinearGradient(18,18,238,300);
- grad.addColorStop(0,light);grad.addColorStop(.48,skinTone);grad.addColorStop(1,shadow);
- c.fillStyle=grad;c.beginPath();c.ellipse(128,164,99,145,0,0,Math.PI*2);c.fill();
- // Soft cheek and jaw shading.
- const cheekShade=c.createRadialGradient(128,195,18,128,195,120);
- cheekShade.addColorStop(0,"#00000000");cheekShade.addColorStop(1,"#43291f55");
- c.fillStyle=cheekShade;c.fillRect(20,35,216,270);
- // Hairline and temples.
- c.fillStyle=hair;c.beginPath();c.moveTo(27,104);c.quadraticCurveTo(42,12,128,13);c.quadraticCurveTo(218,11,229,104);c.quadraticCurveTo(190,72,160,79);c.quadraticCurveTo(119,59,91,84);c.quadraticCurveTo(55,78,27,104);c.fill();
- // Forehead creases and brows.
- c.strokeStyle=shadow;c.lineWidth=3;c.lineCap="round";
- c.beginPath();c.moveTo(79,91);c.quadraticCurveTo(128,82,177,91);c.stroke();
- c.strokeStyle=hair;c.lineWidth=10;
- c.beginPath();c.moveTo(48,130);c.quadraticCurveTo(78,111,105,130);c.moveTo(151,130);c.quadraticCurveTo(179,111,208,130);c.stroke();
- // Eyes, eyelids, irises and catchlights.
- for(const x of [82,174]){
-  c.fillStyle="#3b241b";c.beginPath();c.ellipse(x,151,29,17,0,0,Math.PI*2);c.fill();
-  c.fillStyle="#f0ddc4";c.beginPath();c.ellipse(x,151,25,12,0,0,Math.PI*2);c.fill();
-  c.fillStyle=variant%2?"#60412d":"#49372b";c.beginPath();c.arc(x,152,9,0,Math.PI*2);c.fill();
-  c.fillStyle="#171412";c.beginPath();c.arc(x,152,5.2,0,Math.PI*2);c.fill();
-  c.fillStyle="#fff0d9";c.beginPath();c.arc(x-2,149,2.4,0,Math.PI*2);c.fill();
-  c.strokeStyle=shadow;c.lineWidth=2.5;c.beginPath();c.moveTo(x-25,153);c.quadraticCurveTo(x,174,x+25,153);c.stroke();
+ // Eye sockets, eyeballs, irises, pupils and upper/lower eyelids are real geometry.
+ for(const side of [-1,1]){
+  const ex=cx+side*.061,ey=cy+.028,ez=cz+.118;
+  ellipsoid(ex,ey,ez,.041,.027,.016,skinShadow,18);
+  ellipsoid(ex,ey,ez+.012,.029,.017,.011,"#e8d9c6",18);
+  ellipsoid(ex,ey,ez+.022,.0115,.012,.006,variant%2?"#60442e":"#49372b",16);
+  ellipsoid(ex,ey,ez+.028,.0058,.008,.004,"#171412",14);
+  ellipsoid(ex-.002,ey+.004,ez+.032,.0028,.0032,.002,"#fff0d9",10);
+  addFaceTube(parent,[[ex-.034,ey+.003,ez+.015],[ex-.018,ey+.018,ez+.02],[ex,ey+.021,ez+.021],[ex+.018,ey+.015,ez+.02],[ex+.034,ey+.002,ez+.015]],.004,skinShadow);
+  addFaceTube(parent,[[ex-.037,ey+.041,ez+.004],[ex-.018,ey+.052,ez+.012],[ex+.012,ey+.052,ez+.012],[ex+.037,ey+.04,ez+.004]],.009,hair);
+  // Subtle lower eyelid fold.
+  addFaceTube(parent,[[ex-.029,ey-.014,ez+.014],[ex,ey-.022,ez+.019],[ex+.029,ey-.014,ez+.014]],.0025,skinShadow);
  }
- // Nose bridge, tip and nostrils.
- c.strokeStyle=shadow;c.lineWidth=6;c.lineCap="round";
- c.beginPath();c.moveTo(128,151);c.lineTo(117,204);c.quadraticCurveTo(128,218,141,204);c.stroke();
- c.fillStyle="#6b402d";c.beginPath();c.ellipse(116,211,7,4,0,0,Math.PI*2);c.ellipse(140,211,7,4,0,0,Math.PI*2);c.fill();
- // Mouth and lips.
- c.fillStyle="#542b27";c.beginPath();c.moveTo(98,239);c.quadraticCurveTo(128,226,158,239);c.quadraticCurveTo(128,258,98,239);c.fill();
- c.strokeStyle="#d18a70";c.lineWidth=3;c.beginPath();c.moveTo(105,241);c.quadraticCurveTo(128,247,151,241);c.stroke();
- // Moustache and beard are deliberately varied across the ranks.
+ // Nose bridge, tip, alae and nostrils.
+ ellipsoid(cx,cy-.018,cz+.137,.021,.055,.025,skinLight,18);
+ ellipsoid(cx,cy-.061,cz+.157,.027,.021,.024,skinLight,18);
+ for(const side of [-1,1]){
+  ellipsoid(cx+side*.022,cy-.064,cz+.145,.014,.013,.016,skinTone,14);
+  ellipsoid(cx+side*.014,cy-.071,cz+.165,.005,.0035,.0035,skinShadow,10);
+ }
+ // Natural lips and philtrum.
+ addFaceTube(parent,[[cx-.031,cy-.105,cz+.143],[cx-.015,cy-.099,cz+.153],[cx,cy-.103,cz+.156],[cx+.015,cy-.099,cz+.153],[cx+.031,cy-.105,cz+.143]],.006,"#713d38");
+ addFaceTube(parent,[[cx-.027,cy-.111,cz+.145],[cx,cy-.119,cz+.154],[cx+.027,cy-.111,cz+.145]],.005,"#a7655a");
+ addFaceTube(parent,[[cx-.009,cy-.078,cz+.151],[cx,cy-.091,cz+.158],[cx+.009,cy-.078,cz+.151]],.0025,skinShadow);
+ // Beard is a beveled 3D jaw shell, not a flat painted decal.
  if(beard){
-  c.fillStyle=beardTone;c.beginPath();
-  if(variant%3===0){c.moveTo(72,226);c.quadraticCurveTo(93,211,126,230);c.quadraticCurveTo(159,211,184,226);c.quadraticCurveTo(176,251,128,246);c.quadraticCurveTo(81,251,72,226);}
-  else{c.moveTo(76,226);c.quadraticCurveTo(99,210,128,232);c.quadraticCurveTo(157,210,180,226);c.quadraticCurveTo(170,245,128,244);c.quadraticCurveTo(86,245,76,226);}
-  c.fill();
-  c.beginPath();c.moveTo(35,222);c.quadraticCurveTo(51,252,77,260);c.quadraticCurveTo(128,307,179,260);c.quadraticCurveTo(205,250,221,222);c.quadraticCurveTo(219,303,128,315);c.quadraticCurveTo(37,303,35,222);c.fill();
-  c.fillStyle=skinTone;c.fillRect(104,242,48,8);
-  c.strokeStyle="#987052";c.lineWidth=2;
-  for(let i=0;i<17;i++){const x=48+i*10;c.beginPath();c.moveTo(x,264+(i%3)*5);c.lineTo(x-4,294+(i%2)*5);c.stroke();}
- }else{
-  c.fillStyle=skinTone;c.beginPath();c.ellipse(128,270,53,35,0,0,Math.PI*2);c.fill();
+  const style=variant%4;
+  if(style!==3){
+   const shape=new THREE.Shape();
+   shape.moveTo(cx-.112,cy-.075);shape.quadraticCurveTo(cx-.108,cy-.16,cx-.055,cy-.194);
+   shape.quadraticCurveTo(cx,cy-.232,cx+.055,cy-.194);shape.quadraticCurveTo(cx+.108,cy-.16,cx+.112,cy-.075);
+   shape.quadraticCurveTo(cx+.065,cy-.112,cx,cy-.112);shape.quadraticCurveTo(cx-.065,cy-.112,cx-.112,cy-.075);
+   const beardMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.025,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.006,bevelThickness:.004}),standard(beardTone,.96));
+   beardMesh.position.z=cz+.119;beardMesh.castShadow=true;parent.add(beardMesh);
+   for(let i=0;i<13;i++){
+    const x=cx-.075+i*.0125;
+    addFaceTube(parent,[[x,cy-.142,cz+.149],[x-.003,cy-.169,cz+.151],[x+(i%2?.004:-.004),cy-.19,cz+.15]],.0018,variant%2?"#8b6246":"#6c4a34");
+   }
+  }
+  // Moustache sits above the lip and remains visible on top of the beard shell.
+  for(const side of [-1,1]){
+   const m=ellipsoid(cx+side*.023,cy-.094,cz+.16,.031,.013,.014,beardTone,16);m.rotation.z=side*.16;
+  }
+ }else if(variant%3===2){
+  ellipsoid(cx,cy-.137,cz+.14,.034,.038,.019,beardTone,16);
  }
- // Small scars, freckles and age lines provide visible individual variation.
- if(variant%4===2){c.strokeStyle="#744532";c.lineWidth=3;c.beginPath();c.moveTo(181,183);c.lineTo(196,194);c.stroke();}
- if(variant%4===3){c.fillStyle="#754832";for(const p of [[61,190],[73,197],[185,191],[196,198]]){c.beginPath();c.arc(p[0],p[1],2.2,0,Math.PI*2);c.fill();}}
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
- const face=new THREE.Mesh(new THREE.PlaneGeometry(.31,.38),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.025,side:THREE.DoubleSide,depthWrite:false}));
- face.position.set(cx,cy-.005,cz+.158);faceGroup.add(face);
- const nose=sphere(faceGroup,cx,cy-.045,cz+.188,.027,light);nose.scale.set(.72,1.45,.78);
+ // Forehead and eye-corner creases add age variation without a flat face card.
+ if(variant%3!==0){
+  addFaceTube(parent,[[cx-.075,cy+.092,cz+.112],[cx,cy+.098,cz+.119],[cx+.075,cy+.092,cz+.112]],.002,skinShadow);
+ }
+ if(variant%4===2){
+  addFaceTube(parent,[[cx+.083,cy-.018,cz+.126],[cx+.101,cy-.033,cz+.12],[cx+.11,cy-.05,cz+.108]],.0028,skinShadow);
+ }
+ if(variant%4===3){
+  for(const p of [[-.092,-.045],[.098,-.035],[-.078,-.061],[.087,-.066]]){
+   ellipsoid(cx+p[0],cy+p[1],cz+.135,.0035,.0035,.0025,skinShadow,8);
+  }
+ }
+}
+function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
+ const faceGroup=new THREE.Group();faceGroup.userData.keepWhenRealistic=true;
+ addThreeDimensionalFaceDetails(faceGroup,cx,cy,cz,skinTone,variant,beard);
  root.userData.faceGroup=faceGroup;
  root.add(faceGroup);
 }
