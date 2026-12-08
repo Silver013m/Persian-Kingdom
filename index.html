@@ -239,6 +239,37 @@ cylinder(parent,x-.38*s+i*.23*s,.13,z-.3*s+j*.2*s,.025,.025,.18*s,"#637a39",5);
 }
 }
 
+function makeDune(parent,x,z,s=1,seed=1){
+const dune=new THREE.Mesh(new THREE.SphereGeometry(1,14,9),new THREE.MeshStandardMaterial({color:seed%2?"#d4b47a":"#c29b63",roughness:1}));
+dune.scale.set(1.05*s,.22*s,.58*s);dune.position.set(x,.055*s,z);dune.rotation.y=rand(0,Math.PI,seed);parent.add(dune);
+const crest=new THREE.Mesh(new THREE.SphereGeometry(1,12,7),new THREE.MeshStandardMaterial({color:"#e1c48b",roughness:1}));
+crest.scale.set(.72*s,.075*s,.24*s);crest.position.set(x-.12*s,.18*s,z-.08*s);crest.rotation.y=dune.rotation.y;parent.add(crest);
+}
+function makePalm(parent,x,z,s=1){
+cylinder(parent,x,.48*s,z,.055*s,.09*s,.95*s,"#765332",7).rotation.z=-.12;
+for(let k=0;k<7;k++){
+const a=k*Math.PI*2/7;
+const leaf=cone(parent,x+Math.cos(a)*.34*s,.94*s,z+Math.sin(a)*.34*s,.16*s,.85*s,"#477344",5);
+leaf.rotation.z=Math.cos(a)*.85;leaf.rotation.x=Math.sin(a)*.65;
+}
+}
+function makeOasis(parent,x,z,s=1){
+const water=new THREE.Mesh(new THREE.CircleGeometry(.48*s,20),new THREE.MeshStandardMaterial({color:"#4c9eaa",roughness:.18,metalness:.15}));
+water.rotation.x=-Math.PI/2;water.position.set(x,.19,z);parent.add(water);
+for(let k=0;k<3;k++)makePalm(parent,x+rand(-.65,.65,k+x*4)*s,z+rand(-.55,.55,k+z*4)*s,.65*s);
+}
+function makeGrass(parent,x,z,s=1,seed=1){
+for(let k=0;k<4;k++){
+const blade=cone(parent,x+rand(-.18,.18,k+seed)*s,.12*s,z+rand(-.18,.18,k+seed+8)*s,.035*s,.24*s,k%2?"#71834a":"#899454",4);
+blade.rotation.z=rand(-.25,.25,k+seed+16);
+}
+}
+function makeSnowRidge(parent,x,z,s=1,seed=1){
+for(let k=0;k<3;k++){
+const dx=(k-1)*.48*s,dz=rand(-.18,.18,seed+k);
+makeMountain(parent,x+dx,z+dz,s*(k===1?1:.72),seed+k);
+}
+}
 function makeRocks(parent,x,z,s=1){
 for(let i=0;i<5;i++){
 const r=sphere(parent,x+rand(-.5,.5,i+z*4)*s,.09,z+rand(-.5,.5,i+x*3)*s,.11*s,"#777365");
@@ -365,21 +396,22 @@ makeBorder(worldGroup,x,z,borderColor);
 
 const detail=group(worldGroup);
 if(type==="mountain"){
-for(let n=0;n<5;n++){
-makeMountain(detail,x+rand(-.85,.85,i*17+n),z+rand(-.85,.85,i*23+n),rand(.35,.85,i*31+n),i*9+n);
+makeSnowRidge(detail,x,z,rand(.72,1.05,i+400),i+40);
+for(let n=0;n<4;n++){
+makeMountain(detail,x+rand(-.9,.9,i*17+n),z+rand(-.9,.9,i*23+n),rand(.32,.68,i*31+n),i*9+n);
 }
-for(let n=0;n<4;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+8),.7);
+for(let n=0;n<5;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+8),.7);
 }else if(type==="forest"){
-for(let n=0;n<15;n++){
-makeTree(detail,x+rand(-1.05,1.05,i*12+n),z+rand(-1.05,1.05,i*15+n),rand(.45,.85,i*20+n),n);
+for(let n=0;n<21;n++){
+makeTree(detail,x+rand(-1.12,1.12,i*12+n),z+rand(-1.12,1.12,i*15+n),rand(.42,.88,i*20+n),n+i);
 }
 }else if(type==="desert"){
-for(let n=0;n<8;n++){
-makeHill(detail,x+rand(-1,1,i*5+n),z+rand(-1,1,i*7+n),rand(.5,1.2,i+n),"#b99b6d");
-}
-for(let n=0;n<5;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+4),.8);
+for(let n=0;n<6;n++)makeDune(detail,x+rand(-.9,.9,i*5+n),z+rand(-.9,.9,i*7+n),rand(.55,1.05,i+n),i+n);
+for(let n=0;n<4;n++)makeRocks(detail,x+rand(-.8,.8,i+n),z+rand(-.8,.8,i+n+4),.8);
+if(i%3===0)makeOasis(detail,x+.1,z-.1,.85);
 }else{
 for(let n=0;n<5;n++)makeHill(detail,x+rand(-1,1,i*6+n),z+rand(-1,1,i*8+n),rand(.4,1,i*9+n),n%2?"#a79a70":"#9d986b");
+for(let n=0;n<7;n++)makeGrass(detail,x+rand(-.9,.9,i*14+n),z+rand(-.9,.9,i*18+n),rand(.6,1,i+n),i*30+n);
 if(i%3===0)makeFarm(detail,x,z,.8);
 if(i%4===0){
 makeTree(detail,x-.65,z+.5,.55,1);
@@ -389,6 +421,15 @@ makeTree(detail,x+.65,z-.5,.5,2);
 
 if([0,1,17,33,34,35,38].includes(i)){
 makeSettlement(worldGroup,x,z,i===35?1.5:1,i===35||i===0);
+if(i===35||i===0){
+const citadel=group(worldGroup);
+for(let k=0;k<8;k++){
+const a=k*Math.PI/4;
+const tx=x+Math.cos(a)*1.12,tz=z+Math.sin(a)*1.12;
+cylinder(citadel,tx,.56,tz,.14,.2,1.05,"#d9c49b",8);
+cone(citadel,tx,1.2,tz,.24,.35,"#a34d36",5);
+}
+}
 }
 if([5,12,20,28,31,42].includes(i))makeWatchtower(worldGroup,x+.75,z+.7);
 if(i%7===0)makeLabel(worldGroup,regions[i],x,z-1.05);
@@ -399,6 +440,11 @@ meshBox(worldGroup,x+.18,1.18,z,.42,.26,.055,"#9c332b");
 }
 }
 makeRiver(worldGroup);
+// شاخه‌های فرعی رودخانه و آبراهه‌های دره‌ای
+const tributaryA=new THREE.CatmullRomCurve3([[-8,-5],[-7,-1],[-5,2],[-4,5]].map(p=>new THREE.Vector3(p[0],.105,p[1])));
+worldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tributaryA,70,.105,6,false),new THREE.MeshStandardMaterial({color:"#5598aa",roughness:.22,metalness:.12})));
+const tributaryB=new THREE.CatmullRomCurve3([[3,2],[5,0],[7,-2],[9,-4]].map(p=>new THREE.Vector3(p[0],.105,p[1])));
+worldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tributaryB,70,.09,6,false),new THREE.MeshStandardMaterial({color:"#5598aa",roughness:.22,metalness:.12})));
 makeCoast(worldGroup);
 makeRoad(worldGroup,[[-9,-5],[-6,-3],[-3,-2],[0,0],[3,2],[6,4],[9,6]]);
 makeRoad(worldGroup,[[-8,4],[-5,2],[-2,1],[1,-1],[4,-3],[7,-5]],"#a68b60",.075);
