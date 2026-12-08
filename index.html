@@ -214,6 +214,7 @@ function resolveTroopClip(clips,name){
   run:["running","runforward","sprint"],
   attack:["melee","swordattack","weaponattack","strike"],
   hit:["hurt","damage","takehit"],
+  defend:["block","guard","shield","parry"],
   death:["die","fall","falldown"]
  };
  const candidates=[wanted,...(aliases[wanted]||[])];
@@ -1458,6 +1459,7 @@ function updateBattleAnimations(time){
      d.attackAnimUntil=time+.85;
      playTroopAnimation(t,"Attack",false);
      if(td.hp===0){td.dying=true;td.deathAt=time;td.combatant=false;td.deathAnimStarted=false;playTroopAnimation(target,"Death",false);}
+     else if(td.shield&&td.type!=="archer"){td.defendAnimUntil=time+.45;td.hitAnimUntil=0;playTroopAnimation(target,"Defend",false)||playTroopAnimation(target,"Hit",false);}
      else{td.hitAnimUntil=time+.48;playTroopAnimation(target,"Hit",false);}
     }
    }
@@ -1515,6 +1517,7 @@ function updateBattleAnimations(time){
   if(d.realisticModelApplied){
    let animationPlayed=false;
    if(d.attackAnimUntil>time)animationPlayed=playTroopAnimation(t,"Attack",false);
+   else if(d.defendAnimUntil>time)animationPlayed=playTroopAnimation(t,"Defend",false)||playTroopAnimation(t,"Hit",false);
    else if(d.hitAnimUntil>time)animationPlayed=playTroopAnimation(t,"Hit",false);
    else if(d.isMoving)animationPlayed=playTroopAnimation(t,"Walk",true);
    else animationPlayed=playTroopAnimation(t,"Idle",true);
