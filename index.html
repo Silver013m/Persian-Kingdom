@@ -1295,7 +1295,8 @@ function addThreeDimensionalFaceDetails(parent,cx,cy,cz,skinTone,variant,beard){
 }
 function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
  const faceGroup=new THREE.Group();faceGroup.userData.keepWhenRealistic=true;
- addThreeDimensionalFaceDetails(faceGroup,cx,cy,cz,skinTone,variant,beard);\n mergeFaceGeometry(faceGroup);
+ addThreeDimensionalFaceDetails(faceGroup,cx,cy,cz,skinTone,variant,beard);
+ mergeFaceGeometry(faceGroup);
  root.userData.faceGroup=faceGroup;
  root.add(faceGroup);
 }
