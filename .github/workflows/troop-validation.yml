@@ -1,0 +1,34 @@
+name: Troop completion checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'TROOP_COMPLETION.md'
+      - 'scripts/validate_troops.py'
+      - '.github/workflows/troop-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  troop-static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate embedded game JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open('index.html', encoding='utf-8').read()
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.I | re.S)
+          inline = [part for part in scripts if part.strip()]
+          if not inline:
+              raise SystemExit('No inline game script found')
+          open('/tmp/pk-inline.js', 'w', encoding='utf-8').write(inline[-1])
+          PY
+          node --check /tmp/pk-inline.js
+      - name: Validate troop systems and release gate
+        run: python3 scripts/validate_troops.py
