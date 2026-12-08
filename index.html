@@ -848,7 +848,7 @@ function makeDiscShield(parent,x,y,z,color){
  sphere(parent,x,y,z+.05,.075,"#d4b568");return sh;
 }
 function makeTroop(parent,x,z,type,faction,scale=.82){
- const root=new THREE.Group();root.position.set(x,0,z);root.scale.setScalar(scale);parent.add(root);
+ const root=new THREE.Group();root.position.set(x,battleRelief(x,z)-.12,z);root.scale.setScalar(scale);parent.add(root);
  root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null};animatedTroops.push(root);
  const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skin="#b9825c",leather="#69452e";
  if(type==="cavalry"){
@@ -959,10 +959,13 @@ function makeBattle(){
  for(const x of [-.8,.8])for(const z of [-.35,.35])meshBox(ram,x,1.15,z,.12,1.1,.12,"#8a6840");
  meshBox(ram,0,1.72,0,2.1,.16,1.05,"#9b7950");
  const types=["sparabara","archer","immortal","takabara","cavalry"],rows=[-5,-2.5,0,2.5,5];
- for(let r=0;r<types.length;r++)for(let c=0;c<3;c++){
-  const z=rows[r]+(c-1)*.52;
-  makeTroop(battleGroup,-7.2+c*1.05,z,types[r],"persia",.76);
-  makeTroop(battleGroup,4.3+c*.92,z,types[r],"enemy",.76);
+ // Four soldiers per unit class, staggered into compact ranks on both sides
+ for(let r=0;r<types.length;r++)for(let c=0;c<4;c++){
+  const z=rows[r]+(c%2===0?-.34:.34);
+  const persiaX=-7.8+Math.floor(c/2)*1.05;
+  const enemyX=4.2+Math.floor(c/2)*1.05;
+  makeTroop(battleGroup,persiaX,z,types[r],"persia",.76);
+  makeTroop(battleGroup,enemyX,z,types[r],"enemy",.76);
  }
  meshBox(battleGroup,-10.2,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,-10,2.65,0,.62,.42,.035,"#a83c2d");
  meshBox(battleGroup,10.2,2.25,0,.07,1.2,.07,"#8b633d");meshBox(battleGroup,10,2.65,0,.62,.42,.035,"#31547c");
@@ -976,7 +979,9 @@ function updateBattleAnimations(time){
   const advance=Math.max(0,Math.sin(phase*.42));
   const direction=d.faction==="persia"?1:-1;
   const step=d.type==="cavalry"?.78:.19;
-  t.position.set(d.homeX+direction*advance*step,d.type==="cavalry"?Math.abs(Math.sin(phase*1.7))*.06:Math.sin(phase*1.2)*.018,d.homeZ);
+  const moveX=d.homeX+direction*advance*step;
+  const bob=d.type==="cavalry"?Math.abs(Math.sin(phase*1.7))*.06:Math.sin(phase*1.2)*.018;
+  t.position.set(moveX,battleRelief(moveX,d.homeZ)-.12+bob,d.homeZ);
   t.rotation.set(0,0,0);
   if(d.type==="archer"){
    const draw=Math.max(0,Math.sin(phase*1.65));
@@ -1000,6 +1005,7 @@ function updateBattleAnimations(time){
   }else if(d.type==="cavalry"){
    const charge=Math.max(0,Math.sin(phase*.62));
    t.position.x=d.homeX+direction*(advance*.35+charge*.55);
+   t.position.y=battleRelief(t.position.x,d.homeZ)-.12+Math.abs(Math.sin(phase*1.7))*.06;
    t.rotation.z=Math.sin(phase*1.7)*.035;
    if(d.weapon)d.weapon.rotation.z=-.08+charge*.16;
   }
