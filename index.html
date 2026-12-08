@@ -1174,7 +1174,7 @@ function mergeFaceGeometry(parent){
   if(!mesh.isMesh||!mesh.geometry)continue;
   mesh.updateMatrix();
   let geometry=mesh.geometry.clone().applyMatrix4(mesh.matrix);
-  if(geometry.index)geometry=geometry.toNonIndexed();
+  if(geometry.index){const nonIndexed=geometry.toNonIndexed();geometry.dispose();geometry=nonIndexed;}
   if(!geometry.getAttribute("normal"))geometry.computeVertexNormals();
   const p=geometry.getAttribute("position"),n=geometry.getAttribute("normal");
   const color=mesh.material?.color||new THREE.Color("#ffffff");
