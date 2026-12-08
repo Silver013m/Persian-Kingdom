@@ -29,6 +29,9 @@ def copyGameAssets = tasks.register('copyGameAssets', Copy) {
         include 'data/world-map.js'
         include 'data/admin-regions.js'
     }
+    from("$buildDir/elevation-data") {
+        include "data/elevation-grid.js"
+    }
     into("$buildDir/generated/gameAssets")
 }
 
