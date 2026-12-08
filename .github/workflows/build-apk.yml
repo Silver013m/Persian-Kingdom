@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'three.min.js'
+      - 'gltf-loader.js'
       - 'sw.js'
       - 'manifest.webmanifest'
       - 'icon.svg'
@@ -24,6 +25,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate embedded game JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open('index.html', encoding='utf-8').read()
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          inline = [part for part in scripts if part.strip()]
+          if not inline:
+              raise SystemExit('No inline game script found')
+          open('/tmp/pk-inline.js', 'w', encoding='utf-8').write(inline[-1])
+          PY
+          node --check /tmp/pk-inline.js
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -50,7 +64,7 @@ jobs:
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/HeavyWarrior.glb' --output android/app/build/model-data/models/heavy.glb
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/PalaceHalberdier.glb' --output android/app/build/model-data/models/enemy.glb
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/CourtCrossbowman.glb' --output android/app/build/model-data/models/enemyArcher.glb
-          curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/LadyKnight.glb' --output android/app/build/model-data/models/enemyHeavy.glb
+          curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/KnightCaptain.glb' --output android/app/build/model-data/models/enemyHeavy.glb
           for model in android/app/build/model-data/models/*.glb; do test -s "$model"; done
 
       - name: Build debug APK
