@@ -31,7 +31,7 @@ The game now layers Achaemenid-inspired equipment onto the rigged base character
 - Sparabara-style wicker shields with visible woven lattice and reinforced rims.
 - Archer bow, back-mounted quiver and arrow shafts; enemy ranged units receive a crossbow-like profile.
 - Spear shafts, leaf-like metal points and butt fittings for infantry.
-- Enemy troops use darker iron-toned headgear, armour and equipment to keep faction silhouettes distinct.
+- Enemy troops use darker iron-toned headgear, armour and equipment to keep faction silhouettes distinct; Persian rosette and opposing cross insignia are added to chest and shield surfaces.
 - Cavalry uses the low-poly animated horse body with the existing rider, saddle rug, fringe, girth straps, bridle, reins, rider's bow case and javelins; procedural horse anatomy remains as a fallback.
 
 The design references are based on Achaemenid/Median clothing and military equipment evidence: headbands and several cap types, trousers and tunics, scale armour, bows, quivers, spears, wicker shields, and cavalry tack. The exact equipment varied by unit, period and region; the game uses a coherent visual interpretation rather than claiming every soldier wore identical kit.
@@ -57,6 +57,6 @@ Gobkit's public asset catalogue identifies the selected models as CC0 1.0 (publi
 
 ## Current troop-completion status (1.8.3 workstream)
 
-The current procedural equipment pass has been expanded to distinguish archers from melee troops, elite armour from lighter tunics, wicker-shield formations from sword-and-shield troops, and Persian bronze/red details from opposing iron/blue-grey details. The current base GLBs remain stylized rigged models; this is an interim integration stage, not the final photoreal character set.
+The current procedural equipment pass has been expanded to distinguish archers from melee troops, elite armour from lighter tunics, wicker-shield formations from sword-and-shield troops, and Persian bronze/red details from opposing iron/blue-grey details. The current base humanoid GLBs remain stylized rigged models; procedural faces now vary across six skin tones and face detail is distance-culled, but this is an interim integration stage, not the final photoreal character set.
 
 See [TROOP_COMPLETION.md](TROOP_COMPLETION.md) for the parallel workstreams, acceptance criteria and APK release gate.
