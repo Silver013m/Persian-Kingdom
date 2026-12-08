@@ -268,7 +268,7 @@ function applyRealisticHorseModel(root){
  if(!Number.isFinite(size.y)||size.y<=0||!Number.isFinite(size.z)||size.z<=0)return;
  const scale=Math.min(1.48/size.y,1.9/size.z);
  horse.scale.setScalar(scale);
- horse.rotation.y=Math.PI/2;
+ // Vinish.Dev's horse is authored facing +Z, matching the rider and battle heading.
  horse.position.y=-bounds.min.y*scale;
  horse.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
  if(root.userData.horseVisual)root.userData.horseVisual.visible=false;
@@ -1258,6 +1258,7 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
   root.userData.weapon=cylinder(root,.34,1.75,0,.03,.03,1.05,"#8b633d",6);
   cone(root,.34,2.31,0,.06,.18,"#c6c6b7",6);
   root.userData.shield=makeDiscShield(root,-.3,1.58,.2,persian?"#8d332b":"#36516c");
+  applyRealisticHorseModel(root);
   return root;
  }
  // پیاده‌نظام با جامه، شلوار و کلاه پارسی
