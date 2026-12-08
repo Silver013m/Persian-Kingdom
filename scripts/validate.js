@@ -24,7 +24,7 @@ if (map.type !== "FeatureCollection" || !Array.isArray(map.layers) || map.layers
 if (!html.includes('powerPreference:"low-power"') || !html.includes("renderer.shadowMap.enabled=false") || !html.includes("animatedWaterMaterials")) throw new Error("Mobile performance optimizations are missing");
 if (!html.includes("const regionCoordinates=") || !html.includes("function buildRegionCells()") || !html.includes("function clipVoronoi(")) throw new Error("Geographic territory system is missing");
 if (html.includes("CylinderGeometry(1.49") || html.includes("cols=[6,8,10")) throw new Error("Hex map geometry remains");
-const coordinates = html.match(/const regionCoordinates=(\[[\s\S]*?\]);/);
+const coordinates = html.match(/const regionCoordinates=(\[\[[\s\S]*?\]\]);/);
 if (!coordinates || JSON.parse(coordinates[1]).length !== 120) throw new Error("Expected 120 geographic region anchors");
 if (!html.includes("raycaster.intersectObjects(regionMeshes)") || !html.includes("regionNeighbors[a].push(b)")) throw new Error("Geographic selection or adjacency is missing");
 console.log("Validation passed: JavaScript syntax, 120 regions, offline map assets, and mobile performance optimizations.");
