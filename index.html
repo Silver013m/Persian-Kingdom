@@ -200,10 +200,27 @@ function cloneRiggedModel(source){
  });
  return cloned;
 }
+function resolveTroopClip(clips,name){
+ if(!Array.isArray(clips))return null;
+ const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const wanted=normalize(name);
+ const exact=clips.find(c=>normalize(c.name)===wanted);
+ if(exact)return exact;
+ const aliases={
+  idle:["stand","standing","breathing"],
+  walk:["walking","walkforward"],
+  run:["running","runforward","sprint"],
+  attack:["melee","swordattack","weaponattack","strike"],
+  hit:["hurt","damage","takehit"],
+  death:["die","fall","falldown"]
+ };
+ const candidates=[wanted,...(aliases[wanted]||[])];
+ return clips.find(c=>candidates.some(alias=>normalize(c.name).includes(alias)))||null;
+}
 function playTroopAnimation(root,name,loop){
  const d=root.userData,clips=d.realisticClips,mixer=d.animationMixer;
  if(!clips||!mixer)return false;
- const clip=clips.find(c=>c.name.toLowerCase()===name.toLowerCase());
+ const clip=resolveTroopClip(clips,name);
  if(!clip)return false;
  if(d.currentAnimation===clip.name&&d.currentAction)return true;
  const action=mixer.clipAction(clip);
@@ -1161,7 +1178,7 @@ function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
 function makeTroop(parent,x,z,type,faction,scale=.82){
  const root=new THREE.Group();root.position.set(x,battleRelief(x,z)-.12,z);root.scale.setScalar(scale);parent.add(root);
  root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null,combatant:parent===battleGroup,hp:60,maxHp:60,attackCooldown:rand(0,.7,x*7+z*3)};animatedTroops.push(root);
- const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skin="#b9825c",leather="#69452e";
+ const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skinTones=["#d29a70","#bd8059","#a96e4e","#c28a64","#9e684c","#d9a77d"],skin=skinTones[Math.abs(Math.floor(x*7+z*11))%skinTones.length],leather="#69452e";
  if(type==="cavalry"){
   const coat=persian?"#98643d":"#55483e",mane=persian?"#38251b":"#282522";
   const horse=sphere(root,0,.78,-.08,.55,coat);horse.scale.set(1.32,.68,.70);
@@ -1392,11 +1409,26 @@ function updateBattleAnimations(time){
  for(let i=0;i<animatedTroops.length;i++){
   const t=animatedTroops[i],d=t.userData;
   if(!t.visible)continue;
-  if(d.animationMixer)d.animationMixer.update(dt);
+  if(d.animationMixer){
+   const dx=camera?camera.position.x-t.position.x:0,dz=camera?camera.position.z-t.position.z:0;
+   const distanceSq=dx*dx+dz*dz,interval=distanceSq>900?.12:distanceSq>400?.06:0;
+   d.animationAccumulator=(d.animationAccumulator||0)+dt;
+   if(!interval||d.animationAccumulator>=interval){
+    d.animationMixer.update(d.animationAccumulator);
+    d.animationAccumulator=0;
+   }
+  }
   if(d.dying){
    if(d.realisticModelApplied){
-    if(!d.deathAnimStarted){playTroopAnimation(t,"Death",false);d.deathAnimStarted=true;}
-    if(time-d.deathAt>2.35)t.visible=false;
+    if(!d.deathAnimStarted)d.deathAnimStarted=playTroopAnimation(t,"Death",false);
+    if(d.deathAnimStarted){
+     if(time-d.deathAt>2.35)t.visible=false;
+    }else{
+     const fall=Math.min(1,Math.max(0,(time-d.deathAt)/.9));
+     t.rotation.z=(d.faction==="persia"?1:-1)*fall*1.28;
+     t.position.y=battleRelief(t.position.x,t.position.z)-.12-fall*.48;
+     if(fall>=1.0)t.visible=false;
+    }
    }else{
     const fall=Math.min(1,Math.max(0,(time-d.deathAt)/.9));
     t.rotation.z=(d.faction==="persia"?1:-1)*fall*1.28;
@@ -1407,11 +1439,13 @@ function updateBattleAnimations(time){
   }
   if(!d.combatant)continue;
   if(d.realisticModelApplied){
-   if(d.attackAnimUntil>time)playTroopAnimation(t,"Attack",false);
-   else if(d.hitAnimUntil>time)playTroopAnimation(t,"Hit",false);
-   else if(d.isMoving)playTroopAnimation(t,"Walk",true);
-   else playTroopAnimation(t,"Idle",true);
-   continue;
+   let animationPlayed=false;
+   if(d.attackAnimUntil>time)animationPlayed=playTroopAnimation(t,"Attack",false);
+   else if(d.hitAnimUntil>time)animationPlayed=playTroopAnimation(t,"Hit",false);
+   else if(d.isMoving)animationPlayed=playTroopAnimation(t,"Walk",true);
+   else animationPlayed=playTroopAnimation(t,"Idle",true);
+   if(animationPlayed)continue;
+   // If a source rig lacks a requested clip, keep the troop responsive via the procedural fallback below.
   }
   const phase=time*1.35+d.phase;
   const groundY=battleRelief(t.position.x,t.position.z)-.12;
