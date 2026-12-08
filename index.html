@@ -70,7 +70,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 "use strict";
 let THREE,renderer,scene,camera,worldGroup,cityGroup,battleGroup;
 let activeScene="world",selected=-1,tiles=[],raycaster,mouse,target;
-let yaw=.7,pitch=.88,distance=29,drag=false,lastX=0,lastY=0;
+let yaw=.7,pitch=.88,distance=68,drag=false,lastX=0,lastY=0;
 let engineReady=false,labelsVisible=true,clock;
 let animationId=0;
 const regionPositions=[];
@@ -328,8 +328,15 @@ mountain:"#77786d",wetland:"#81936c",coast:"#b5a77d"
 };
 
 for(let i=0;i<regions.length;i++){
-const col=i%12,row=Math.floor(i/12);
-const x=(col-5.5)*2.65+(row%2)*1.325+rand(-.20,.20,i+31),z=(row-4.5)*2.3+rand(-.16,.16,i+61);regionPositions[i]={x,z};
+let local=i,cols=[6,8,10,10,8,6],cx=-2,cz=0;
+if(i>=48&&i<72){local=i-48;cols=[4,6,8,6];cx=18;cz=-13;}
+else if(i>=72&&i<96){local=i-72;cols=[4,6,8,6];cx=-19;cz=14;}
+else if(i>=96){local=i-96;cols=[4,6,8,6];cx=18;cz=15;}
+let row=0;while(row<cols.length-1&&local>=cols[row]){local-=cols[row];row++;}
+const col=local;
+const x=cx+(col-(cols[row]-1)/2)*2.65+(row%2)*.55+rand(-.22,.22,i+31);
+const z=cz+(row-(cols.length-1)/2)*2.55+rand(-.18,.18,i+61);
+regionPositions[i]={x,z};
 let type="plain";
 if([1,6,8,9,14,20,28,29,36,37].includes(i))type="mountain";
 if([4,7,15,22,30,39].includes(i))type="forest";
@@ -455,7 +462,7 @@ camera.lookAt(target);
 
 function resetCamera(){
 yaw=.7;pitch=.88;
-distance=activeScene==="world"?43:18;
+distance=activeScene==="world"?68:18;
 if(target)cameraSet();
 }
 
@@ -466,7 +473,7 @@ worldGroup.visible=name==="world";
 cityGroup.visible=name==="city";
 battleGroup.visible=name==="battle";
 target.set(0,0,0);
-distance=name==="world"?43:18;
+distance=name==="world"?68:18;
 yaw=.7;pitch=.88;cameraSet();
 document.getElementById("info").textContent=
 name==="world"?"نقشه جهان تاریخی · مناطق قابل انتخاب":
@@ -533,7 +540,7 @@ makeWorld();ui();alert("نوبت "+state.turn+" آغاز شد. درآمد و ت�
 }
 
 function saveGame(){
-try{localStorage.setItem("pk3dSave",JSON.stringify(state));alert("بازی ذخیره شد")}
+try{localStorage.setItem("pk3dSave",JSON.stringify({...state,aiOwned,truceTurns}));alert("بازی ذخیره شد")}
 catch(e){alert("ذخیره‌سازی در دسترس نیست")}
 }
 function toggleLabels(){
@@ -543,7 +550,7 @@ worldGroup.traverse(o=>{if(o.userData.label)o.visible=labelsVisible});
 function loadGame(){
 try{
 const s=JSON.parse(localStorage.getItem("pk3dSave")||"null");
-if(s)Object.assign(state,s);
+if(s){Object.assign(state,s);if(Array.isArray(s.aiOwned))aiOwned.push(...s.aiOwned);truceTurns=s.truceTurns||0;}
 }catch(e){}
 }
 
@@ -569,7 +576,7 @@ if(dx<5&&dy<5)pick(e);
 });
 el.addEventListener("pointercancel",()=>drag=false);
 el.addEventListener("wheel",e=>{
-distance=Math.max(8,Math.min(75,distance+e.deltaY*.025));
+distance=Math.max(8,Math.min(145,distance+e.deltaY*.035));
 cameraSet();
 },{passive:true});
 }
