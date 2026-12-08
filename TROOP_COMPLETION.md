@@ -31,3 +31,8 @@ This is the active work plan for the troop visual overhaul. The APK release is i
 - [ ] All required animations verified
 - [ ] Mobile performance and offline QA passed
 - [ ] Release APK built, inspected and installed on a physical Android device
+
+
+## Asset research
+
+Candidate models, animation libraries, licensing notes and mobile constraints are tracked in [TROOP_ASSET_RESEARCH.md](TROOP_ASSET_RESEARCH.md). No static model is allowed to replace a rigged combat unit until it has a verified skeleton and animation set.
