@@ -1473,6 +1473,7 @@ function updateBattleAnimations(time){
    }
   }
   if(d.dying){
+   if(d.horseMixer)playHorseAnimation(t,"Idle",true);
    if(d.realisticModelApplied){
     if(!d.deathAnimStarted)d.deathAnimStarted=playTroopAnimation(t,"Death",false);
     if(d.deathAnimStarted){
