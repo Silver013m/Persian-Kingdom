@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17251d">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Persian Kingdom Final Edition 1.6.0</title>
+<title>Persian Kingdom Final Edition 1.8.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111a16;color:#f2e5c3;font-family:Tahoma,Arial;overflow:hidden}
@@ -69,7 +69,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </div>
 </div>
 </div>
-<footer>Persian Kingdom Final Edition 1.6.0 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories</footer>
+<footer>Persian Kingdom Final Edition 1.8.0 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories</footer>
 
 <script src="./data/world-map.js"></script>
 <script src="./data/admin-regions.js"></script>
@@ -168,7 +168,7 @@ const REALISTIC_TROOP_ASSETS={
  heavy:"https://gobkit.com/freebies/human003/HeavyWarrior.glb",
  enemy:"https://gobkit.com/freebies/human013/PalaceHalberdier.glb",
  enemyArcher:"https://gobkit.com/freebies/human013/CourtCrossbowman.glb",
- enemyHeavy:"https://gobkit.com/freebies/human013/LadyKnight.glb"
+ enemyHeavy:"https://gobkit.com/freebies/human003/KnightCaptain.glb"
 };
 function loadGLTFSupport(done){
  if(THREE.GLTFLoader){realisticGLTFLoader=new THREE.GLTFLoader();done();return;}
@@ -236,6 +236,7 @@ function applyRealisticTroopModel(root){
  root.userData.realisticClips=template.animations||[];
  root.userData.animationMixer=new THREE.AnimationMixer(model);
  playTroopAnimation(root,"Idle",true);
+ addHistoricalEquipment(root,key);
 }
 function loadRealisticTroopModels(){
  if(!realisticGLTFLoader)return;
@@ -254,6 +255,127 @@ function loadRealisticTroopModels(){
 function registerTroopVisuals(root){
  root.userData.proceduralVisuals=root.children.slice();
  applyRealisticTroopModel(root);
+}
+function addScaleArmor(root,color,z){
+ const geo=new THREE.SphereGeometry(.052,7,5),mat=material(color,.48);
+ const count=30,plates=new THREE.InstancedMesh(geo,mat,count),dummy=new THREE.Object3D();
+ let i=0;
+ for(let row=0;row<5;row++)for(let col=0;col<6;col++){
+  dummy.position.set((col-2.5)*.066,1.43-row*.105,z);
+  dummy.scale.set(.92,.66,.24);
+  dummy.rotation.z=(col%2?.08:-.08);
+  dummy.updateMatrix();plates.setMatrixAt(i++,dummy.matrix);
+ }
+ plates.instanceMatrix.needsUpdate=true;plates.castShadow=true;plates.receiveShadow=true;root.add(plates);
+}
+function makeWickerShield(root,x,y,z,w,h,base){
+ meshBox(root,x,y,z,w,h,.085,base);
+ for(let i=0;i<7;i++)meshBox(root,x-w*.42+i*w*.14,y,z+.052,.025,h*.94,.025,i%2?"#b58a54":"#6c4a2d");
+ for(let i=0;i<8;i++)meshBox(root,x,y-h*.43+i*h*.123,z+.069,w*.9,.025,.022,i%2?"#d0ad70":"#815a35");
+ for(const dx of [-1,1])meshBox(root,x+dx*w*.49,y,z+.015,.045,h+.07,.11,"#8a633e");
+}
+function addAkinakes(root,x=.27,y=.78,z=.2,color="#c8c8b7"){
+ const blade=meshBox(root,x,y-.12,z,.055,.38,.035,color);blade.rotation.z=-.12;
+ meshBox(root,x,y+.08,z,.19,.045,.065,"#b58b45");
+ cylinder(root,x,y+.17,z,.035,.035,.17,"#69452e",6);
+}
+function addPersianHeadgear(root,key,persian){
+ const cloth=persian?"#9b3e2e":"#34465a",metal=persian?"#c59b4d":"#7d8790";
+ const cap=sphere(root,0,1.91,0,.17, key==="heavy"||key==="enemyHeavy"?metal:cloth);
+ cap.scale.set(1,.62,.9);
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.155,.022,6,16),material(persian?"#d7b45e":"#9aa3a8",.55));
+ band.rotation.x=Math.PI/2;band.position.set(0,1.86,0);root.add(band);
+ if(persian){
+  for(let i=-1;i<=1;i++)meshBox(root,i*.065,1.94,.13,.018,.16,.025,"#d8b15d");
+  if(key==="heavy")sphere(root,0,2.025,0,.045,"#e1bd6b");
+ }else{
+  for(const side of [-1,1])meshBox(root,side*.145,1.72,0,.06,.22,.07,metal);
+  meshBox(root,0,1.77,.16,.035,.23,.035,metal);
+ }
+}
+function addHistoricalEquipment(root,key){
+ const d=root.userData;if(d.historicalDetailsApplied)return;
+ const persian=d.faction==="persia",type=d.type;
+ const cloth=persian?"#963b2e":"#344e68",leather=persian?"#70462d":"#4b4b46";
+ const bronze=persian?"#b58a43":"#7d8790",scaleColor=persian?"#b6a16c":"#66717a";
+ addPersianHeadgear(root,key,persian);
+ // Layered tunic, leather belt, shoulder straps and bracers.
+ meshBox(root,0,.84,.145,.43,.095,.055,leather);
+ meshBox(root,0,.84,.181,.075,.075,.025,bronze);
+ for(const side of [-1,1]){
+  const bracer=meshBox(root,side*.29,1.12,.10,.095,.24,.085,bronze);bracer.rotation.z=side*.12;
+  meshBox(root,side*.17,1.49,.02,.13,.12,.23,cloth);
+  meshBox(root,side*.13,.12,.055,.18,.07,.29,leather);
+ }
+ // Scale cuirass for elite troops; lighter units keep a reinforced leather vest.
+ if(type==="immortal"||type==="sparabara"||key==="heavy"||key==="enemyHeavy"){
+  addScaleArmor(root,scaleColor,.17);addScaleArmor(root,scaleColor,-.17);
+  meshBox(root,0,1.51,.02,.46,.10,.31,bronze);
+ }else{
+  meshBox(root,0,1.18,.15,.39,.45,.045,persian?"#a64a35":"#536579");
+ }
+ // A short mantle hangs behind the shoulders, with a contrasting woven border.
+ const mantle=meshBox(root,0,1.12,-.17,.43,.72,.045,cloth);mantle.rotation.x=-.06;
+ for(let y=.82;y<=1.43;y+=.15)meshBox(root,0,y,-.202,.42,.018,.018,persian?"#d4ad61":"#a8b2b8");
+ // A small belt pouch and an Achaemenid-style short sword.
+ meshBox(root,-.25,.78,.13,.12,.15,.09,leather);
+ addAkinakes(root,.28,.78,.19);
+ if(type==="archer"){
+  const q=cylinder(root,-.25,1.31,-.18,.09,.11,.48,leather,8);q.rotation.z=-.18;
+  for(let i=0;i<5;i++){
+   const x=-.31+i*.03;
+   cylinder(root,x,1.57,-.19,.009,.009,.42,"#c5a36b",5);
+   cone(root,x,1.79,-.19,.025,.08,"#d8d0b9",5);
+  }
+  if(persian)makeBow(root,.36,1.48,.18);
+  else{
+   meshBox(root,.36,1.47,.16,.42,.10,.08,"#765332");
+   for(let i=0;i<3;i++)cylinder(root,.23+i*.11,1.47,.2,.018,.018,.28,"#b9b9ae",5).rotation.z=Math.PI/2;
+  }
+ }else{
+  const spear=cylinder(root,.39,1.18,.04,.025,.025,1.72,"#80613e",6);
+  spear.rotation.z=-.025;
+  cone(root,.39,2.07,.04,.065,.23,bronze,6);
+  sphere(root,.39,.30,.04,.035,bronze);
+ }
+ if(type==="sparabara"){
+  makeWickerShield(root,-.43,1.02,.22,.58,1.08,persian?"#98663c":"#59606a");
+ }else if(type==="immortal"||type==="takabara"){
+  makeDiscShield(root,-.42,1.02,.20,persian?"#8e342b":"#465b70");
+  if(type==="takabara")for(let i=0;i<2;i++)meshBox(root,.48+i*.06,1.15,-.02,.035,.72,.035,"#795a36");
+ }
+ // Distinctive cloak clasp and small metal fittings.
+ sphere(root,0,1.48,.18,.055,bronze);
+ d.historicalDetailsApplied=true;
+}
+function addCavalryDetails(root,persian){
+ const tack=persian?"#9b3e2e":"#354b62",metal=persian?"#c49b52":"#7e8790";
+ // Woven felt saddle cloth, fringe and leather girth.
+ meshBox(root,0,1.16,-.08,.72,.13,.58,tack);
+ for(let side of [-1,1]){
+  for(let i=0;i<5;i++)meshBox(root,side*.36,1.08,-.31+i*.11,.035,.18,.025,metal);
+  meshBox(root,side*.22,.83,-.06,.055,.48,.06,"#65452e");
+ }
+ meshBox(root,0,.95,.25,.58,.055,.07,"#65452e");
+ for(let i=0;i<5;i++)meshBox(root,-.28+i*.14,1.225,-.08,.025,.025,.54,metal);
+ // Bridle, browband and reins follow the horse's head.
+ const bridlePts=[new THREE.Vector3(.45,1.40,-.12),new THREE.Vector3(.62,1.28,-.02),new THREE.Vector3(.69,1.12,.02)];
+ const bridle=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bridlePts),18,.018,5,false),material("#4d3525"));
+ root.add(bridle);
+ for(const side of [-1,1]){
+  const reinPts=[new THREE.Vector3(.58,1.25,side*.04),new THREE.Vector3(.30,1.48,side*.12),new THREE.Vector3(.12,1.68,side*.12)];
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(reinPts),14,.012,4,false),material("#6e4b2f")));
+ }
+ // Rider's soft cap, bow case and two light throwing spears.
+ addPersianHeadgear(root,"persian",persian);
+ const q=cylinder(root,-.24,1.66,-.20,.075,.09,.38,"#69452e",8);q.rotation.z=-.25;
+ for(let i=0;i<4;i++)cylinder(root,-.29+i*.035,1.84,-.20,.008,.008,.28,"#c7a46a",5);
+ for(let i=0;i<2;i++){
+  const j=cylinder(root,.48+i*.09,1.46,-.20,.014,.014,.95,"#80613e",5);j.rotation.z=-.08;
+  cone(root,.48+i*.09,1.96,-.20,.04,.13,metal,5);
+ }
+ const cloak=meshBox(root,0,1.47,-.17,.40,.48,.035,tack);cloak.rotation.x=-.08;
+ root.userData.historicalDetailsApplied=true;
 }
 
 function material(color,roughness=.92){
@@ -1004,18 +1126,37 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
  root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null,combatant:parent===battleGroup,hp:60,maxHp:60,attackCooldown:rand(0,.7,x*7+z*3)};animatedTroops.push(root);
  const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skin="#b9825c",leather="#69452e";
  if(type==="cavalry"){
-  const horse=sphere(root,0,.78,-.08,.55,"#8b5a35");horse.scale.set(1.25,.68,.68);
-  const neck=sphere(root,.38,1.08,-.08,.28,"#9a6840");neck.scale.set(.55,1.25,.7);neck.rotation.z=-.42;
-  const head=sphere(root,.57,1.34,-.08,.17,"#9a6840");head.scale.set(.8,1.15,.7);
-  for(let side of [-1,1])for(let fore of [-1,1]){
-   const leg=cylinder(root,side*.22,.38,fore*.23,.05,.07,.68,"#69452e",6);leg.rotation.z=fore*.12;
-   sphere(root,side*.22,.06,fore*.23,.075,"#49352a");
+  const coat=persian?"#98643d":"#55483e",mane=persian?"#38251b":"#282522";
+  const horse=sphere(root,0,.78,-.08,.55,coat);horse.scale.set(1.32,.68,.70);
+  const neck=sphere(root,.38,1.08,-.08,.28,coat);neck.scale.set(.55,1.25,.7);neck.rotation.z=-.42;
+  const head=sphere(root,.57,1.34,-.08,.17,coat);head.scale.set(.8,1.15,.7);
+  root.userData.horseNeck=neck;
+  for(const side of [-1,1]){
+   const ear=cone(root,.54+side*.08,1.55,-.08,.055,.22,coat,5);ear.rotation.z=side*.22;
+   sphere(root,.68,1.37,side*.105,.025,"#17130f");
+   sphere(root,.72,1.29,-.02,.025,"#2b1c16");
   }
-  meshBox(root,0,1.22,-.08,.45,.12,.43,"#a73e32");
-  meshBox(root,0,1.62,.02,.4,.48,.27,cloth);sphere(root,0,1.98,.02,.16,skin);
+  for(let i=0;i<5;i++)sphere(root,.36+i*.055,1.32-i*.035,-.08,.07,mane).scale.set(.7,1.2,.65);
+  const tailPts=[new THREE.Vector3(-.48,.91,-.08),new THREE.Vector3(-.69,.75,-.08),new THREE.Vector3(-.76,.48,-.08),new THREE.Vector3(-.68,.30,-.08)];
+  const tail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tailPts),18,.045,6,false),material(mane));
+  root.add(tail);root.userData.horseTail=tail;
+  root.userData.horseLegs=[];
+  let legIndex=0;
+  for(const side of [-1,1])for(const fore of [-1,1]){
+   const pivot=group(root);pivot.position.set(side*.23,.48,fore*.25);
+   cylinder(pivot,0,-.19,0,.052,.065,.42,coat,6);
+   sphere(pivot,0,-.41,.035,.075,"#49352a");
+   root.userData.horseLegs.push(pivot);legIndex++;
+  }
+  // Rider's legs, riding rug and layered saddle straps.
+  meshBox(root,0,1.22,-.08,.45,.12,.43,persian?"#a73e32":"#45546a");
+  meshBox(root,0,1.62,.02,.4,.48,.27,cloth);
+  sphere(root,0,1.98,.02,.16,skin);
   addTroopFace(root,0,1.98,.02,skin,Math.abs(Math.floor(x*7+z*11)),true);
-  cylinder(root,0,2.16,.02,.15,.18,.22,trim,7);
-  root.userData.weapon=cylinder(root,.34,1.75,0,.03,.03,1.05,"#8b633d",6);cone(root,.34,2.31,0,.06,.18,"#c6c6b7",6);
+  meshBox(root,0,1.78,-.17,.42,.42,.035,persian?"#963b2e":"#344e68");
+  addCavalryDetails(root,persian);
+  root.userData.weapon=cylinder(root,.34,1.75,0,.03,.03,1.05,"#8b633d",6);
+  cone(root,.34,2.31,0,.06,.18,"#c6c6b7",6);
   root.userData.shield=makeDiscShield(root,-.3,1.58,.2,persian?"#8d332b":"#36516c");
   return root;
  }
@@ -1269,6 +1410,9 @@ function updateBattleAnimations(time){
   }else if(d.type==="cavalry"){
    t.position.y=battleRelief(t.position.x,t.position.z)-.12+Math.abs(Math.sin(phase*1.7))*.045;
    if(d.weapon)d.weapon.rotation.z=-.08+Math.max(0,Math.sin(phase*.62))*.16;
+   if(d.horseLegs)d.horseLegs.forEach((leg,i)=>{leg.rotation.x=d.isMoving?Math.sin(phase*2.7+i*Math.PI)*.48:Math.sin(phase*.7+i)*.025;});
+   if(d.horseTail)d.horseTail.rotation.y=Math.sin(phase*.9)*.14;
+   if(d.horseNeck)d.horseNeck.rotation.z=-.42+Math.sin(phase*.8)*.035;
   }
  }
 }
