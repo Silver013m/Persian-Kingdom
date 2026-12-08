@@ -24,7 +24,14 @@ This document records candidates and technical constraints before importing thir
 - Twelve CC0 GLB clips on a 24-bone humanoid rig: Idle, Walk, Run, Jump, Wave, Dance, Punch, Kick, Crouch Idle, Victory, Zombie Walk and Fall Down.
 - Potential retarget source for compatible character skeletons. It does not by itself provide historical armour or weapon-specific sword/shield/bow combat; validate pose quality and retargeting before adoption.
 
-### Low-poly animated horse — Vinish.Dev
+
+### Realistic static head candidates — Mint (CC0)
+
+- Middle Eastern Man Head: 19,110 triangles, about 1.6 MB, three embedded textures, static single mesh; CC0 1.0. Page: https://mint.gg/free-3d-models/middle-eastern-man-head
+- Bearded Man Head: 19,334 triangles, about 1.5 MB, three embedded textures, static single mesh; CC0 1.0. Page: https://mint.gg/free-3d-models/bearded-man-head
+- Old Man Head: 19,272 triangles, about 1.8 MB, three embedded textures, static single mesh; CC0 1.0. Page: https://mint.gg/free-3d-models/old-man-head
+- These are realistic close-up head references, but the published GLBs have no skeleton or skin weights. They are not integrated into battle units: they need correct scale/orientation, head-bone attachment, helmet/hair compatibility and crowd LOD validation first. A static head attached to a head bone would follow head movement but would not provide facial animation.
+\n### Low-poly animated horse — Vinish.Dev
 
 - Exact GLB: https://models.vinish.dev/animals/horse.glb
 - 7,344 triangles and about 363 KB; CC BY 4.0, free for commercial use with attribution.
