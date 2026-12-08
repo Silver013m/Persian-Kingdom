@@ -230,6 +230,9 @@ function applyRealisticTroopModel(root){
  model.position.y=-bounds.min.y*scale;
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  (root.userData.proceduralVisuals||[]).forEach(o=>{o.visible=false;});
+ // Keep the individually modelled face above the rigged mesh so facial detail is not lost.
+ const faceGroup=root.children.find(o=>o.userData.keepWhenRealistic);
+ if(faceGroup&&root.userData.type!=="cavalry")faceGroup.position.y+=.32;
  root.add(model);
  root.userData.realisticModelApplied=true;
  root.userData.realisticModelKey=key;
@@ -253,7 +256,7 @@ function loadRealisticTroopModels(){
  });
 }
 function registerTroopVisuals(root){
- root.userData.proceduralVisuals=root.children.slice();
+ root.userData.proceduralVisuals=root.children.filter(o=>!o.userData.keepWhenRealistic);
  applyRealisticTroopModel(root);
 }
 function addScaleArmor(root,color,z){
@@ -1070,16 +1073,17 @@ function makeDiscShield(parent,x,y,z,color){
 function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
  const hair=["#211915","#38271f","#4a3023","#171717"][variant%4];
  const beardTone=["#211915","#493126","#65432e","#29201c"][variant%4];
+ const faceGroup=new THREE.Group();faceGroup.userData.keepWhenRealistic=true;
  const light=variant%3===0?"#d39b72":variant%3===1?"#bd8059":"#a96e4e";
  // Ears and a rounded head give the face a readable silhouette at battle-camera distance.
  for(const side of [-1,1]){
-  const ear=sphere(root,cx+side*.151,cy-.005,cz+.012,.052,skinTone);
+  const ear=sphere(faceGroup,cx+side*.151,cy-.005,cz+.012,.052,skinTone);
   ear.scale.set(.72,1.08,.72);
  }
- const head=sphere(root,cx,cy,cz,.18,skinTone);
+ const head=sphere(faceGroup,cx,cy,cz,.18,skinTone);
  head.scale.set(.91,1.12,.86);
  // A small hair mass sits above the brow, without hiding the eyes.
- const hairCap=sphere(root,cx,cy+.112,cz-.012,.16,hair);
+ const hairCap=sphere(faceGroup,cx,cy+.112,cz-.012,.16,hair);
  hairCap.scale.set(1.02,.52,.9);
  // Painted facial features remain legible on the small battlefield models.
  const canvas=document.createElement("canvas");canvas.width=128;canvas.height=160;
@@ -1117,9 +1121,10 @@ function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
  }
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const face=new THREE.Mesh(new THREE.PlaneGeometry(.30,.37),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.025,side:THREE.DoubleSide,depthWrite:false}));
- face.position.set(cx,cy-.005,cz+.158);root.add(face);
+ face.position.set(cx,cy-.005,cz+.158);faceGroup.add(face);
  // Sculpted nose sits just in front of the painted details.
- const nose=sphere(root,cx,cy-.045,cz+.188,.027,light);nose.scale.set(.72,1.45,.78);
+ const nose=sphere(faceGroup,cx,cy-.045,cz+.188,.027,light);nose.scale.set(.72,1.45,.78);
+ root.add(faceGroup);
 }
 function makeTroop(parent,x,z,type,faction,scale=.82){
  const root=new THREE.Group();root.position.set(x,battleRelief(x,z)-.12,z);root.scale.setScalar(scale);parent.add(root);
