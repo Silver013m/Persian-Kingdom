@@ -53,6 +53,7 @@ jobs:
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/PalaceHalberdier.glb' --output android/app/build/model-data/models/enemy.glb
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human013/CourtCrossbowman.glb' --output android/app/build/model-data/models/enemyArcher.glb
           curl --fail --location --retry 3 'https://gobkit.com/freebies/human003/KnightCaptain.glb' --output android/app/build/model-data/models/enemyHeavy.glb
+          curl --fail --location --retry 3 'https://models.vinish.dev/animals/horse.glb' --output android/app/build/model-data/models/horse.glb
           for model in android/app/build/model-data/models/*.glb; do test -s "$model"; done
 
       - name: Validate rigged GLB models and animation clips
@@ -74,6 +75,21 @@ jobs:
               if not doc.get('skins') or not doc.get('animations'):
                   raise SystemExit(f'Model lacks skinning or animation clips: {path}')
               print(f'{name}: {len(doc["skins"])} skin(s), {len(doc["animations"])} animation clips, {len(data)} bytes')
+          horse = root / 'horse.glb'
+          data = horse.read_bytes()
+          if len(data) < 50000 or data[:4] != b'glTF':
+              raise SystemExit(f'Invalid animated horse GLB: {horse}')
+          version, total = struct.unpack_from('<II', data, 4)
+          chunk_len, chunk_type = struct.unpack_from('<II', data, 12)
+          if version != 2 or chunk_type != 0x4E4F534A or total != len(data):
+              raise SystemExit('Invalid animated horse GLB container')
+          doc = json.loads(data[20:20+chunk_len].decode('utf-8').rstrip(' \\0'))
+          clips = {a.get('name','').lower() for a in doc.get('animations', [])}
+          if not {'idle','walk','run'}.issubset(clips):
+              raise SystemExit(f'Horse must include Idle, Walk and Run clips; got {sorted(clips)}')
+          if len(data) > 1_000_000:
+              raise SystemExit(f'Horse asset exceeds 1 MB mobile budget: {len(data)} bytes')
+          print(f'horse: {len(doc.get("animations", []))} clips, {len(data)} bytes')
           PY
 
       - name: Build debug APK
@@ -89,7 +105,7 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/data/world-map.js'
           unzip -l "$APK" | grep -q 'assets/data/admin-regions.js'
           unzip -l "$APK" | grep -q 'assets/data/elevation-grid.js'
-          for model in persian archer heavy enemy enemyArcher enemyHeavy; do
+          for model in persian archer heavy enemy enemyArcher enemyHeavy horse; do
             unzip -l "$APK" | grep -q "assets/models/$model.glb"
           done
 
