@@ -10,8 +10,8 @@ android {
         applicationId 'org.persiankingdom.game'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '1.1.0'
+        versionCode 3
+        versionName '1.2.0'
     }
 
     sourceSets {
@@ -26,7 +26,7 @@ def copyGameAssets = tasks.register('copyGameAssets', Copy) {
         include 'sw.js'
         include 'manifest.webmanifest'
         include 'icon.svg'
-        include 'data/world-map.json'
+        include 'data/world-map.js'
     }
     into("$buildDir/generated/gameAssets")
 }

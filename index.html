@@ -67,6 +67,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </div>
 <footer>Persian Kingdom XXIII · Ultra Detailed 3D World</footer>
 
+<script src="./data/world-map.js"></script>
 <script>
 (function(){
 "use strict";
@@ -354,9 +355,61 @@ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.25,.63),new THREE.MeshBasicMate
 m.position.set(x,.92,z);m.rotation.x=-Math.PI/2;m.userData.label=true;parent.add(m);
 }
 
+
+function makeGeoBackdrop(){
+ const data=window.PK_WORLD_MAP;
+ if(!data||!Array.isArray(data.layers))throw new Error("داده نقشه جغرافیایی بارگذاری نشد");
+ const project=([lon,lat])=>[(lon-45)*.55,(lat-30)*.55];
+ const landMat=new THREE.MeshStandardMaterial({color:"#78866b",roughness:1,metalness:0,side:THREE.DoubleSide});
+ const coastMat=new THREE.LineBasicMaterial({color:"#d4c49b",transparent:true,opacity:.8});
+ const lakeMat=new THREE.MeshStandardMaterial({color:"#397e91",roughness:.28,metalness:.08,side:THREE.DoubleSide});
+ const riverMat=new THREE.MeshStandardMaterial({color:"#4c91a6",roughness:.22,metalness:.08});
+ const addPolygon=(rings,material,isLand)=>{
+  if(!rings||!rings[0]||rings[0].length<4)return;
+  const makePath=(ring,PathClass)=>{
+   const pts=ring.map(project),path=new PathClass();
+   path.moveTo(pts[0][0],pts[0][1]);
+   for(let i=1;i<pts.length;i++)path.lineTo(pts[i][0],pts[i][1]);
+   path.closePath();return path;
+  };
+  const shape=makePath(rings[0],THREE.Shape);
+  for(let h=1;h<rings.length;h++)if(rings[h].length>3)shape.holes.push(makePath(rings[h],THREE.Path));
+  const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material);
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=isLand?-.245:-.19;
+  mesh.receiveShadow=true;worldGroup.add(mesh);
+  if(isLand){
+   const pts=rings[0].map(p=>{const q=project(p);return new THREE.Vector3(q[0],-.16,-q[1]);});
+   const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),coastMat);
+   worldGroup.add(line);
+  }
+ };
+ for(const layer of data.layers){
+  if(layer.type==="land"){
+   for(const f of layer.features){
+    const g=f.geometry;
+    const polygons=g.type==="MultiPolygon"?g.coordinates:g.type==="Polygon"?[g.coordinates]:[];
+    for(const poly of polygons)addPolygon(poly,landMat,true);
+   }
+  }else if(layer.type==="lakes"){
+   for(const f of layer.features)addPolygon(f.geometry.coordinates,lakeMat,false);
+  }else if(layer.type==="rivers"){
+   for(const f of layer.features){
+    for(const line of f.geometry.coordinates){
+     if(line.length<2)continue;
+     const pts=line.map(p=>{const q=project(p);return new THREE.Vector3(q[0],-.17,-q[1]);});
+     const curve=new THREE.CatmullRomCurve3(pts);
+     const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*3),.045,5,false),riverMat);
+     worldGroup.add(mesh);
+    }
+   }
+  }
+ }
+}
+
 function makeWorld(){
 clear(worldGroup);tiles=[];
 addGround();
+makeGeoBackdrop();
 
 const colors={
 plain:"#b9a879",desert:"#c9a16a",forest:"#59764d",
