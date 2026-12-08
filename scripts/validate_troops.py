@@ -5,6 +5,9 @@ import re
 html = Path("index.html").read_text(encoding="utf-8")
 checks = {
     "face detail function": r"function\s+addTroopFace\s*\(",
+    "3D face geometry": r"function\s+addThreeDimensionalFaceDetails\s*\(",
+    "3D beard geometry": r"new THREE\.ExtrudeGeometry\(shape",
+    "3D facial tubes": r"function\s+addFaceTube\s*\(",
     "historical equipment pass": r"function\s+addHistoricalEquipment\s*\(",
     "cavalry detail pass": r"function\s+addCavalryDetails\s*\(",
     "rigged model cloning": r"function\s+cloneRiggedModel\s*\(",
@@ -36,13 +39,13 @@ if 'models.vinish.dev/animals/horse.glb' not in html or 'models.vinish.dev' not 
     raise SystemExit("FAIL: animated horse must be available to the PWA loader and cache")
 print("PASS: faction, troop roles and animated cavalry asset are represented")
 sw = Path("sw.js").read_text(encoding="utf-8")
-if "persian-kingdom-v38" not in sw:
+if "persian-kingdom-v39" not in sw:
     raise SystemExit("FAIL: service-worker cache version was not bumped")
 if 'k!=="pk-etopo2022-terrain-v1"' not in sw:
     raise SystemExit("FAIL: service-worker activation must preserve the offline elevation cache")
 print("PASS: offline elevation cache survives service-worker updates")
 gradle = Path("android/app/build.gradle").read_text(encoding="utf-8")
-if "versionCode 12" not in gradle or "versionName '1.8.4'" not in gradle:
+if "versionCode 13" not in gradle or "versionName '1.8.5'" not in gradle:
     raise SystemExit("FAIL: Android version metadata is inconsistent")
 print("PASS: Android version metadata is aligned")
 workflow = Path(".github/workflows/build-apk.yml").read_text(encoding="utf-8")
