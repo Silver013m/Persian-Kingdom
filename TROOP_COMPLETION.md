@@ -6,7 +6,7 @@ This is the active work plan for the troop visual overhaul. The APK release is i
 
 | Track | Scope | Current state | Acceptance gate |
 |---|---|---|---|
-| 1. Character design | Face variation, hair, beards, proportions, readable silhouettes | Improved: six skin-tone variants, layered face textures and distance-based face-detail LOD; still procedural, not photoreal scanned heads | Close-up screenshots show distinct, coherent faces on every troop role |
+| 1. Character design | Face variation, hair, beards, proportions, readable silhouettes | Advanced: replaced the flat face card with layered 3D head, jaw, cheek, ear, eye, eyelid, brow, nose, lip, beard and crease geometry; six skin palettes, multiple hair/beard variants and distance LOD. Still procedural, not scanned photoreal heads; visual acceptance remains open | Close-up screenshots on every troop role show correctly aligned, distinct faces with no clipping |
 | 2. Historical equipment | Armour, helmets, textiles, shields, weapons, materials and attachment fit | In progress: role/faction-specific equipment pass added; final asset fit still needs review | No floating/clipping equipment; weapon and shield silhouette matches role |
 | 3. Faction identity | Persian and opposing army colour, shape, insignia and kit | Improved: Persian rosette and opposing cross insignia added to chest/shield with distinct palettes and headgear; full faction art pass still needs close-up review | Both armies are identifiable at normal gameplay zoom without relying only on colour |
 | 4. Cavalry | Horse body, tack, rider equipment, rig and gait | Improved: a 7.3k-triangle CC BY 4.0 animated horse with Idle/Walk/Run is integrated, rider/tack follow its animated body node and procedural horse is fallback; a true Trot/Death clip and close-up gait QA remain | Walk/trot/gallop, turning, attack and death tested without foot sliding |
@@ -24,7 +24,7 @@ This is the active work plan for the troop visual overhaul. The APK release is i
 - Animation playback now resolves common clip-name variants, includes a shielded Defend state and falls back to procedural motion when a requested source clip is absent. Distant character and horse mixers update less frequently to reduce mobile CPU cost.
 - The cavalry loader, offline PWA cache and manual APK workflow now include the lightweight Vinish.Dev horse GLB. The asset is under CC BY 4.0 and is credited in ASSETS.md.
 - Faction-specific chest/shield insignia have been added, and distant face textures are hidden to reduce unnecessary draw calls.
-- Service-worker activation now preserves the separate NOAA elevation-data cache instead of deleting it during an app update. Android metadata and in-game labels are aligned to version 1.8.3.
+- Service-worker activation now preserves the separate NOAA elevation-data cache instead of deleting it during an app update. Android metadata and in-game labels are aligned to version 1.8.5; the offline cache is v39.
 
 ## Release gate checklist
 
