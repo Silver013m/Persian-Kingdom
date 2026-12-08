@@ -359,7 +359,7 @@ function makeGeoBackdrop(){
   const shape=makePath(rings[0],THREE.Shape);
   for(let h=1;h<rings.length;h++)if(rings[h].length>3)shape.holes.push(makePath(rings[h],THREE.Path));
   const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material);
-  mesh.rotation.x=-Math.PI/2;mesh.position.y=isLand?-.245:-.19;
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=isLand?-.245:-.07;
   mesh.receiveShadow=true;worldGroup.add(mesh);
   if(isLand){
    const pts=rings[0].map(p=>{const q=project(p);return new THREE.Vector3(q[0],-.16,-q[1]);});
@@ -380,7 +380,7 @@ function makeGeoBackdrop(){
    for(const f of layer.features){
     for(const line of f.geometry.coordinates){
      if(line.length<2)continue;
-     const pts=line.map(p=>{const q=project(p);return new THREE.Vector3(q[0],-.17,-q[1]);});
+     const pts=line.map(p=>{const q=project(p);return new THREE.Vector3(q[0],-.035,-q[1]);});
      const curve=new THREE.CatmullRomCurve3(pts);
      const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*3),.045,5,false),riverMat);
      worldGroup.add(mesh);
@@ -490,10 +490,10 @@ for(let i=0;i<data.features.length;i++){
  }
  if(props.labelRank<=3||i<18)makeLabel(worldGroup,regions[i],regionPositions[i].x,regionPositions[i].z);
 }
-const p=regionPositions[0];
+const markerIndex=selected>=0?selected:0,p=regionPositions[markerIndex];
 if(p){
- const marker=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,8,28),new THREE.MeshBasicMaterial({color:"#fff0ad",transparent:true,opacity:.95}));
- marker.rotation.x=-Math.PI/2;marker.position.set(p.x,-.035,p.z);marker.userData.capitalMarker=true;worldGroup.add(marker);
+ selectionMarker=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,8,28),new THREE.MeshBasicMaterial({color:"#fff0ad",transparent:true,opacity:.95}));
+ selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.set(p.x,-.025,p.z);worldGroup.add(selectionMarker);
 }
 }
 
