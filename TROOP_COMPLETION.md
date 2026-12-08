@@ -9,7 +9,7 @@ This is the active work plan for the troop visual overhaul. The APK release is i
 | 1. Character design | Face variation, hair, beards, proportions, readable silhouettes | Improved: six skin-tone variants and layered face textures; still procedural, not photoreal scanned heads | Close-up screenshots show distinct, coherent faces on every troop role |
 | 2. Historical equipment | Armour, helmets, textiles, shields, weapons, materials and attachment fit | In progress: role/faction-specific equipment pass added; final asset fit still needs review | No floating/clipping equipment; weapon and shield silhouette matches role |
 | 3. Faction identity | Persian and opposing army colour, shape, insignia and kit | In progress: separate palette, headgear and shield treatments; full faction art pass pending | Both armies are identifiable at normal gameplay zoom without relying only on colour |
-| 4. Cavalry | Horse body, tack, rider equipment, rig and gait | In progress: custom horse/rider and procedural gait exist; production-quality skinned horse asset is pending | Walk/trot/gallop, turning, attack and death tested without foot sliding |
+| 4. Cavalry | Horse body, tack, rider equipment, rig and gait | Improved: a 7.3k-triangle CC BY 4.0 animated horse with Idle/Walk/Run is integrated, rider/tack remain separate and procedural horse is fallback; close-up combat gait and death still need QA | Walk/trot/gallop, turning, attack and death tested without foot sliding |
 | 5. Animation | Idle, walk, run, attack, defend, hit, death and role-specific actions | Improved: clip-name aliases, missing-clip procedural fallback, cross-fades and distance-based mixer update throttling; source-specific combat clips and visual QA remain | All required clips play and cross-fade correctly for each unit type |
 | 6. Performance and QA | Mobile budgets, LOD, draw calls, offline loading, memory and regression checks | Improved: distant animation update throttling, static CI checks and service-worker fix preserving the separately cached NOAA elevation grid; physical-device profiling remains outstanding | Stable battle scene on target Android device with all models loaded offline |
 | 7. Release packaging | Freeze assets, package offline, version, build and install verification | BLOCKED by design until tracks 1–6 pass | Only then run the APK workflow and perform device installation test |
@@ -18,10 +18,11 @@ This is the active work plan for the troop visual overhaul. The APK release is i
 
 - Six rigged humanoid GLB sources remain the current animated base set. They are useful for animation integration but are not yet photorealistic historical character models.
 - The Persian-inspired face and equipment details are procedural overlays, not high-resolution sculpted heads or physically simulated garments. Skin tone, hair, beard and facial texture now vary by troop instance, but this is not photoreal scanned facial art.
-- Cavalry currently uses a procedural horse/rider construction; it is not yet a production skinned horse character.
+- Cavalry now loads a lightweight node-animated horse GLB (Idle/Walk/Run), with a procedural fallback; the mount is not a skinned horse rig and still needs in-game fit and gait review.
 - CC0 static models can be used as visual references or static props, but must not replace rigged units until they have a compatible skeleton and verified animation clips.
 - No APK is to be generated during the completion phase. The APK workflow is manual-only until the release gate is explicitly opened.
-- Animation playback now resolves common clip-name variants and falls back to procedural motion when a requested source clip is absent. Distant character mixers update less frequently to reduce mobile CPU cost.
+- Animation playback now resolves common clip-name variants and falls back to procedural motion when a requested source clip is absent. Distant character and horse mixers update less frequently to reduce mobile CPU cost.
+- The cavalry loader, offline PWA cache and manual APK workflow now include the lightweight Vinish.Dev horse GLB. The asset is under CC BY 4.0 and is credited in ASSETS.md.
 - Service-worker activation now preserves the separate NOAA elevation-data cache instead of deleting it during an app update. Android metadata and in-game labels are aligned to version 1.8.3.
 
 ## Release gate checklist
