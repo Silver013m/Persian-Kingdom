@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17251d">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Persian Kingdom Final Edition 1.8.1</title>
+<title>Persian Kingdom Final Edition 1.8.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111a16;color:#f2e5c3;font-family:Tahoma,Arial;overflow:hidden}
@@ -69,7 +69,7 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 </div>
 </div>
 </div>
-<footer>Persian Kingdom Final Edition 1.8.1 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories</footer>
+<footer>Persian Kingdom Final Edition 1.8.2 · Natural Earth Geography · NOAA ETOPO 2022 Relief · Geographic Territories</footer>
 
 <script src="./data/world-map.js"></script>
 <script src="./data/admin-regions.js"></script>
@@ -211,8 +211,8 @@ function playTroopAnimation(root,name,loop){
  action.enabled=true;
  action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);
  action.clampWhenFinished=!loop;
- action.fadeIn(.12).play();
- if(d.currentAction&&d.currentAction!==action)d.currentAction.fadeOut(.12);
+ action.fadeIn(.16).play();
+ if(d.currentAction&&d.currentAction!==action)d.currentAction.fadeOut(.16);
  d.currentAction=action;
  d.currentAnimation=clip.name;
  return true;
@@ -299,56 +299,69 @@ function addPersianHeadgear(root,key,persian){
 function addHistoricalEquipment(root,key){
  const d=root.userData;if(d.historicalDetailsApplied)return;
  const persian=d.faction==="persia",type=d.type;
- const cloth=persian?"#963b2e":"#344e68",leather=persian?"#70462d":"#4b4b46";
+ const cloth=persian?"#963b2e":"#344e68",leather=persian?"#70462d":"#45494d";
  const bronze=persian?"#b58a43":"#7d8790",scaleColor=persian?"#b6a16c":"#66717a";
+ const darkMetal=persian?"#72572f":"#414b56";
  addPersianHeadgear(root,key,persian);
- // Layered tunic, leather belt, shoulder straps and bracers.
- meshBox(root,0,.84,.145,.43,.095,.055,leather);
- meshBox(root,0,.84,.181,.075,.075,.025,bronze);
+ meshBox(root,0,.84,.145,.45,.105,.065,leather);
+ meshBox(root,0,.84,.185,.085,.075,.026,bronze);
  for(const side of [-1,1]){
+  const strap=meshBox(root,side*.13,1.22,.177,.045,.58,.025,bronze);strap.rotation.z=side*.19;
   const bracer=meshBox(root,side*.29,1.12,.10,.095,.24,.085,bronze);bracer.rotation.z=side*.12;
-  meshBox(root,side*.17,1.49,.02,.13,.12,.23,cloth);
+  meshBox(root,side*.17,1.49,.02,.15,.13,.25,cloth);
   meshBox(root,side*.13,.12,.055,.18,.07,.29,leather);
+  for(let n=0;n<3;n++)sphere(root,side*(.18+n*.025),1.48-n*.035,.16,.012,bronze);
  }
- // Scale cuirass for elite troops; lighter units keep a reinforced leather vest.
- if(type==="immortal"||type==="sparabara"||key==="heavy"||key==="enemyHeavy"){
+ const elite=type==="immortal"||type==="sparabara"||key==="heavy"||key==="enemyHeavy";
+ if(elite){
   addScaleArmor(root,scaleColor,.17);addScaleArmor(root,scaleColor,-.17);
   meshBox(root,0,1.51,.02,.46,.10,.31,bronze);
+  for(let side of [-1,1]){
+   const pauldron=sphere(root,side*.22,1.48,0,.13,bronze);pauldron.scale.set(1.25,.55,1.05);
+   for(let n=0;n<3;n++)meshBox(root,side*.22,1.39-n*.045,.13,.12,.018,.025,darkMetal);
+  }
  }else{
   meshBox(root,0,1.18,.15,.39,.45,.045,persian?"#a64a35":"#536579");
+  for(let y=.98;y<1.38;y+=.08)meshBox(root,0,y,.181,.35,.012,.012,bronze);
  }
- // A short mantle hangs behind the shoulders, with a contrasting woven border.
  const mantle=meshBox(root,0,1.12,-.17,.43,.72,.045,cloth);mantle.rotation.x=-.06;
  for(let y=.82;y<=1.43;y+=.15)meshBox(root,0,y,-.202,.42,.018,.018,persian?"#d4ad61":"#a8b2b8");
- // A small belt pouch and an Achaemenid-style short sword.
+ for(let side=-1;side<=1;side++)meshBox(root,side*.13,.57,.16,.11,.25,.035,leather);
  meshBox(root,-.25,.78,.13,.12,.15,.09,leather);
- addAkinakes(root,.28,.78,.19);
+ for(let i=0;i<2;i++)sphere(root,-.25+i*.045,.82,.185,.018,bronze);
+ if(type!=="archer")addAkinakes(root,.28,.78,.19);
+ if(elite){
+  const neck=sphere(root,0,1.67,-.015,.17,darkMetal);neck.scale.set(1,.34,.85);
+  for(let side of [-1,1])meshBox(root,side*.15,1.69,-.01,.035,.16,.12,bronze);
+ }
  if(type==="archer"){
   const q=cylinder(root,-.25,1.31,-.18,.09,.11,.48,leather,8);q.rotation.z=-.18;
-  for(let i=0;i<5;i++){
-   const x=-.31+i*.03;
-   cylinder(root,x,1.57,-.19,.009,.009,.42,"#c5a36b",5);
-   cone(root,x,1.79,-.19,.025,.08,"#d8d0b9",5);
-  }
+  for(let i=0;i<6;i++){const x=-.32+i*.03;cylinder(root,x,1.57,-.19,.009,.009,.42,"#c5a36b",5);cone(root,x,1.79,-.19,.025,.08,"#d8d0b9",5);}
   if(persian)makeBow(root,.36,1.48,.18);
   else{
-   meshBox(root,.36,1.47,.16,.42,.10,.08,"#765332");
-   for(let i=0;i<3;i++)cylinder(root,.23+i*.11,1.47,.2,.018,.018,.28,"#b9b9ae",5).rotation.z=Math.PI/2;
+   meshBox(root,.37,1.48,.16,.48,.075,.09,"#765332");
+   meshBox(root,.37,1.57,.16,.075,.035,.48,"#a7a9a5");
+   cylinder(root,.37,1.49,.39,.012,.012,.35,"#d4d0c3",5).rotation.x=Math.PI/2;
+   meshBox(root,.37,1.40,.16,.08,.14,.08,leather);
   }
  }else{
-  const spear=cylinder(root,.39,1.18,.04,.025,.025,1.72,"#80613e",6);
-  spear.rotation.z=-.025;
-  cone(root,.39,2.07,.04,.065,.23,bronze,6);
-  sphere(root,.39,.30,.04,.035,bronze);
+  const longReach=type==="immortal"||type==="sparabara";
+  const shaft=cylinder(root,.39,1.18,.04,.026,.026,longReach?1.9:1.55,"#80613e",7);shaft.rotation.z=-.025;
+  cone(root,.39,longReach?2.16:1.99,.04,.068,.25,bronze,7);
+  cylinder(root,.39,.29,.04,.035,.035,.10,darkMetal,6);
  }
  if(type==="sparabara"){
   makeWickerShield(root,-.43,1.02,.22,.58,1.08,persian?"#98663c":"#59606a");
+  for(let side of [-1,1])for(let n=0;n<4;n++)sphere(root,-.43+side*.22,.62+n*.25,.285,.018,bronze);
  }else if(type==="immortal"||type==="takabara"){
   makeDiscShield(root,-.42,1.02,.20,persian?"#8e342b":"#465b70");
+  const emblem=sphere(root,-.42,1.02,.255,.10,persian?"#d8b15d":"#b9c0c5");emblem.scale.set(1,.16,1);
+  for(let n=0;n<8;n++){const angle=n*Math.PI/4;sphere(root,-.42+Math.cos(angle)*.255,1.02+Math.sin(angle)*.255,.245,.018,bronze);}
   if(type==="takabara")for(let i=0;i<2;i++)meshBox(root,.48+i*.06,1.15,-.02,.035,.72,.035,"#795a36");
- }
- // Distinctive cloak clasp and small metal fittings.
+ }else if(type!=="archer")makeDiscShield(root,-.40,.98,.18,persian?"#8b302b":"#465b70");
  sphere(root,0,1.48,.18,.055,bronze);
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.014,5,12),material(bronze,.55));
+ collar.rotation.x=Math.PI/2;collar.position.set(0,1.56,0);root.add(collar);
  d.historicalDetailsApplied=true;
 }
 function addCavalryDetails(root,persian){
