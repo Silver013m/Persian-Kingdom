@@ -804,6 +804,7 @@ function makeCity(){
  for(let x=-9;x<=9;x+=2.2){
   for(let z=-9;z<=9;z+=2.1){
    if(Math.abs(x)<3.3&&Math.abs(z)<3.3)continue;
+   if([[-8,7],[8,7],[8,-8],[-8,-8]].some(p=>Math.hypot(x-p[0],z-p[1])<2.0))continue;
    const seed=Math.round((x+15)*31+(z+15)*17);
    if(rnd(seed)>.3){
     const size=.62+rand(0,.28,seed+7);
