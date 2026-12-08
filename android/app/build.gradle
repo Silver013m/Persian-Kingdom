@@ -10,8 +10,8 @@ android {
         applicationId 'org.persiankingdom.game'
         minSdk 23
         targetSdk 35
-        versionCode 8
-        versionName '1.7.0'
+        versionCode 9
+        versionName '1.8.0'
     }
 
     sourceSets {
@@ -23,6 +23,7 @@ def copyGameAssets = tasks.register('copyGameAssets', Copy) {
     from(rootProject.projectDir.parentFile) {
         include 'index.html'
         include 'three.min.js'
+        include 'gltf-loader.js'
         include 'sw.js'
         include 'manifest.webmanifest'
         include 'icon.svg'
