@@ -22,7 +22,7 @@ for label, pattern in checks.items():
     if not re.search(pattern, html):
         raise SystemExit(f"FAIL: missing {label}")
     print(f"PASS: {label}")
-required_clips = ["Idle", "Walk", "Run", "Death", "Hit", "Attack"]
+required_clips = ["Idle", "Walk", "Run", "Attack", "Defend", "Hit", "Death"]
 for clip in required_clips:
     if clip.lower() not in html.lower():
         raise SystemExit(f"FAIL: animation state {clip} is not referenced")
