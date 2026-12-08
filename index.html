@@ -153,11 +153,67 @@ s.src=urls[index];
 s.onload=()=>{
 if(window.THREE){
 THREE=window.THREE;
-try{startEngine()}catch(e){showError(e.message||String(e))}
+loadGLTFSupport(()=>{try{startEngine()}catch(e){showError(e.message||String(e))}});
 }else loadLibrary(urls,index+1);
 };
 s.onerror=()=>loadLibrary(urls,index+1);
 document.head.appendChild(s);
+}
+
+let realisticGLTFLoader=null;
+const realisticTroopTemplates={};
+const REALISTIC_TROOP_ASSETS={
+ persian:"https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e",
+ archer:"https://cdn.mint.gg/owned-artifacts/bc7dabf5d5273aa4b305ed54fa9ca89d88e64e7422abc5f5b81c173da12d34cf",
+ enemy:"https://cdn.mint.gg/owned-artifacts/d6315e8b016568a81e8b6f0dff0ab9ce4f4597b7eb7b04579d83f62fb4210fe5"
+};
+function loadGLTFSupport(done){
+ if(THREE.GLTFLoader){realisticGLTFLoader=new THREE.GLTFLoader();done();return;}
+ const script=document.createElement("script");
+ script.src="https://cdn.jsdelivr.net/npm/three@0.150.1/examples/js/loaders/GLTFLoader.js";
+ script.onload=()=>{if(THREE.GLTFLoader)realisticGLTFLoader=new THREE.GLTFLoader();done();};
+ script.onerror=()=>{console.warn("GLTFLoader unavailable; using built-in troops");done();};
+ document.head.appendChild(script);
+}
+function troopAssetKey(root){
+ const d=root.userData;
+ if(d.type==="cavalry")return null;
+ if(d.faction==="enemy")return "enemy";
+ if(d.type==="archer")return "archer";
+ return "persian";
+}
+function applyRealisticTroopModel(root){
+ if(!realisticGLTFLoader||!root||root.userData.realisticModelApplied)return;
+ const key=troopAssetKey(root),template=key&&realisticTroopTemplates[key];
+ if(!template)return;
+ const model=template.clone(true);
+ const bounds=new THREE.Box3().setFromObject(model),size=new THREE.Vector3();
+ bounds.getSize(size);
+ if(!Number.isFinite(size.y)||size.y<=0)return;
+ const scale=2.12/size.y;
+ model.scale.setScalar(scale);
+ model.position.y=-bounds.min.y*scale;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ (root.userData.proceduralVisuals||[]).forEach(o=>{o.visible=false;});
+ root.add(model);
+ root.userData.realisticModelApplied=true;
+ root.userData.realisticModelKey=key;
+}
+function loadRealisticTroopModels(){
+ if(!realisticGLTFLoader)return;
+ const keys=Object.keys(REALISTIC_TROOP_ASSETS);
+ keys.forEach(key=>{
+  realisticGLTFLoader.load(REALISTIC_TROOP_ASSETS[key],gltf=>{
+   realisticTroopTemplates[key]=gltf.scene;
+   animatedTroops.forEach(applyRealisticTroopModel);
+   const info=document.getElementById("info");
+   if(info&&activeScene==="battle")info.textContent="مدل‌های واقع‌گرای جنگجویان بارگذاری شدند · "+(Object.keys(realisticTroopTemplates).length)+"/3";
+  },undefined,error=>console.warn("Troop model load failed:",key,error));
+ });
+}
+function registerTroopVisuals(root){
+ root.userData.proceduralVisuals=root.children.slice();
+ applyRealisticTroopModel(root);
 }
 
 function material(color,roughness=.92){
@@ -954,6 +1010,7 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
   cylinder(root,.32,1.2,0,.03,.03,.9,"#a17a45",6);
  }
  meshBox(root,0,.68,.17,.42,.05,.03,"#c5a15b");
+ registerTroopVisuals(root);
  return root;
 }
 function battleRelief(x,z){
@@ -1331,6 +1388,7 @@ clock=new THREE.Clock();
 addLights();
 worldGroup=group(scene);terrainGroup=group(scene);cityGroup=group(scene);battleGroup=group(scene);
 makeWorld()
+loadRealisticTroopModels();
 loadElevationGrid().then(values=>{elevationGrid=values;buildElevationLayer(values);makeWorld();const s=document.getElementById("terrainStatus");if(s)s.textContent=window.PK_ELEVATION_GRID?"عوارض واقعی داخلی فعال · آفلاین":"عوارض واقعی فعال · ۰٫۵ درجه";if(selected>=0)updateSelected();}).catch(err=>{console.warn("ETOPO terrain unavailable:",err);const s=document.getElementById("terrainStatus");if(s)s.textContent="داده ارتفاعات دریافت نشد · اتصال اینترنت را بررسی کن";});
 cityGroup.visible=false;battleGroup.visible=false;
 cameraSet();bindControls();
