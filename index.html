@@ -82,7 +82,14 @@ const regions=[
 "پارت","گرگان","کرمان","سیستان","آریا","رخج","هیرکانیه","آذربایجان",
 "عربستان","نوبه","لیبی","قبرس","قفقاز","سکاها","تراکیه","مقدونیه",
 "هخامنش","شوش","پاسارگاد","تخت جمشید","هرات","بلخ","مرو","سمرقند",
-"سند","پنجاب","آناتولی","شام","اورشلیم","مدیترانه","دریای خزر","خلیج فارس"
+"سند","پنجاب","آناتولی","شام","اورشلیم","مدیترانه","دریای خزر","خلیج فارس",
+"خراسان","نیشابور","طوس","قاین","طبس","دامغان","ری","قزوین",
+"زنجان","اردبیل","ارومیه","وان","موصل","نینوا","دیاربکر","ادسا",
+"انطاکیه","حلب","دمشق","غزه","سینا","اسکندریه","ممفیس","تبس",
+"قرطاج","سیرنائیکا","فزان","طرابلس","صنعا","حضرموت","عدن","مکه",
+"مدینه","لحسا","بحرین","قطر","مسقط","مکران","هرمز","قندهار",
+"غزنی","کابل","پشاور","تاکسیلا","کشمیر","گندهارا","فرغانه","چاچ",
+"بخارا","خجند","پنجکنت","ختن","کاشغر","یوتیان","آلتای","دریای آرال"
 ];
 
 const owners=[
@@ -91,7 +98,8 @@ const owners=[
 "neutral","persia","persia","neutral","neutral","neutral","persia","neutral",
 "enemy","neutral","neutral","enemy","neutral","enemy","enemy","enemy",
 "persia","persia","persia","persia","neutral","neutral","neutral","neutral",
-"neutral","neutral","enemy","enemy","enemy","neutral","neutral","persia"
+"neutral","neutral","enemy","enemy","enemy","neutral","neutral","persia",
+"persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral","persia","neutral","neutral","enemy","neutral","neutral","enemy","neutral","neutral"
 ];
 
 const terrain=[];
@@ -169,7 +177,7 @@ fill.position.set(15,9,-15);scene.add(fill);
 }
 
 function addGround(){
-const g=new THREE.Mesh(new THREE.PlaneGeometry(80,65),material("#879477"));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(110,90),material("#879477"));
 g.rotation.x=-Math.PI/2;g.position.y=-.3;g.receiveShadow=true;worldGroup.add(g);
 }
 
@@ -311,9 +319,9 @@ plain:"#b3a078",desert:"#c4a06c",forest:"#668052",
 mountain:"#77786d",wetland:"#81936c",coast:"#b5a77d"
 };
 
-for(let i=0;i<48;i++){
-const col=i%8,row=Math.floor(i/8);
-const x=(col-3.5)*2.65,z=(row-2.5)*2.65;
+for(let i=0;i<regions.length;i++){
+const col=i%12,row=Math.floor(i/12);
+const x=(col-5.5)*2.65,z=(row-4.5)*2.65;
 let type="plain";
 if([1,6,8,9,14,20,28,29,36,37].includes(i))type="mountain";
 if([4,7,15,22,30,39].includes(i))type="forest";
@@ -439,7 +447,7 @@ camera.lookAt(target);
 
 function resetCamera(){
 yaw=.7;pitch=.88;
-distance=activeScene==="world"?29:18;
+distance=activeScene==="world"?43:18;
 if(target)cameraSet();
 }
 
@@ -450,7 +458,7 @@ worldGroup.visible=name==="world";
 cityGroup.visible=name==="city";
 battleGroup.visible=name==="battle";
 target.set(0,0,0);
-distance=name==="world"?29:18;
+distance=name==="world"?43:18;
 yaw=.7;pitch=.88;cameraSet();
 document.getElementById("info").textContent=
 name==="world"?"نقشه جهان تاریخی · مناطق قابل انتخاب":
@@ -524,7 +532,7 @@ if(dx<5&&dy<5)pick(e);
 });
 el.addEventListener("pointercancel",()=>drag=false);
 el.addEventListener("wheel",e=>{
-distance=Math.max(8,Math.min(48,distance+e.deltaY*.025));
+distance=Math.max(8,Math.min(75,distance+e.deltaY*.025));
 cameraSet();
 },{passive:true});
 }
@@ -556,8 +564,8 @@ stage.insertBefore(renderer.domElement,document.getElementById("panel"));
 
 scene=new THREE.Scene();
 scene.background=new THREE.Color("#a8b7ae");
-scene.fog=new THREE.Fog("#a8b7ae",35,75);
-camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,180);
+scene.fog=new THREE.Fog("#a8b7ae",55,125);
+camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,260);
 target=new THREE.Vector3(0,0,0);
 raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
 clock=new THREE.Clock();
