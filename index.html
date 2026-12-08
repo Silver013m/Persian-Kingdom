@@ -443,7 +443,7 @@ function buildElevationContours(values){
     const va=hs[a],vb=hs[b];
     if((va<level&&vb>=level)||(vb<level&&va>=level)){
      const t=(level-va)/(vb-va),lat=-89.9916667+(ra+(rb-ra)*t)*.5,lon=-179.9916667+(ca+(cb-ca)*t)*.5;
-     crossings.push([(lon-45)*.55,Math.max(-3.2,Math.min(10.5,level/560))+.035,-(lat-30)*.55]);
+     crossings.push([(lon-45)*.55,Math.max(-4.5,Math.min(14.5,level/390))+.075,-(lat-30)*.55]);
     }
    };
    edge(0,1,r,col,r,col+1);edge(1,2,r,col+1,r+1,col+1);edge(2,3,r+1,col+1,r+1,col);edge(3,0,r+1,col,r,col);
@@ -513,6 +513,30 @@ function markSelectedRegion(index){
  selectionMarker=new THREE.Mesh(new THREE.TorusGeometry(.72,.06,8,28),new THREE.MeshBasicMaterial({color:"#fff0a6",transparent:true,opacity:1}));
  selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.set(p.x,11.25,p.z);selectionMarker.renderOrder=6;worldGroup.add(selectionMarker);
 }
+function terrainWorldHeightAtProjected(x,y){
+ const lon=x/.55+45,lat=y/.55+30,h=sampleElevation(lon,lat);
+ return h===null?-.115:Math.max(-4.5,Math.min(14.5,h/390))+.055;
+}
+function makeDrapedRegionGeometry(shape){
+ const base=new THREE.ShapeGeometry(shape),src=base.attributes.position,index=base.index;
+ const vertices=[],triangle=(a,b,c,depth)=>{
+  if(depth>0){
+   const ab=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],bc=[(b[0]+c[0])*.5,(b[1]+c[1])*.5],ca=[(c[0]+a[0])*.5,(c[1]+a[1])*.5];
+   triangle(a,ab,ca,depth-1);triangle(ab,b,bc,depth-1);triangle(ca,bc,c,depth-1);triangle(ab,bc,ca,depth-1);return;
+  }
+  for(const p of [a,b,c])vertices.push(p[0],p[1],terrainWorldHeightAtProjected(p[0],p[1]));
+ };
+ const count=index?index.count:src.count;
+ for(let i=0;i+2<count;i+=3){
+  const ia=index?index.getX(i):i,ib=index?index.getX(i+1):i+1,ic=index?index.getX(i+2):i+2;
+  triangle([src.getX(ia),src.getY(ia)],[src.getX(ib),src.getY(ib)],[src.getX(ic),src.getY(ic)],2);
+ }
+ base.dispose();
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+ geo.computeVertexNormals();
+ return geo;
+}
 function makeWorld(){
 clear(worldGroup);regionMeshes=[];regionPositions.length=0;
 addGround();
@@ -547,13 +571,12 @@ for(let i=0;i<data.features.length;i++){
   if(!poly[0]||poly[0].length<4)continue;
   const shape=makePath(poly[0],THREE.Shape);
   for(let r=1;r<poly.length;r++)if(poly[r].length>3)shape.holes.push(makePath(poly[r],THREE.Path));
-  const regionHeight=regionElevation(i),surfaceY=regionHeight===null?-.115:Math.max(-4.2,Math.min(14.5,regionHeight/390))+.09;
-  const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),fill);
-  mesh.rotation.x=-Math.PI/2;mesh.position.y=surfaceY;mesh.renderOrder=2;mesh.userData.index=i;
+  const mesh=new THREE.Mesh(makeDrapedRegionGeometry(shape),fill);
+  mesh.rotation.x=-Math.PI/2;mesh.renderOrder=2;mesh.userData.index=i;
   mesh.receiveShadow=false;worldGroup.add(mesh);regionMeshes.push(mesh);
   for(const ring of poly){
    if(ring.length<4)continue;
-   const points=ring.map(c=>{const q=project(c);return new THREE.Vector3(q[0],surfaceY+.035,-q[1]);});
+   const points=ring.map(c=>{const q=project(c);return new THREE.Vector3(q[0],terrainWorldHeightAtProjected(q[0],q[1])+.045,-q[1]);});
    const border=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),lineMat);
    border.renderOrder=3;worldGroup.add(border);
   }
