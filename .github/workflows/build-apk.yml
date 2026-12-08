@@ -9,6 +9,8 @@ on:
       - 'sw.js'
       - 'manifest.webmanifest'
       - 'icon.svg'
+      - 'data/**'
+      - 'scripts/**'
       - 'android/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
@@ -37,6 +39,14 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
+
+      - name: Verify offline assets inside APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -q 'assets/index.html'
+          unzip -l "$APK" | grep -q 'assets/three.min.js'
+          unzip -l "$APK" | grep -q 'assets/data/world-map.json'
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4

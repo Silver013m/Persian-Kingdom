@@ -129,11 +129,11 @@ function showError(message){
 document.getElementById("loading").style.display="none";
 const e=document.getElementById("error");
 e.style.display="flex";
-e.textContent="خطا در ساخت جهان سه‌بعدی:\n"+message+"\n\nاتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.";
+e.textContent="خطا در ساخت جهان سه‌بعدی:\n"+message+"\n\nفایل‌های بازی را بررسی و صفحه را دوباره بارگذاری کن.";
 }
 
 function loadLibrary(urls,index){
-if(index>=urls.length){showError("کتابخانه سه‌بعدی بارگذاری نشد. دسترسی به CDN را بررسی کن.");return}
+if(index>=urls.length){showError("فایل سه‌بعدی داخلی بارگذاری نشد. فایل three.min.js را بررسی کن.");return}
 const s=document.createElement("script");
 s.src=urls[index];
 s.onload=()=>{
@@ -718,11 +718,7 @@ if(!engineReady)showError(e.message||"خطای جاوااسکریپت");
 
 loadGame();ui();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
-loadLibrary([
-"./three.min.js",
-"https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js",
-"https://unpkg.com/three@0.150.1/build/three.min.js"
-],0);
+loadLibrary(["./three.min.js"],0);
 
 })();
 </script>
