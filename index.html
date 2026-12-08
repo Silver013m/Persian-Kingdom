@@ -636,7 +636,7 @@ function makeCityTerrain(){
   const hill=new THREE.Mesh(new THREE.SphereGeometry(1,14,9),material(i%4===0?"#777564":i%3===0?"#8b8064":"#77775f"));
   hill.scale.set(1.35+rand(0,.7,i+4),.48+rand(0,.6,i+8),1.05+rand(0,.8,i+12));
   hill.position.set(x,h+.05,z);hill.rotation.y=a;hill.castShadow=true;hill.receiveShadow=true;cityGroup.add(hill);
-  if(i%3===0)makeRocks(cityGroup,x,h+.02,z,.9);
+  if(i%3===0)makeRocks(cityGroup,x,z,.9);
  }
  for(let i=0;i<12;i++){
   const a=i/12*Math.PI*2,x=Math.cos(a)*14.4,z=Math.sin(a)*14.4,h=cityRelief(x,z);
