@@ -1167,9 +1167,42 @@ function makeDiscShield(parent,x,y,z,color){
  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.075,12),material(color));sh.rotation.x=Math.PI/2;sh.position.set(x,y,z);parent.add(sh);
  sphere(parent,x,y,z+.05,.075,"#d4b568");return sh;
 }
+function mergeFaceGeometry(parent){
+ const positions=[],normals=[],colors=[];
+ const children=parent.children.slice();
+ for(const mesh of children){
+  if(!mesh.isMesh||!mesh.geometry)continue;
+  mesh.updateMatrix();
+  let geometry=mesh.geometry.clone().applyMatrix4(mesh.matrix);
+  if(geometry.index)geometry=geometry.toNonIndexed();
+  if(!geometry.getAttribute("normal"))geometry.computeVertexNormals();
+  const p=geometry.getAttribute("position"),n=geometry.getAttribute("normal");
+  const color=mesh.material?.color||new THREE.Color("#ffffff");
+  for(let i=0;i<p.count;i++){
+   positions.push(p.getX(i),p.getY(i),p.getZ(i));
+   normals.push(n.getX(i),n.getY(i),n.getZ(i));
+   colors.push(color.r,color.g,color.b);
+  }
+  geometry.dispose();parent.remove(mesh);
+ }
+ if(!positions.length)return;
+ const merged=new THREE.BufferGeometry();
+ merged.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ merged.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
+ merged.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+ merged.computeBoundingSphere();
+ const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:0});
+ const faceMesh=new THREE.Mesh(merged,material);faceMesh.castShadow=true;faceMesh.receiveShadow=true;parent.add(faceMesh);
+ parent.userData.mergedFaceGeometry=true;
+ parent.userData.faceMaterialCache?.forEach(m=>m.dispose());
+ delete parent.userData.faceMaterialCache;
+}
 function addFaceTube(parent,points,radius,color){
  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
- const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,14,radius,7,false),new THREE.MeshStandardMaterial({color,roughness:.86}));
+ const cache=parent.userData.faceMaterialCache;
+ let material=cache?.get(color);
+ if(!material){material=new THREE.MeshStandardMaterial({color,roughness:.86});cache?.set(color,material);}
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,14,radius,7,false),material);
  mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
 function addThreeDimensionalFaceDetails(parent,cx,cy,cz,skinTone,variant,beard){
@@ -1177,7 +1210,7 @@ function addThreeDimensionalFaceDetails(parent,cx,cy,cz,skinTone,variant,beard){
  const beardTone=["#211915","#493126","#65432e","#29201c","#352820","#70472f"][variant%6];
  const skinLight=["#d9a27e","#cc916d","#bd805f","#d19a73","#b77b59","#e0ad85"][variant%6];
  const skinShadow=["#87543e","#75442f","#6e3f2d","#805039","#673b2a","#8d5b40"][variant%6];
- const standard=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
+ const cache=new Map();parent.userData.faceMaterialCache=cache;\n const standard=(color,roughness=.82)=>{let m=cache.get(color);if(!m){m=new THREE.MeshStandardMaterial({color,roughness,metalness:0});cache.set(color,m);}return m;};
  const ellipsoid=(x,y,z,rx,ry,rz,color,segments=18)=>{
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,segments,Math.max(10,Math.floor(segments*.72))),standard(color));
   mesh.position.set(x,y,z);mesh.scale.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -1261,7 +1294,7 @@ function addThreeDimensionalFaceDetails(parent,cx,cy,cz,skinTone,variant,beard){
 }
 function addTroopFace(root,cx,cy,cz,skinTone,variant=0,beard=true){
  const faceGroup=new THREE.Group();faceGroup.userData.keepWhenRealistic=true;
- addThreeDimensionalFaceDetails(faceGroup,cx,cy,cz,skinTone,variant,beard);
+ addThreeDimensionalFaceDetails(faceGroup,cx,cy,cz,skinTone,variant,beard);\n mergeFaceGeometry(faceGroup);
  root.userData.faceGroup=faceGroup;
  root.add(faceGroup);
 }
