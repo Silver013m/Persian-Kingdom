@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.persiankingdom.game'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.persiankingdom.game'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    sourceSets {
+        main.assets.srcDir("$buildDir/generated/gameAssets")
+    }
+}
+
+def copyGameAssets = tasks.register('copyGameAssets', Copy) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html'
+        include 'three.min.js'
+        include 'sw.js'
+        include 'manifest.webmanifest'
+        include 'icon.svg'
+    }
+    into("$buildDir/generated/gameAssets")
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(copyGameAssets)
+}
