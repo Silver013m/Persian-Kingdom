@@ -1210,7 +1210,8 @@ function addThreeDimensionalFaceDetails(parent,cx,cy,cz,skinTone,variant,beard){
  const beardTone=["#211915","#493126","#65432e","#29201c","#352820","#70472f"][variant%6];
  const skinLight=["#d9a27e","#cc916d","#bd805f","#d19a73","#b77b59","#e0ad85"][variant%6];
  const skinShadow=["#87543e","#75442f","#6e3f2d","#805039","#673b2a","#8d5b40"][variant%6];
- const cache=new Map();parent.userData.faceMaterialCache=cache;\n const standard=(color,roughness=.82)=>{let m=cache.get(color);if(!m){m=new THREE.MeshStandardMaterial({color,roughness,metalness:0});cache.set(color,m);}return m;};
+ const cache=new Map();parent.userData.faceMaterialCache=cache;
+ const standard=(color,roughness=.82)=>{let m=cache.get(color);if(!m){m=new THREE.MeshStandardMaterial({color,roughness,metalness:0});cache.set(color,m);}return m;};
  const ellipsoid=(x,y,z,rx,ry,rz,color,segments=18)=>{
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,segments,Math.max(10,Math.floor(segments*.72))),standard(color));
   mesh.position.set(x,y,z);mesh.scale.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
