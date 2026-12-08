@@ -55,6 +55,9 @@ footer{text-align:center;padding:6px;color:#bca978;font-size:9px}
 <div id="info">جهان باستان<br>یک منطقه را انتخاب کن</div>
 <div>
 <button onclick="claimSelected()">تصرف</button>
+<button onclick="attackSelected()">حمله</button>
+<button onclick="negotiate()">صلح</button>
+<button onclick="tradeResources()">تجارت</button>
 <button onclick="recruit()">سربازگیری</button>
 <button onclick="build()">ساخت</button>
 </div>
@@ -70,6 +73,9 @@ let activeScene="world",selected=-1,tiles=[],raycaster,mouse,target;
 let yaw=.7,pitch=.88,distance=29,drag=false,lastX=0,lastY=0;
 let engineReady=false,labelsVisible=true,clock;
 let animationId=0;
+const regionPositions=[];
+const aiOwned=[];
+let truceTurns=0;
 
 const state={
 gold:1200,food:900,wood:500,people:1200,
@@ -103,6 +109,11 @@ const owners=[
 ];
 
 const terrain=[];
+while(owners.length<regions.length)owners.push("neutral");
+function ownerOf(i){return state.owned.includes(i)?"persia":aiOwned.includes(i)?"enemy":owners[i]||"neutral";}
+function isAdjacent(a,b){if(a<0||b<0||a===b||!regionPositions[a]||!regionPositions[b])return false;const p=regionPositions[a],q=regionPositions[b];return Math.hypot(p.x-q.x,p.z-q.z)<3.35;}
+function hasPersianNeighbor(i){return state.owned.some(j=>isAdjacent(i,j));}
+function hasEnemyNeighbor(i){return regions.some((_,j)=>ownerOf(j)==="enemy"&&isAdjacent(i,j));}
 const rnd=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const rand=(min,max,n)=>min+(max-min)*rnd(n);
 
@@ -177,7 +188,7 @@ fill.position.set(15,9,-15);scene.add(fill);
 }
 
 function addGround(){
-const g=new THREE.Mesh(new THREE.PlaneGeometry(110,90),material("#879477"));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(150,115),material("#477d8b"));
 g.rotation.x=-Math.PI/2;g.position.y=-.3;g.receiveShadow=true;worldGroup.add(g);
 }
 
@@ -287,10 +298,7 @@ cone(parent,x,1.15,z,.48,.55,"#843d2d",4);
 }
 
 function makeBorder(parent,x,z,color){
-const points=[
-[x-1.22,z-1.22],[x+1.22,z-1.22],
-[x+1.22,z+1.22],[x-1.22,z+1.22],[x-1.22,z-1.22]
-];
+const points=[];for(let k=0;k<=6;k++){const a=Math.PI/3*k+Math.PI/6;points.push([x+1.32*Math.cos(a),z+1.32*Math.sin(a)]);}
 const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.17,p[1])));
 const geo=new THREE.TubeGeometry(curve,48,.025,4,false);
 parent.add(new THREE.Mesh(geo,material(color)));
@@ -321,7 +329,7 @@ mountain:"#77786d",wetland:"#81936c",coast:"#b5a77d"
 
 for(let i=0;i<regions.length;i++){
 const col=i%12,row=Math.floor(i/12);
-const x=(col-5.5)*2.65,z=(row-4.5)*2.65;
+const x=(col-5.5)*2.65+(row%2)*1.325+rand(-.20,.20,i+31),z=(row-4.5)*2.3+rand(-.16,.16,i+61);regionPositions[i]={x,z};
 let type="plain";
 if([1,6,8,9,14,20,28,29,36,37].includes(i))type="mountain";
 if([4,7,15,22,30,39].includes(i))type="forest";
@@ -330,12 +338,12 @@ if([2,3,10,11,12,13,16,17,21,23,27,32,33,34,35,38,41,42,43,44].includes(i))type=
 if([45,46,47].includes(i))type="coast";
 terrain[i]=type;
 
-const tile=new THREE.Mesh(new THREE.BoxGeometry(2.6,.24,2.6),material(colors[type]));
-tile.position.set(x,0,z);tile.receiveShadow=true;tile.castShadow=true;
+const tile=new THREE.Mesh(new THREE.CylinderGeometry(1.49,1.49,.28,6),material(colors[type]));
+tile.rotation.y=Math.PI/6;tile.position.set(x,0,z);tile.receiveShadow=true;tile.castShadow=true;
 tile.userData.index=i;worldGroup.add(tile);tiles.push(tile);
 
-const own=state.owned.includes(i)?"persia":owners[i];
-const borderColor=own==="persia"?"#d5b35e":own==="enemy"?"#9c5145":"#a8a18a";
+const own=ownerOf(i);
+const borderColor=own==="persia"?"#e1bd62":own==="enemy"?"#a4473b":own==="ally"?"#7196a6":"#b9b08d";
 makeBorder(worldGroup,x,z,borderColor);
 
 const detail=group(worldGroup);
@@ -468,18 +476,43 @@ name==="city"?"پایتخت شاهنشاهی · معماری هخامنشی":
 
 function updateSelected(){
 if(selected<0)return;
-document.getElementById("info").innerHTML=
-"<b>"+regions[selected]+"</b><br>"+
-(state.owned.includes(selected)?"قلمرو شاهنشاهی پارس":"منطقه مستقل یا دشمن");
+const owner=ownerOf(selected);
+const own=owner==="persia"?"قلمرو شاهنشاهی پارس":owner==="enemy"?"قلمرو دشمن":"منطقه بی‌طرف";
+document.getElementById("info").innerHTML="<b>"+regions[selected]+"</b><br>"+own+(hasPersianNeighbor(selected)?" · هم‌مرز با قلمرو تو":"");
 }
 
 function claimSelected(){
 if(selected<0){alert("ابتدا یک منطقه را انتخاب کن");return}
 if(state.owned.includes(selected)){alert("این منطقه متعلق به توست");return}
-if(state.gold<250||state.army<50){alert("منابع یا سرباز کافی نیست");return}
-state.gold-=250;state.army-=50;state.owned.push(selected);
+if(ownerOf(selected)==="enemy"){alert("این منطقه در اختیار دشمن است؛ از گزینه حمله استفاده کن.");return}
+if(!hasPersianNeighbor(selected)){alert("فقط می‌توانی مناطق هم‌مرز با قلمرو خودت را تصرف کنی.");return}
+if(state.gold<180||state.food<60){alert("منابع کافی نیست");return}
+state.gold-=180;state.food-=60;state.owned.push(selected);makeWorld();ui();updateSelected();
+}
+function attackSelected(){
+if(selected<0){alert("ابتدا یک منطقه را انتخاب کن");return}
+if(!hasPersianNeighbor(selected)){alert("برای حمله باید منطقه هم‌مرز با قلمروت باشد.");return}
+if(ownerOf(selected)!=="enemy"){alert("این منطقه متعلق به دشمن نیست؛ برای مناطق بی‌طرف از تصرف استفاده کن.");return}
+if(state.army<70){alert("برای حمله حداقل ۷۰ سرباز لازم داری.");return}
+const defenders=90+Math.floor(rnd(selected+state.turn*19)*180);
+const power=state.army+Math.floor(rnd(state.turn+selected*3)*100);
+state.army=Math.max(0,state.army-Math.floor(defenders*.55));
+if(power>=defenders){const aiIndex=aiOwned.indexOf(selected);if(aiIndex>=0)aiOwned.splice(aiIndex,1);state.owned.push(selected);state.gold=Math.max(0,state.gold-40);alert("پیروزی! "+regions[selected]+" تصرف شد.");}
+else{alert("حمله ناموفق بود؛ نیروهای تو عقب‌نشینی کردند.");}
 makeWorld();ui();updateSelected();
 }
+function tradeResources(){
+if(state.gold>=100){state.gold-=100;state.food+=180;alert("۱۰۰ طلا در برابر ۱۸۰ واحد غذا مبادله شد.");}
+else if(state.food>=180){state.food-=180;state.gold+=100;alert("۱۸۰ واحد غذا در برابر ۱۰۰ طلا مبادله شد.");}
+else{alert("برای تجارت منابع کافی نداری.");}
+ui();
+}
+function negotiate(){
+if(selected<0||ownerOf(selected)!=="enemy"||!hasPersianNeighbor(selected)){alert("یک منطقه دشمنِ هم‌مرز را برای مذاکره انتخاب کن.");return}
+if(state.gold<300){alert("برای مذاکره به ۳۰۰ طلا نیاز داری.");return}
+state.gold-=300;truceTurns=3;alert("آتش‌بس سه‌نوبتی برقرار شد.");ui();
+}
+
 function recruit(){
 if(state.gold<100||state.food<80){alert("منابع کافی نیست");return}
 state.gold-=100;state.food-=80;state.army+=50;ui();
@@ -491,10 +524,14 @@ state.gold-=180;state.wood-=100;state.buildings++;ui();
 alert("ساختمان جدید ساخته شد");
 }
 function nextTurn(){
-state.turn++;state.gold+=150+state.owned.length*30;
-state.food+=100;state.people+=20;ui();
-alert("نوبت "+state.turn+" آغاز شد");
+state.turn++;state.gold+=120+state.owned.length*35;state.food+=90+state.owned.length*8;state.wood+=25;state.people+=18;
+if(truceTurns>0)truceTurns--;
+const neutral=regions.map((_,i)=>i).filter(i=>ownerOf(i)==="neutral"&&hasEnemyNeighbor(i));
+if(neutral.length&&rnd(state.turn*13)>.35){const target=neutral[Math.floor(rnd(state.turn*29)*neutral.length)];aiOwned.push(target);}
+if(truceTurns===0){const frontier=state.owned.filter(i=>hasEnemyNeighbor(i));if(frontier.length&&rnd(state.turn*7)>.55){if(state.army>45){state.army-=35;alert("نیروهای مرزی حمله دشمن را دفع کردند؛ ۳۵ سرباز از دست رفت.");}else{const lost=frontier[Math.floor(rnd(state.turn*17)*frontier.length)];state.owned.splice(state.owned.indexOf(lost),1);alert("دشمن یکی از مناطق مرزی تو را تصرف کرد: "+regions[lost]);}}}
+makeWorld();ui();alert("نوبت "+state.turn+" آغاز شد. درآمد و تولید منابع محاسبه شد.");
 }
+
 function saveGame(){
 try{localStorage.setItem("pk3dSave",JSON.stringify(state));alert("بازی ذخیره شد")}
 catch(e){alert("ذخیره‌سازی در دسترس نیست")}
@@ -599,6 +636,9 @@ render();
 window.showScene=showScene;
 window.resetCamera=resetCamera;
 window.claimSelected=claimSelected;
+window.attackSelected=attackSelected;
+window.negotiate=negotiate;
+window.tradeResources=tradeResources;
 window.recruit=recruit;
 window.build=build;
 window.nextTurn=nextTurn;
@@ -610,7 +650,9 @@ if(!engineReady)showError(e.message||"خطای جاوااسکریپت");
 });
 
 loadGame();ui();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 loadLibrary([
+"./three.min.js",
 "https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js",
 "https://unpkg.com/three@0.150.1/build/three.min.js"
 ],0);
