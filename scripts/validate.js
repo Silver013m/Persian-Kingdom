@@ -15,8 +15,10 @@ if (html.includes("cdn.jsdelivr.net") || html.includes("unpkg.com")) throw new E
 if (!html.includes('navigator.serviceWorker.register("./sw.js")')) throw new Error("Offline service worker registration is missing");
 if (!html.includes('rel="manifest"')) throw new Error("PWA manifest link is missing");
 JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
-const map = JSON.parse(fs.readFileSync("data/world-map.json", "utf8"));
-if (map.type !== "FeatureCollection" || !Array.isArray(map.layers) || map.layers.length === 0 || !html.includes("makeGeoBackdrop()")) {
+const geoScript = fs.readFileSync("data/world-map.js", "utf8");
+if (!geoScript.startsWith("window.PK_WORLD_MAP=")) throw new Error("Geographic map script is invalid");
+const map = JSON.parse(geoScript.slice("window.PK_WORLD_MAP=".length).trim().replace(/;$/, ""));
+if (map.type !== "FeatureCollection" || !Array.isArray(map.layers) || map.layers.length !== 3 || !html.includes("makeGeoBackdrop()") || !html.includes('<script src="./data/world-map.js"></script>')) {
   throw new Error("Natural Earth map data is invalid");
 }
 console.log("Validation passed: JavaScript syntax, 120 regions, local Three.js, offline assets and Natural Earth map data.");
