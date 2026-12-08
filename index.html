@@ -170,6 +170,8 @@ const REALISTIC_TROOP_ASSETS={
  enemyArcher:"https://gobkit.com/freebies/human013/CourtCrossbowman.glb",
  enemyHeavy:"https://gobkit.com/freebies/human003/KnightCaptain.glb"
 };
+const HORSE_ASSET_URL="https://models.vinish.dev/animals/horse.glb";
+let realisticHorseTemplate=null;
 function loadGLTFSupport(done){
  if(THREE.GLTFLoader){realisticGLTFLoader=new THREE.GLTFLoader();done();return;}
  const script=document.createElement("script");
@@ -258,6 +260,42 @@ function applyRealisticTroopModel(root){
  playTroopAnimation(root,"Idle",true);
  addHistoricalEquipment(root,key);
 }
+function applyRealisticHorseModel(root){
+ if(!realisticHorseTemplate||!root||root.userData.type!=="cavalry"||root.userData.realisticHorseApplied)return;
+ const horse=realisticHorseTemplate.scene.clone(true);
+ const bounds=new THREE.Box3().setFromObject(horse),size=new THREE.Vector3();
+ bounds.getSize(size);
+ if(!Number.isFinite(size.y)||size.y<=0||!Number.isFinite(size.z)||size.z<=0)return;
+ const scale=Math.min(1.48/size.y,1.9/size.z);
+ horse.scale.setScalar(scale);
+ horse.rotation.y=Math.PI/2;
+ horse.position.y=-bounds.min.y*scale;
+ horse.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+ if(root.userData.horseVisual)root.userData.horseVisual.visible=false;
+ root.add(horse);
+ root.userData.realisticHorse=horse;
+ root.userData.horseClips=realisticHorseTemplate.animations||[];
+ root.userData.horseMixer=new THREE.AnimationMixer(horse);
+ root.userData.realisticHorseApplied=true;
+ playHorseAnimation(root,"Idle",true);
+}
+function playHorseAnimation(root,name,loop){
+ const d=root.userData,clips=d.horseClips,mixer=d.horseMixer;
+ if(!clips||!mixer)return false;
+ const clip=resolveTroopClip(clips,name);
+ if(!clip)return false;
+ if(d.currentHorseAnimation===clip.name&&d.currentHorseAction)return true;
+ const action=mixer.clipAction(clip);
+ action.reset();action.enabled=true;
+ action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);
+ action.clampWhenFinished=!loop;action.fadeIn(.2).play();
+ if(d.currentHorseAction&&d.currentHorseAction!==action)d.currentHorseAction.fadeOut(.2);
+ d.currentHorseAction=action;d.currentHorseAnimation=clip.name;
+ if(name==="Walk")action.timeScale=1.5;
+ else if(name==="Run")action.timeScale=.32;
+ else action.timeScale=1;
+ return true;
+}
 function loadRealisticTroopModels(){
  if(!realisticGLTFLoader)return;
  const keys=Object.keys(REALISTIC_TROOP_ASSETS);
@@ -271,6 +309,13 @@ function loadRealisticTroopModels(){
    if(info&&activeScene==="battle")info.textContent="انیمیشن‌های اسکلتی نیروها بارگذاری شدند · "+Object.keys(realisticTroopTemplates).length+"/"+keys.length;
   }
  });
+ realisticGLTFLoader.load("./models/horse.glb",finishHorse,undefined,()=>realisticGLTFLoader.load(HORSE_ASSET_URL,finishHorse,undefined,error=>console.warn("Animated horse load failed:",error)));
+ function finishHorse(gltf){
+  realisticHorseTemplate=gltf;
+  animatedTroops.forEach(applyRealisticHorseModel);
+  const info=document.getElementById("info");
+  if(info&&activeScene==="battle")info.textContent="اسب متحرک سه‌بعدی بارگذاری شد · Idle / Walk / Run";
+ }
 }
 function registerTroopVisuals(root){
  root.userData.proceduralVisuals=root.children.filter(o=>!o.userData.keepWhenRealistic);
@@ -1180,24 +1225,25 @@ function makeTroop(parent,x,z,type,faction,scale=.82){
  root.userData={type,faction,homeX:x,homeZ:z,phase:rand(0,Math.PI*2,x+z*13),weapon:null,shield:null,combatant:parent===battleGroup,hp:60,maxHp:60,attackCooldown:rand(0,.7,x*7+z*3)};animatedTroops.push(root);
  const persian=faction==="persia",cloth=persian?"#9b3e2e":"#365b83",trim=persian?"#d8b15d":"#a8b8c8",skinTones=["#d29a70","#bd8059","#a96e4e","#c28a64","#9e684c","#d9a77d"],skin=skinTones[Math.abs(Math.floor(x*7+z*11))%skinTones.length],leather="#69452e";
  if(type==="cavalry"){
+  const horseVisual=group(root);root.userData.horseVisual=horseVisual;
   const coat=persian?"#98643d":"#55483e",mane=persian?"#38251b":"#282522";
-  const horse=sphere(root,0,.78,-.08,.55,coat);horse.scale.set(1.32,.68,.70);
-  const neck=sphere(root,.38,1.08,-.08,.28,coat);neck.scale.set(.55,1.25,.7);neck.rotation.z=-.42;
-  const head=sphere(root,.57,1.34,-.08,.17,coat);head.scale.set(.8,1.15,.7);
+  const horse=sphere(horseVisual,0,.78,-.08,.55,coat);horse.scale.set(1.32,.68,.70);
+  const neck=sphere(horseVisual,.38,1.08,-.08,.28,coat);neck.scale.set(.55,1.25,.7);neck.rotation.z=-.42;
+  const head=sphere(horseVisual,.57,1.34,-.08,.17,coat);head.scale.set(.8,1.15,.7);
   root.userData.horseNeck=neck;
   for(const side of [-1,1]){
-   const ear=cone(root,.54+side*.08,1.55,-.08,.055,.22,coat,5);ear.rotation.z=side*.22;
-   sphere(root,.68,1.37,side*.105,.025,"#17130f");
-   sphere(root,.72,1.29,-.02,.025,"#2b1c16");
+   const ear=cone(horseVisual,.54+side*.08,1.55,-.08,.055,.22,coat,5);ear.rotation.z=side*.22;
+   sphere(horseVisual,.68,1.37,side*.105,.025,"#17130f");
+   sphere(horseVisual,.72,1.29,-.02,.025,"#2b1c16");
   }
-  for(let i=0;i<5;i++)sphere(root,.36+i*.055,1.32-i*.035,-.08,.07,mane).scale.set(.7,1.2,.65);
+  for(let i=0;i<5;i++)sphere(horseVisual,.36+i*.055,1.32-i*.035,-.08,.07,mane).scale.set(.7,1.2,.65);
   const tailPts=[new THREE.Vector3(-.48,.91,-.08),new THREE.Vector3(-.69,.75,-.08),new THREE.Vector3(-.76,.48,-.08),new THREE.Vector3(-.68,.30,-.08)];
   const tail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tailPts),18,.045,6,false),material(mane));
-  root.add(tail);root.userData.horseTail=tail;
+  horseVisual.add(tail);root.userData.horseTail=tail;
   root.userData.horseLegs=[];
   let legIndex=0;
   for(const side of [-1,1])for(const fore of [-1,1]){
-   const pivot=group(root);pivot.position.set(side*.23,.48,fore*.25);
+   const pivot=group(horseVisual);pivot.position.set(side*.23,.48,fore*.25);
    cylinder(pivot,0,-.19,0,.052,.065,.42,coat,6);
    sphere(pivot,0,-.41,.035,.075,"#49352a");
    root.userData.horseLegs.push(pivot);legIndex++;
@@ -1409,13 +1455,20 @@ function updateBattleAnimations(time){
  for(let i=0;i<animatedTroops.length;i++){
   const t=animatedTroops[i],d=t.userData;
   if(!t.visible)continue;
+  const dx=camera?camera.position.x-t.position.x:0,dz=camera?camera.position.z-t.position.z:0;
+  const distanceSq=dx*dx+dz*dz,interval=distanceSq>900?.12:distanceSq>400?.06:0;
   if(d.animationMixer){
-   const dx=camera?camera.position.x-t.position.x:0,dz=camera?camera.position.z-t.position.z:0;
-   const distanceSq=dx*dx+dz*dz,interval=distanceSq>900?.12:distanceSq>400?.06:0;
    d.animationAccumulator=(d.animationAccumulator||0)+dt;
    if(!interval||d.animationAccumulator>=interval){
     d.animationMixer.update(d.animationAccumulator);
     d.animationAccumulator=0;
+   }
+  }
+  if(d.horseMixer){
+   d.horseAnimationAccumulator=(d.horseAnimationAccumulator||0)+dt;
+   if(!interval||d.horseAnimationAccumulator>=interval){
+    d.horseMixer.update(d.horseAnimationAccumulator);
+    d.horseAnimationAccumulator=0;
    }
   }
   if(d.dying){
@@ -1479,11 +1532,14 @@ function updateBattleAnimations(time){
    if(d.weapon)d.weapon.rotation.z=-.18+Math.max(0,throwPhase)*.48;
    if(d.shield)d.shield.rotation.x=Math.PI/2+Math.max(0,throwPhase)*.06;
   }else if(d.type==="cavalry"){
-   t.position.y=battleRelief(t.position.x,t.position.z)-.12+Math.abs(Math.sin(phase*1.7))*.045;
+   t.position.y=battleRelief(t.position.x,t.position.z)-.12+(d.realisticHorseApplied?0:Math.abs(Math.sin(phase*1.7))*.045);
    if(d.weapon)d.weapon.rotation.z=-.08+Math.max(0,Math.sin(phase*.62))*.16;
-   if(d.horseLegs)d.horseLegs.forEach((leg,i)=>{leg.rotation.x=d.isMoving?Math.sin(phase*2.7+i*Math.PI)*.48:Math.sin(phase*.7+i)*.025;});
-   if(d.horseTail)d.horseTail.rotation.y=Math.sin(phase*.9)*.14;
-   if(d.horseNeck)d.horseNeck.rotation.z=-.42+Math.sin(phase*.8)*.035;
+   if(d.realisticHorseApplied)playHorseAnimation(t,d.isMoving?"Walk":"Idle",true);
+   else{
+    if(d.horseLegs)d.horseLegs.forEach((leg,i)=>{leg.rotation.x=d.isMoving?Math.sin(phase*2.7+i*Math.PI)*.48:Math.sin(phase*.7+i)*.025;});
+    if(d.horseTail)d.horseTail.rotation.y=Math.sin(phase*.9)*.14;
+    if(d.horseNeck)d.horseNeck.rotation.z=-.42+Math.sin(phase*.8)*.035;
+   }
   }
  }
 }
