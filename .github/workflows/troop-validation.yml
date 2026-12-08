@@ -32,5 +32,23 @@ jobs:
           open('/tmp/pk-inline.js', 'w', encoding='utf-8').write(inline[-1])
           PY
           node --check /tmp/pk-inline.js
+      - name: Verify the lightweight animated horse source
+        run: |
+          curl --fail --location --retry 3 'https://models.vinish.dev/animals/horse.glb' --output /tmp/pk-horse.glb
+          python3 - <<'PY'
+          import json, pathlib, struct
+          data = pathlib.Path('/tmp/pk-horse.glb').read_bytes()
+          if len(data) > 1_000_000 or data[:4] != b'glTF':
+              raise SystemExit(f'Invalid or oversized horse GLB: {len(data)} bytes')
+          version, total = struct.unpack_from('<II', data, 4)
+          chunk_len, chunk_type = struct.unpack_from('<II', data, 12)
+          if version != 2 or total != len(data) or chunk_type != 0x4E4F534A:
+              raise SystemExit('Invalid horse GLB container')
+          doc = json.loads(data[20:20+chunk_len].decode('utf-8').rstrip(' \\0'))
+          clips = {a.get('name','').lower() for a in doc.get('animations', [])}
+          if not {'idle','walk','run'}.issubset(clips):
+              raise SystemExit(f'Missing horse clips: {sorted(clips)}')
+          print(f'PASS: horse GLB {len(data)} bytes; clips={sorted(clips)}')
+          PY
       - name: Validate troop systems and release gate
         run: python3 scripts/validate_troops.py
