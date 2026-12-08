@@ -74,6 +74,11 @@ jobs:
               doc = json.loads(data[20:20+chunk_len].decode('utf-8').rstrip(' \\0'))
               if not doc.get('skins') or not doc.get('animations'):
                   raise SystemExit(f'Model lacks skinning or animation clips: {path}')
+              clips = {a.get('name','').lower() for a in doc['animations']}
+              required = {'idle','walk','run','death','hit','attack'}
+              missing = required - clips
+              if missing:
+                  raise SystemExit(f'{name} is missing combat/movement clips: {sorted(missing)}')
               print(f'{name}: {len(doc["skins"])} skin(s), {len(doc["animations"])} animation clips, {len(data)} bytes')
           horse = root / 'horse.glb'
           data = horse.read_bytes()
