@@ -7,6 +7,8 @@ on:
       - 'index.html'
       - 'TROOP_COMPLETION.md'
       - 'scripts/validate_troops.py'
+      - 'sw.js'
+      - 'android/app/build.gradle'
       - '.github/workflows/troop-validation.yml'
   workflow_dispatch:
 
