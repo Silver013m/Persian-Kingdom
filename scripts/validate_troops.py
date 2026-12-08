@@ -6,6 +6,8 @@ html = Path("index.html").read_text(encoding="utf-8")
 checks = {
     "face detail function": r"function\s+addTroopFace\s*\(",
     "3D face geometry": r"function\s+addThreeDimensionalFaceDetails\s*\(",
+    "face geometry batching": r"function\s+mergeFaceGeometry\s*\(",
+    "single face mesh output": r"parent\.userData\.mergedFaceGeometry=true",
     "3D beard geometry": r"new THREE\.ExtrudeGeometry\(shape",
     "3D facial tubes": r"function\s+addFaceTube\s*\(",
     "historical equipment pass": r"function\s+addHistoricalEquipment\s*\(",
