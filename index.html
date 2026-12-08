@@ -1183,7 +1183,7 @@ function mergeFaceGeometry(parent){
    normals.push(n.getX(i),n.getY(i),n.getZ(i));
    colors.push(color.r,color.g,color.b);
   }
-  geometry.dispose();parent.remove(mesh);
+  geometry.dispose();mesh.geometry.dispose();parent.remove(mesh);
  }
  if(!positions.length)return;
  const merged=new THREE.BufferGeometry();
