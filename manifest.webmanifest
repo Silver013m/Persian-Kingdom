@@ -1,0 +1,20 @@
+{
+  "name": "Persian Kingdom",
+  "short_name": "Persian Kingdom",
+  "description": "بازی استراتژی تاریخی شاهنشاهی پارس",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111a16",
+  "theme_color": "#17251d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
