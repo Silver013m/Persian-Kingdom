@@ -1,4 +1,4 @@
-# Persian Kingdom — troop models and animation assets
+# Persian Kingdom — troop models, equipment and animation assets
 
 ## Rigged battle characters
 
@@ -11,21 +11,36 @@ The battle scene uses Gobkit's free medieval character packs. The selected GLB f
 | Persian elite infantry | HeavyWarrior | Idle, Walk, Run, Death, Hit, Attack, Special | https://gobkit.com/freebies/human003/HeavyWarrior.glb |
 | Enemy infantry | PalaceHalberdier | Idle, Walk, Run, Death, Hit, Attack, Special | https://gobkit.com/freebies/human013/PalaceHalberdier.glb |
 | Enemy ranged troops | CourtCrossbowman | Idle, Walk, Run, Death, Hit, Attack, Special | https://gobkit.com/freebies/human013/CourtCrossbowman.glb |
-| Enemy heavy infantry | LadyKnight | Idle, Walk, Run, Death, Hit, Attack, Special | https://gobkit.com/freebies/human013/LadyKnight.glb |
+| Enemy heavy infantry | KnightCaptain | Idle, Walk, Run, Death, Hit, Attack, Special | https://gobkit.com/freebies/human003/KnightCaptain.glb |
+
+## Historical equipment pass
+
+The game now layers Achaemenid-inspired equipment onto the rigged base characters at runtime:
+
+- Persian soft felt caps / fillets with contrasting bands and fluted detailing.
+- Elite scale cuirasses with individually instanced scale plates, shoulder pieces and leather belts.
+- Woven mantle, cloak border, bracers, pouches and short akinakes sidearms.
+- Sparabara-style wicker shields with visible woven lattice and reinforced rims.
+- Archer bow, back-mounted quiver and arrow shafts; enemy ranged units receive a crossbow-like profile.
+- Spear shafts, leaf-like metal points and butt fittings for infantry.
+- Enemy troops use darker iron-toned headgear, armour and equipment to keep faction silhouettes distinct.
+- Cavalry remains a custom horse-and-rider model with saddle rug, fringe, girth straps, bridle, reins, mane, tail, hooves, rider's bow case and javelins. Horse legs, neck and tail receive movement animation.
+
+The design references are based on Achaemenid/Median clothing and military equipment evidence: headbands and several cap types, trousers and tunics, scale armour, bows, quivers, spears, wicker shields, and cavalry tack. The exact equipment varied by unit, period and region; the game uses a coherent visual interpretation rather than claiming every soldier wore identical kit.
 
 ## Runtime animation
 
-- Each unit receives its own skeleton-safe clone and THREE.AnimationMixer.
+- Each humanoid unit receives its own skeleton-safe clone and THREE.AnimationMixer.
 - Movement selects Walk; stationary units select Idle; combat selects Attack and Hit; defeated units play Death.
 - Animation state transitions cross-fade to reduce abrupt pose changes.
 - The model loader first checks local ./models/*.glb assets, then falls back to the original hosted GLB URL.
 - The APK workflow downloads all six models and packages them under assets/models/, so the Android build can play them offline from first launch.
 - The PWA service worker caches successful model downloads from gobkit.com for later offline play. A first PWA launch still needs a connection to download the character files.
-- Cavalry retains its existing procedural horse-and-rider model for now.
+- Cavalry uses its own procedural horse-and-rider rig with animated leg pivots and tack; it is not yet a separately skinned horse GLB.
 
 ## Loader and fallback
 
-The game uses the repository's local legacy GLTFLoader (Three.js r147 loader API) alongside the existing global Three.js build. Skeleton-aware cloning is required for independent animation on multiple copies of a skinned character. If a rigged model cannot be loaded, the original procedural troop visuals remain as a fallback.
+The game uses the repository's local legacy GLTFLoader (Three.js r147 loader API) alongside the existing global Three.js build. Skeleton-aware cloning is required for independent animation on multiple copies of a skinned character. The Android asset-copy task includes gltf-loader.js and all six GLB files. If a rigged model cannot be loaded, the original procedural troop visuals remain as a fallback.
 
 ## Licensing
 
