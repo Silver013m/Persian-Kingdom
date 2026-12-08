@@ -1,5 +1,5 @@
-const CACHE_NAME="persian-kingdom-v26";
-const CORE=["./","./index.html","./three.min.js","./manifest.webmanifest","./icon.svg","./data/world-map.js","./data/admin-regions.js"];
+const CACHE_NAME="persian-kingdom-v27";
+const CORE=["./","./index.html","./three.min.js","./gltf-loader.js","./manifest.webmanifest","./icon.svg","./data/world-map.js","./data/admin-regions.js"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
