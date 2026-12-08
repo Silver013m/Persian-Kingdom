@@ -1459,7 +1459,7 @@ function updateBattleAnimations(time){
      d.attackAnimUntil=time+.85;
      playTroopAnimation(t,"Attack",false);
      if(td.hp===0){td.dying=true;td.deathAt=time;td.combatant=false;td.deathAnimStarted=false;playTroopAnimation(target,"Death",false);}
-     else if(td.shield&&td.type!=="archer"){td.defendAnimUntil=time+.45;td.hitAnimUntil=0;playTroopAnimation(target,"Defend",false)||playTroopAnimation(target,"Hit",false);}
+     else if(["sparabara","immortal","takabara"].includes(td.type)){td.defendAnimUntil=time+.45;td.hitAnimUntil=0;playTroopAnimation(target,"Defend",false)||playTroopAnimation(target,"Hit",false);}
      else{td.hitAnimUntil=time+.48;playTroopAnimation(target,"Hit",false);}
     }
    }
